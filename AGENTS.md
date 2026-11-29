@@ -1,0 +1,251 @@
+# AGENTS.md — nx2ohos (nxohos) 项目指南
+
+本文件面向在本仓库中协作的 AI Agent 与开发者，概述 **nx2ohos** 的架构设计、仓库拓扑、构建打包、真机部署流程与开发约束。
+
+---
+
+## 1. 项目定位与核心原理
+
+**nx2ohos** 将任天堂 Switch 游戏以**原生执行（Native Execution）**方式移植到 **HarmonyOS NEXT / OpenHarmony（ARM64）**：
+
+- **不模拟 CPU**：Switch NSO 可执行码经离线静态重写（`dm/tools/patch_nso.py`，`DM_TARGET=ohos`）后直接在真机 ARM64 上运行，线程槽通过 musl pthread keys（`tpidr_el0 + TPOFF`）访问。
+- **Horizon OS HLE**：操作系统服务、线程、内存分区、文件系统、HID 输入、音频、生命周期等由 `dm/host/` 层拦截模拟。
+- **图形与着色器链路**：NVN 图形调用经离线/转换工具链翻译为 SPIR-V（`shaders.dmsv`），由平台无关的 Vulkan 重放后端（`dm/gfx/vk/`）通过鸿蒙窗口适配层（`dm/ohos/gfx_vk_present_ohos.c`）经 `OHNativeWindow` / `VkSurfaceOHOS` 渲染上屏。
+- **宿主与游戏数据完全解耦（P4.1 Single-Host + Runtime Profile）**：
+  - 应用包（HAP，`bundleName: dev.eden_emu.ohos`）仅包含通用宿主 `libdmhost.so`（`--profile runtime`）与 ArkTS 游戏库前端，体积约 3–5 MB。
+  - 每个游戏的常量参数（`profile.tsv`）、重写模块（`mods/`）、游戏资产（`RomFS/`、`aoc/`）、着色器（`shaders.dmsv`）和环境配置（`env.txt`、`nx2a-data.json`）打包为独立的 `.nxpk` 文件分发；新增或更新游戏无需重编、重装 HAP。
+
+---
+
+## 2. 仓库拓扑与目录结构
+
+### 2.1 三层仓库关系
+
+| 层级 | 路径 / 远端 | 职责与操作规则 |
+|---|---|---|
+| 上游 `upstream` | `https://github.com/seedds/nxnative.git` | 通用宿主、HLE、重放后端、工具链与各游戏 profile 来源。**只允许 fetch + merge，严禁 push**。 |
+| 内层子模块 `nested` | `nx2ohos/nxnative/`（`.gitmodules` 指向 `hashiqi12138/nxnative.git`） | 鸿蒙移植核心代码所在。对上游共享文件的修改以补丁队列 `dm/ohos/patches/`（当前 24 个 `.patch`）维护，由 `test_ohos_patches.py` 守卫。 |
+| 外层 Monorepo `outer` | 仓库根目录 `f:\新建文件夹\`（`origin` 指向 `hashiqi12138/nxohos.git`） | 管理 submodule 指针、`nx2ohos/porter/`、`ohos-port/`、`.github/workflows/` 及文档；GitHub Actions CI 在此运行。 |
+
+> **注意**：克隆外层仓库后需初始化子模块：`git submodule update --init --recursive`。日常开发应优先将鸿蒙特有代码放入新增目录（`dm/ohos/`、`dm/compat/`、`dm/gfx/vk/`），减少对上游共享文件的补丁数量。
+
+### 2.2 核心目录地图
+
+```text
+.
+├── nx2ohos/
+│   ├── nxnative/                   # 核心移植仓库（git submodule）
+│   │   └── dm/
+│   │       ├── host/               # Horizon OS HLE 运行时（main.c, loader.c, hle_*.c, game_profile_rt.c）
+│   │       ├── gfx/                # NVN 捕获/模拟（gfx/nvn/）及共享 Vulkan 重放（gfx/vk/）
+│   │       ├── compat/             # POSIX / Darwin 兼容层（darwin_compat.h, OH_QoS_SetThreadQoS 等）
+│   │       ├── games/<title_id>/   # 各游戏 profile（game.tsv、patches.py、shader 表）
+│   │       ├── tools/              # 重写、打包与同步工具（patch_nso.py, pack_game.py, pack_server.py, daily_sync.py 等）
+│   │       └── ohos/               # 鸿蒙平台层
+│   │           ├── *.c / *.h       # NAPI 桥接、front_ohos、Vulkan present、OHAudio、hilog 日志
+│   │           ├── build_ohos.py   # 交叉编译 libdmhost.so / dmhost（aarch64-linux-ohos）
+│   │           ├── mkhap.py        # 复制至纯 ASCII 目录并通过 hvigor 构建、签名 HAP
+│   │           ├── devpush.py      # 增量重编并推送 entry HAP 的快速调试脚本
+│   │           ├── e2e_smoke.py    # 真机 E2E 冒烟脚本（aa start + hilog 标记校验）
+│   │           ├── patches/        # 对上游共享文件的补丁队列（24 个 .patch）
+│   │           ├── tests/          # OHOS 工具链 Python 单测（含 90% 覆盖率门禁）
+│   │           └── hap/            # DevEco ArkTS 工程（EntryAbility、游戏库、导入、虚拟手柄）
+│   ├── porter/                     # python -m porter 一键移植 CLI（platform_ohos.py 等）
+│   └── docs/ohos/                  # 鸿蒙构建、设备调试、数据分发与已知问题文档
+├── ohos-port/                      # M0/M1 设备能力探针（libprobe.so、T0 单测、G0.1–G1.6 验收记录）
+├── .github/workflows/              # CI：ci-ohos.yml / ohos-unit-tests.yml / unit-tests.yml
+└── .gamedump/                      # 本地游戏镜像与调试临时目录（git 忽略，禁止提交）
+```
+
+---
+
+## 3. 系统架构与运行时数据流
+
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ArkTS UI 层 (nx2ohos/nxnative/dm/ohos/hap/entry/src/main/ets/)          │
+│  EntryAbility -> LibraryPage（游戏库 / PackImport / RemoteDownloads /    │
+│                               SaveData / SettingsPage）                 │
+│               -> Index（全屏 XComponent + 虚拟手柄/键盘输入叠加层）       │
+└───────────────────┬─────────────────────────────┬───────────────────────┘
+                    │ surfaceId / startGame       │ dmhost.setPad（无锁原子）
+                    ▼                             ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ NAPI 桥接 & 鸿蒙前端 (napi_bridge.c -> front_ohos.c)                     │
+│  - 独立 8 MB 栈 pthread 运行 guest，不阻塞 ArkTS UI 线程                  │
+│  - surfaceId -> OHNativeWindow* -> VkSurfaceOHOS (gfx_vk_present_ohos)  │
+│  - 注入 DM_ROOT / DM_ROMFS / DM_SAVE(<save>/<title_id>) / DM_VK_SHADERS │
+│  - 加载 env.txt 相对路径，默认开启 DM_AUDIO=1，stderr 重定向至 log.txt    │
+└───────────────────┬─────────────────────────────────────────────────────┘
+                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 核心宿主 & 图形后端 (dm/host/ + dm/gfx/nvn/ + dm/gfx/vk/)                │
+│  - host_preload() 首行加载 <root>/profile.tsv（game_profile_rt.c）        │
+│  - loader.c 加载 mods/*.patched.bin，HLE 接管系统调用与文件系统            │
+│  - Vulkan 后端加载 shaders.dmsv 并重放至 Swapchain                       │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### 关键架构设计细节
+
+1. **为什么游戏数据走应用内导入（`.nxpk`）而非 `hdc file send` 进沙箱？**
+   - SELinux 严格隔离 shell 域与沙箱目录（`debug_hap_data_file`），同时应用也无权读取 `/data/local/tmp`。因此数据必须由 PC 侧通过 HTTP 服务提供或由系统文件选择器选取，再由应用自身流式写入沙箱：
+     - 沙箱运行目录：`/data/app/el2/100/base/dev.eden_emu.ohos/haps/entry/files/games/<title_id>/`
+     - 下载断点缓存：`/data/app/el2/100/base/dev.eden_emu.ohos/haps/entry/cache/`（`pack.nxpk.part`，支持 `Range` 续传，应用覆盖安装时不丢失）
+2. **`.nxpk` 容器与 `stamp` 增量更新机制**
+   - 格式：80 字节固定小端头部（`"NXPK"` + version + `title_id` + `stamp` + `tar_size`）+ 标准 `ustar` 流。
+   - 应用比对服务端 `/stamp`（仅 80 字节）或包头中的 SHA-1 stamp 与沙箱 `.stamp`，一致则跳过导入；若仅包含部分顶层目录（如仅更新 `shaders.dmsv`），`PackImport.ets` 只替换包内出现的顶层目录，不会清空 `RomFS/`。
+3. **NAPI 与多游戏隔离**
+   - `napi_bridge.c` 暴露 `setSurfaceId`、`surfaceLost`、`startGame`、`stopGame`、`setPad`、`getFps`、`setAudioVolume`、`setAudioMuted`、`log`。
+   - `front_ohos.c` 按 `title_id` 隔离 `DM_SAVE`，确保多游戏存档互不覆盖。
+   - 退出游戏时 `stopGame` 调用 `dm_host_shutdown("user quit")`，刷新存档与管线状态后 `_exit(0)`，重新打开应用回到 `LibraryPage`。
+
+---
+
+## 4. 环境要求与部署流程
+
+### 4.1 Windows 开发环境配置
+
+| 依赖 | 要求与说明 |
+|---|---|
+| Python | 3.13（项目最低 3.11+），需安装 `capstone>=5,<6`（`patch_nso.py` **拒绝 Capstone 6.x**）。 |
+| Shell 环境变量 | Windows 控制台默认 cp936，必须设置：<br>`$env:PYTHONUTF8 = "1"`<br>`$env:PYTHONIOENCODING = "utf-8"`<br>建议将 `$env:TEMP` / `$env:TMP` 指向空间充足的磁盘（如 `F:\新建文件夹\.tmp`）。 |
+| DevEco Studio & SDK | 提供 `aarch64-linux-ohos` clang、sysroot、`hdc`、Node、hvigor 与 **JBR 21**（签名必需）。需在 DevEco 中打开一次 `nx2ohos/nxnative/dm/ohos/hap` 为 `dev.eden_emu.ohos` 启用自动签名。 |
+| `glslc` | 来自 Vulkan SDK（或设置 `$env:GLSLC`），编译 `dm/gfx/vk/shaders/` 内置着色器。 |
+| GNU `patch` | Git for Windows 自带（`C:\Program Files\Git\usr\bin\patch.exe`），供补丁守卫使用。 |
+
+PowerShell 常用初始化（工作目录在 `nx2ohos\nxnative`）：
+
+```powershell
+cd 'F:\新建文件夹\nx2ohos\nxnative'
+$env:PYTHONUTF8 = '1'
+$env:PYTHONIOENCODING = 'utf-8'
+$env:DEVECO_HOME = 'E:\Program Files\Huawei\DevEco Studio'
+$env:OHOS_SDK = "$env:DEVECO_HOME\sdk\default\openharmony"
+$hdc = "$env:OHOS_SDK\toolchains\hdc.exe"
+```
+
+---
+
+### 4.2 流程一：构建并部署通用 Runtime HAP（推荐日常路径）
+
+1. **检查补丁队列并编译通用宿主 `libdmhost.so`**
+   ```powershell
+   # 不传 --game 即构建 --profile runtime 通用宿主（输出 dm/ohos/out/runtime/libdmhost.so）
+   python dm\ohos\build_ohos.py --lib --check-patches
+   ```
+   > 仅在调试未纳入 `profile.tsv` 的实验性单游戏时才传 `--game <TITLE_ID>`；加 `--release` 可输出 stripped Release 包。
+
+2. **打包已签名 HAP（必须通过 `mkhap.py`）**
+   ```powershell
+   # 先查看设备当前 versionCode，新包必须严格更大（否则安装报 9568263 降级错误）
+   & $hdc shell 'bm dump -n dev.eden_emu.ohos' | Select-String '"versionCode"'
+
+   $env:DM_VERSION_CODE = '2099000001'   # 替换为大于设备当前版本的值
+   python dm\ohos\mkhap.py --out 'F:\新建文件夹\.tmp\hap_build'
+   ```
+   - **禁止直接运行 `hvigorw` 或 `assembleApp`**：`hvigor` 不支持中文路径，`mkhap.py` 会自动复制到纯 ASCII 目录 `F:\ohos_build_dmhost_runtime`（可用 `DM_HAP_BUILD_DIR` 覆盖），并配置 DevEco JBR 21 与签名环境。
+
+3. **推送、覆盖安装与启动**
+   ```powershell
+   & $hdc tconn 192.168.2.158:42213
+   & $hdc shell 'aa force-stop dev.eden_emu.ohos'
+   & $hdc file send 'F:\新建文件夹\.tmp\hap_build\dmhost-signed.hap' '/data/local/tmp/nx2a-e/entry-default-signed.hap'
+   & $hdc shell 'bm install -p /data/local/tmp/nx2a-e -r -w 600'
+   & $hdc shell 'aa start -b dev.eden_emu.ohos -a EntryAbility'
+   ```
+   - 也可使用 `python dm\ohos\mkhap.py --install` 自动完成安装与拉起。
+   - `-r` 覆盖安装仅替换应用外壳，沙箱内已导入的游戏数据与存档不受影响。
+
+---
+
+### 4.3 流程二：制作与分发游戏数据包（`.nxpk`）
+
+1. **生成数据包目录**（通过 `porter`）：
+   ```powershell
+   cd 'F:\新建文件夹\nx2ohos'
+   python -m porter port <游戏目录> -k <prod.keys路径> --platform hap
+   ```
+   产出包含 `RomFS/`、`mods/main.patched.bin`、`shaders.dmsv`、`env.txt`、`nx2a-data.json`、`profile.tsv` 等。
+
+2. **打成 `.nxpk` 单文件容器**：
+   ```powershell
+   python nxnative\dm\tools\pack_game.py --pack <数据包目录> --title <TITLE_ID> --out <TITLE_ID>.nxpk
+   # 可选校验：
+   python nxnative\dm\tools\pack_game.py --pack <数据包目录> --title <TITLE_ID> --check <TITLE_ID>.nxpk
+   ```
+
+3. **通过 HTTP 下载服务分发给真机**：
+   - **局域网模式**（推荐，在 App「库页 -> 可下载」配置服务器地址，如 `192.168.2.2:28899`）：
+     ```powershell
+     python dm\tools\pack_server.py --games-dir <存放nxpk的目录> --port 28899 --bind 0.0.0.0
+     ```
+   - **hdc 反向代理模式**（注意使用 **`rport`**，而非 `fport`）：
+     ```powershell
+     & $hdc rport tcp:28899 tcp:28899
+     python dm\tools\pack_server.py --pack <数据包目录> --nxpk <TITLE_ID>.nxpk --port 28899 --bind 127.0.0.1
+     ```
+
+---
+
+### 4.4 流程三：快速调试与自动化验证
+
+- **单游戏快速热更循环（`devpush.py`）**：在已完成一次完整部署后，增量编 `.so` 并仅重打 `entry` HAP：
+  ```powershell
+  python dm\ohos\devpush.py --game <TITLE_ID>
+  ```
+- **真机 E2E 冒烟验证（`e2e_smoke.py`）**：自动检查 `game thread started`、`nnosInitialize`、`[longframe]`/`frames presented` 及崩溃标记并输出 JSON：
+  ```powershell
+  python dm\ohos\e2e_smoke.py --game 01007EF00011E000 [--no-install]
+  ```
+- **查看真机日志**：
+  ```powershell
+  & $hdc shell 'hilog -r'                                # 启动前清空缓冲
+  & $hdc shell 'pidof dev.eden_emu.ohos'                 # 确认当前 PID
+  & $hdc shell 'hilog -x -T dmhost'                      # 查看宿主与 ArkTS 转发日志（domain 0x0201）
+  & $hdc shell 'snapshot_display -f /data/local/tmp/ui.jpeg'
+  & $hdc shell 'uitest dumpLayout -p /data/local/tmp/layout.json'
+  ```
+
+---
+
+## 5. CI 门禁与本地测试
+
+外层仓库 `.github/workflows/` 包含三道门禁，修改对应区域后务必本地验证：
+
+1. **补丁队列守卫 & Python 语法检查（`ci-ohos.yml`）**：
+   ```powershell
+   cd F:\新建文件夹\nx2ohos\nxnative
+   python dm\tools\test_ohos_patches.py
+   ```
+   - 任何共享文件变更必须通过 `python dm\tools\export_ohos_patches.py` 重新导出，并在新增行中包含 `OHOS` / `DM_OHOS` 等标识；不可破坏上游 `upstream/main` 的干净应用与精确复现。
+2. **OHOS 工具链单测与 90% 覆盖率门禁（`ohos-unit-tests.yml`）**：
+   ```powershell
+   cd F:\新建文件夹\nx2ohos\nxnative
+   $env:PYTHONUTF8 = '1'
+   python dm\ohos\tests\run_tests.py
+   ```
+   - 覆盖 `pack_game.py`、`pack_server.py`、`gen_pack_manifest.py`、`daily_sync.py`、`export_ohos_patches.py`、`test_ohos_patches.py`、`build_ohos.py`、`mkhap.py`、`devpush.py`、`e2e_smoke.py`、`integration_test.py` 等核心脚本，低于 90% 行覆盖率会失败。
+3. **M0 探针 T0 单测（`unit-tests.yml`）**：
+   ```powershell
+   cd F:\新建文件夹\ohos-port
+   python tools\verify\run_unit_tests.py
+   python probe\build_probe.py --host-check
+   ```
+
+---
+
+## 6. 上游同步与常见踩坑
+
+### 6.1 上游同步规范
+- 日常自动化同步脚本：`python dm/tools/daily_sync.py`（Windows 定时任务 `NxohosDailySync`）。
+- 流程：`fetch upstream` → 合入 `upstream/main`（`docs/`、`.github/`、`scripts/` 冲突自动取上游，其余删除冲突保留删除，真实代码冲突中止并人工处理）→ `export_ohos_patches.py` → `test_ohos_patches.py` → `build_ohos.py --lib` → 更新 `.github/workflows/ci-ohos.yml` 中的 40 位 `UPSTREAM_REF` → 推送外层 `origin main`。
+
+### 6.2 高频踩坑清单
+- **非 ASCII 路径构建失败**：hvigor 不支持包含中文的路径（如 `F:\新建文件夹`），必须由 `mkhap.py` 复制到纯 ASCII 路径构建。
+- **修改 C 源码后未生效**：编辑 `dm/ohos/*.c` 后必须重新执行 `build_ohos.py --lib` 再打包 HAP，只重新运行 hvigor 会把旧 `.so` 打进去。
+- **锁屏导致 `aa start` 报错 `10106102`**：WiFi `hdc` 闲置会断连，需先 `hdc tconn`；设备锁屏时 `aa start` 会被拒，需执行 `hdc shell power-shell wakeup` 并手工解锁。
+- **ArkTS 主线程看门狗强杀（`THREAD_BLOCK_3S` / `THREAD_BLOCK_6S`）**：在 ArkTS 遍历数万 RomFS 文件或解包 `.nxpk` 时必须分片异步让出（每 1 MB 且每 5 个文件调用 `setTimeout(..., 1)`），`setTimeout(..., 0)` 不足以防止阻塞看门狗。
+- **`uitest` 误操作桌面**：`uitest` 对当前前台窗口生效，不要盲目发送 `Back`；操作前应先 `uitest dumpLayout ... -a` 确认根节点的 `bundleName` 为 `dev.eden_emu.ohos`。
+- **WiFi `hdc` 与大包超时**：`bm install` 大包必须带 `-w 600`；普通构建尽量不要使用 `mkhap.py --data` 把数十 GB 游戏数据打进多个 feature HAP（签名器非 zip64 感知，单 HAP 上限 4 GB，且会拖慢每次迭代至数十分钟）。
+- **合规红线**：任何情况下禁止将游戏 ROM、NSO、解密固件或 `prod.keys` 写入代码库或上传远端；所有游戏样本与输出仅存放在 `.gamedump/<App>/`（git 忽略）。
