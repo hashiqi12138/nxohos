@@ -49,13 +49,10 @@ jobs:
           echo "docs/list/index.html is current."
 
       - name: Report what the page carries
+        # A heredoc inside `run: |` keeps the block's indentation, so the closing PY would carry leading
+        # spaces and never match: the shell would then swallow the rest of the step. One line instead.
         run: |
-          python - <<'PY'
-          import json, pathlib
-          g = pathlib.Path('docs/gallery/gallery.json')
-          n = len(json.loads(g.read_text(encoding='utf-8')).get('entries', [])) if g.is_file() else 0
-          print(f'{n} verified run(s) in docs/gallery/gallery.json')
-          PY
+          python -c "import json,pathlib; g=pathlib.Path('docs/gallery/gallery.json'); n=len(json.loads(g.read_text(encoding='utf-8')).get('entries',[])) if g.is_file() else 0; print(f'{n} verified run(s) in docs/gallery/gallery.json')"
 
       - uses: actions/configure-pages@v5
 
