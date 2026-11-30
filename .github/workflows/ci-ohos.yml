@@ -172,7 +172,10 @@ jobs:
     # Stays skipped (grey, never a fake green) until both repo variables exist; see workflow header.
     if: vars.OHOS_SDK_URL != '' && vars.GLSLC_URL != ''
     env:
-      BUILD_GAME: "01007EF00011E000"   # BOTW, the P0 device game; its profile is tracked in dm/games/
+      # The runtime library (--profile runtime), the one a HAP carries: one host runs every game, whose
+      # constants arrive in each pack's profile.tsv. A per-game build here would test a library nobody ships
+      # (and CI cannot run games, which is where the two cross-architecture bugs of this session showed).
+      # build_ohos.py writes it to dm/ohos/out/runtime/libdmhost.so when --game is absent.
     steps:
       - name: Check out the outer repo
         uses: actions/checkout@v4
@@ -228,13 +231,13 @@ jobs:
 
       - name: Build libdmhost.so (host build, --lib)
         shell: pwsh
-        run: python nx2ohos/nxnative/dm/ohos/build_ohos.py --lib --game $env:BUILD_GAME
+        run: python nx2ohos/nxnative/dm/ohos/build_ohos.py --lib
 
       - name: Upload libdmhost.so
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: libdmhost
-          # literal path: BUILD_GAME is fixed (BOTW 01007EF00011E000 = build_ohos.py's --out layout)
-          path: nx2ohos/nxnative/dm/ohos/out/01007EF00011E000/libdmhost.so
+          # the runtime profile's fixed output folder (build_ohos.py with no --game)
+          path: nx2ohos/nxnative/dm/ohos/out/runtime/libdmhost.so
           if-no-files-found: warn

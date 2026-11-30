@@ -252,11 +252,10 @@ python dm\ohos\tests\run_tests.py
 3. **宿主交叉编译（`ci-ohos.yml`，job `host-build`）**
    ```powershell
    python dm\ohos\build_ohos.py --lib
-   python dm\ohos\build_ohos.py --lib --game 01007EF00011E000   # Switch 1
-   python dm\ohos\build_ohos.py --lib --game 040041E0212AE000   # Switch 2
    ```
-   - 判据：`compiled 204 sources, 0 failed` 且 `linked` 成功。CI 只编一个目标（`BUILD_GAME`），本地三个都编——这是 6.2 节双架构规则的落地方式。
+   - 判据：`compiled 204 sources, 0 failed` 且 `linked ...runtime\libdmhost.so` 成功。CI 与本地编的都是 **runtime 通用库**——就是 HAP 装的那个。per-game 构建（`--game`）不进这道门禁：那是 4.2 说的实验性调试路径，不是发布物。
    - 链接期错误（`undefined symbol`）只有编译这一步能发现：`nvn_owner.m`、`nvn_mtl.m` 这些 Objective-C 文件 OHOS 不编，新增符号必须在本移植层补上实现。
+   - 编译**验证不了**两个架构的运行时行为：alias 尺寸、TSD 槽位两个跨架构 bug 都是编译全绿后在真机上爆的（见 6.2）。两个架构各跑一个游戏才是验证。
 
 4. **M0 探针 T0 单测（`unit-tests.yml`，job `t0`）**——只在改 `ohos-port/` 时需要：
    ```powershell
@@ -269,7 +268,7 @@ python dm\ohos\tests\run_tests.py
 
 - [ ] 三道门禁本地全绿（上面 5.1 的命令）
 - [ ] `git status` 干净，没有遗漏的改动留在工作区（**踩过坑**：先 `git commit` 再继续编辑，后加的修复没进提交，`git show <sha>:<file>` 验证才发现）
-- [ ] 改了 `dm/host/`、`dm/gfx/` 就按 6.2 节双架构规则编过三个目标
+- [ ] 改了 `dm/host/`、`dm/gfx/` 就按 6.2 节双架构规则：改前算数值、改后真机各跑一个 S1 / S2 游戏
 - [ ] 同步上游后：`export_ohos_patches.py` → `test_ohos_patches.py` → 三道门禁 → 更新 `ci-ohos.yml` 的 `UPSTREAM_REF`（40 位完整 SHA）
 - [ ] 提交后 `git show <sha>:<file> | Select-String <关键行>` 抽查，确认改动真的进了提交
 
@@ -288,5 +287,5 @@ python dm\ohos\tests\run_tests.py
 - **ArkTS 主线程看门狗强杀（`THREAD_BLOCK_3S` / `THREAD_BLOCK_6S`）**：在 ArkTS 遍历数万 RomFS 文件或解包 `.nxpk` 时必须分片异步让出（每 1 MB 且每 5 个文件调用 `setTimeout(..., 1)`），`setTimeout(..., 0)` 不足以防止阻塞看门狗。
 - **`uitest` 误操作桌面**：`uitest` 对当前前台窗口生效，不要盲目发送 `Back`；操作前应先 `uitest dumpLayout ... -a` 确认根节点的 `bundleName` 为 `dev.eden_emu.ohos`。
 - **WiFi `hdc` 与大包超时**：`bm install` 大包必须带 `-w 600`；普通构建尽量不要使用 `mkhap.py --data` 把数十 GB 游戏数据打进多个 feature HAP（签名器非 zip64 感知，单 HAP 上限 4 GB，且会拖慢每次迭代至数十分钟）。
-- **共享宿主代码改动前，先算出两个架构的数值**：`dm/host/`、`dm/gfx/vk/` 里的代码同时服务 Switch 1（NVN/Maxwell）与 Switch 2（NVN2/Ampere），一处 `#if` 分支改错会静默毁掉另一个架构。改之前把受影响的量按**两个架构**各算一遍并写进提交说明，改完再各编一次 host（`build_ohos.py --lib --game <S1 标题>` 与 `--game <S2 标题>`）确认两边都能编译。典型受害者是 `dm.h` 的 `dm_alias_size_for()`：`g_reserve = mem_reserve - mem_alias + alias`，曾把 OHOS 整体并入 iPhone 分支，Switch 2 能启动（`9.75 GB`），但 Switch 1 的 alias 从 64 GB 掉到 256 MB，塞尔达1 进去黑屏（块从 `67.75 GB` 降到 `4 GB`，地址空间不够布局）。正确形态是按 `ounce` 分开：S1 用 `DM_SWITCH_ALIAS`(64 GB) 下限，S2 用 profile 的 `mem_alias`（128 GB 在手机上预留不了，会 `reserve guest AS (137.50 GiB, errno 12)` 启动即死）。回归代价高：这类 bug 只有真机跑一次才能发现。
+- **共享宿主代码改动前，先算出两个架构的数值**：`dm/host/`、`dm/gfx/vk/` 里的代码同时服务 Switch 1（NVN/Maxwell）与 Switch 2（NVN2/Ampere），一处 `#if` 分支改错会静默毁掉另一个架构。改之前把受影响的量按**两个架构**各算一遍并写进提交说明；改完**真机各跑一个 S1、一个 S2 游戏验证**——编译验证不了这个（见 5.2 门禁 4：本会话里 alias 尺寸、TSD 槽位两个跨架构 bug 都是三目标全编译通过之后才在真机上爆的，per-game 编译一次都没抓到）。典型受害者是 `dm.h` 的 `dm_alias_size_for()`：`g_reserve = mem_reserve - mem_alias + alias`，曾把 OHOS 整体并入 iPhone 分支，Switch 2 能启动（`9.75 GB`），但 Switch 1 的 alias 从 64 GB 掉到 256 MB，塞尔达1 进去黑屏（块从 `67.75 GB` 降到 `4 GB`，地址空间不够布局）。正确形态是按 `ounce` 分开：S1 用 `DM_SWITCH_ALIAS`(64 GB) 下限，S2 用 profile 的 `mem_alias`（128 GB 在手机上预留不了，会 `reserve guest AS (137.50 GiB, errno 12)` 启动即死）。**打包只打 runtime 通用库**（`build_ohos.py --lib` + `mkhap.py --lib dm\ohos\out\runtime\libdmhost.so`，见 4.2）：一个 HAP 跑所有游戏，游戏常量在数据包的 `profile.tsv` 里——装了 per-game 库的 HAP 会让其他游戏用错常量（Fast Fusion 的 builtin 库装进 HAP 后，塞尔达1 用了 9.75 GB 的 S2 常量直接黑屏，实测）。
 - **合规红线**：任何情况下禁止将游戏 ROM、NSO、解密固件或 `prod.keys` 写入代码库或上传远端；所有游戏样本与输出仅存放在 `.gamedump/<App>/`（git 忽略）。
