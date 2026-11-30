@@ -1,4 +1,4 @@
-﻿# ci-ohos.yml 鈥?P1.2 CI compile gate (ROADMAP.md P1.2). Runs on every PR to main and every push to
+# ci-ohos.yml 鈥?P1.2 CI compile gate (ROADMAP.md P1.2). Runs on every PR to main and every push to
 # main, on windows-latest (the host tooling is Windows-oriented: DevEco, cp936 consoles, the serial
 # rewriter). Core gate = patch-queue guard + Python syntax check, well under 10 minutes.
 #
@@ -77,7 +77,7 @@ env:
   UPSTREAM_REPO: https://github.com/seedds/nxnative.git
   # Full 40-char SHA required (see header); committed default = last merged upstream point.
   # The `UPSTREAM_REF` repo variable overrides it without a file edit.
-  UPSTREAM_REF: ${{ vars.UPSTREAM_REF || '6feb1d3f0e28c67b8f021b567b3565f059fd194f' }}
+  UPSTREAM_REF: ${{ vars.UPSTREAM_REF || 'b2dbe1d4272b101949643f2c98781e7a50ce910f' }}
 
 jobs:
   gate:
