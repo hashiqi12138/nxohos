@@ -41,7 +41,7 @@ jobs:
           python-version: '3.11'
 
       - name: Regenerate
-        run: python tools/gen_game_list.py --json docs/list/games.json
+        run: python scripts/gen_game_list.py --json docs/list/games.json
 
       - name: Commit when it changed
         run: |
