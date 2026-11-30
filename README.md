@@ -1,11 +1,22 @@
 # nx2ohos — Switch 游戏原生移植到 HarmonyOS NEXT
 
+[![兼容列表](https://img.shields.io/badge/兼容列表-在线查看-2f6fdb)](https://hashiqi12138.github.io/nxohos/list/)
+[![验证画廊](https://img.shields.io/badge/验证画廊-真机画面-1f7a4d)](https://hashiqi12138.github.io/nxohos/gallery/)
+
 把任天堂 Switch 游戏以**原生执行**方式搬到鸿蒙（HarmonyOS NEXT / OpenHarmony）：
 不模拟 CPU，游戏 ARM64 机器码直跑，只 HLE 顶替 Horizon 系统调用，
 NVN 图形调用离线翻译成 SPIR-V 后经 Vulkan 重放上屏。
 
-> 当前状态：**一个 HAP 跑所有游戏**（宿主 + 运行时 profile），
-> 真机运行《塞尔达传说：旷野之息》Shrine 场景 11 fps / 104.7 ms。
+> **在线列表：https://hashiqi12138.github.io/nxohos/list/**
+>
+> 338 个游戏 profile，其中**真机验证过 1 个**（Fast Fusion，62 fps）。
+> 列表区分两件事：引擎有这个游戏的配置，和它真的在这台机器上跑起来过——只有后者标 Verified，
+> 有画面、有帧率、有日志。其余标 Profile only，不当作能运行。
+>
+> 真机画面与帧率：[https://hashiqi12138.github.io/nxohos/gallery/](https://hashiqi12138.github.io/nxohos/gallery/)
+
+> 当前状态：**一个 HAP 跑所有游戏**（宿主 + 运行时 profile）。
+> 最新跑通的是 Switch 2 的 Fast Fusion（62 fps），早期基线是旷野之息 Shrine 场景 11 fps / 104.7 ms。
 > 验证记录见 `docs/verify/`（G0.1–G1.5 闸门 PASS + [BOTW 真机记录](ohos-port/docs/verify/G1.6-BOTW.md) + 真机截图）。
 
 ## 仓库布局
@@ -66,11 +77,17 @@ python dm/tools/pack_game.py --pack <数据包目录> --title <标题ID> --out <
 
 ### 实机画面
 
-![游戏库](.screenshots/release-0.2-library.jpeg)
+最新跑通的游戏：**Fast Fusion**（Switch 2 独占），真机 **62 fps 峰值 / 16.6 ms 最佳帧时**。
+
+[![Fast Fusion · 真机运行](docs/gallery/fastfusion/shot_1.jpeg)](https://hashiqi12138.github.io/nxohos/gallery/)
+
+**完整画面与帧率：[https://hashiqi12138.github.io/nxohos/gallery/](https://hashiqi12138.github.io/nxohos/gallery/)**
+
+早期基线（塞尔达传说：旷野之息，Shrine 场景 11 fps / 104.7 ms）：
 
 ![旷野之息 · Shrine of Resurrection](.screenshots/release-0.2-botw.jpeg)
 
-Shrine 场景实测 11 fps / 104.7 ms；全部杠杆与证伪过程见 [BOTW 鸿蒙性能优化经验](nx2ohos/BOTW鸿蒙性能优化经验.md)。
+全部杠杆与证伪过程见 [BOTW 鸿蒙性能优化经验](nx2ohos/BOTW鸿蒙性能优化经验.md)。
 
 ## 快速开始（当前基线）
 

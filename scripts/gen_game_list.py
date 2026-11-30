@@ -184,7 +184,17 @@ def row_of(e):
     if g and g.get('shots'):
         s0 = g['shots'][0]['file']
         src = f"../../gallery/{esc(g['id'])}/{esc(s0)}"
-        shots = f'<a class="thumb" href="{src}" target="_blank" rel="noopener"><img src="{src}" alt="" loading="lazy"></a>'
+        more = len(g['shots']) - 1
+        badge = f'<span class="shot-n">{more + 1}</span>' if more > 0 else ''
+        shots = (f'<a class="thumb" href="{src}" target="_blank" rel="noopener" '
+                 f'title="{esc(g["shots"][0].get("caption", ""))}">'
+                 f'<img src="{src}" alt="" loading="lazy">{badge}</a>')
+    else:
+        # A title nobody has run here has no picture, and a stock image would say it does. It gets a tile
+        # instead: the name's initial over the profile's own colour, so the column still reads at a glance
+        # and an empty cell still means "no run".
+        initials = ''.join(w[0] for w in re.split(r'[\s:]+', e['name']) if w)[:2].upper()
+        shots = f'<span class="tile" title="还没有人在这台机器上跑过">{esc(initials)}</span>'
 
     when = e['verified_on'][:16] if e['verified_on'] else '—'
 
@@ -337,7 +347,13 @@ tbody tr:hover td {{ background:color-mix(in srgb, var(--accent) 5%, transparent
 .c-fps {{ font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:600; }}
 .c-fps .sub {{ font-weight:400; font-size:12px; color:var(--muted); }}
 .c-when {{ font:12px var(--mono); color:var(--muted); white-space:nowrap; }}
+.thumb {{ position:relative; display:inline-block; }}
 .thumb img {{ width:132px; height:auto; border-radius:6px; border:1px solid var(--line); display:block; }}
+.shot-n {{ position:absolute; right:4px; bottom:4px; min-width:18px; height:18px; padding:0 5px;
+  border-radius:9px; background:#000a; color:#fff; font:600 11px/18px var(--body); text-align:center; }}
+.tile {{ display:inline-grid; place-items:center; width:132px; height:74px; border-radius:6px;
+  border:1px dashed var(--line); background:var(--idle-bg); color:var(--idle);
+  font:600 20px var(--display); letter-spacing:.02em; }}
 .kvs {{ display:flex; flex-wrap:wrap; gap:3px 14px; font:12px var(--mono); color:var(--muted); }}
 .kv b {{ font-weight:600; color:var(--fg); margin-right:5px; font-family:var(--body); }}
 .note {{ margin:6px 0 0; font-size:12.5px; color:var(--muted); }}
