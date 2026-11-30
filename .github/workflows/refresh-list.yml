@@ -1,0 +1,63 @@
+name: refresh-list
+
+# Regenerates the compatibility list from the profiles and the verified runs, and commits only when the
+# page actually changed. The commit triggers pages.yml, which republishes docs/.
+#
+# The list has two sources and both live in this repository, so there is nothing to download and no token
+# beyond the workflow's own: dm/games/ (inside the submodule) and docs/gallery/gallery.json. A profile
+# that lands upstream therefore shows up here within the hour, without anyone editing the page by hand.
+
+on:
+  schedule:
+    - cron: '17 * * * *'      # hourly, at :17 - the hour the upstream sync bot does not use
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-list
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          # the submodule is what carries the profiles: fetch it, or every run would see the same tree
+          fetch-depth: 0
+
+      - name: Pull the submodule to its branch head
+        run: |
+          git submodule update --remote --merge -- nx2ohos/nxnative || {
+            echo "::warning::submodule could not be moved to its remote head; using the pinned commit"
+          }
+          git -C nx2ohos/nxnative log -1 --format='profiles at %h %cd'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Regenerate
+        run: python tools/gen_game_list.py --json docs/list/games.json
+
+      - name: Commit when it changed
+        run: |
+          if git diff --quiet -- docs/list nx2ohos/nxnative; then
+            echo "nothing changed"
+            exit 0
+          fi
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/list nx2ohos/nxnative
+          n=$(python - <<'PY'
+          import json, pathlib
+          d = json.loads(pathlib.Path('docs/list/games.json').read_text(encoding='utf-8'))
+          v = sum(1 for e in d['entries'] if e['tier'] == 'Verified')
+          print(f"{len(d['entries'])} entries, {v} verified")
+          PY
+          )
+          git commit -m "chore(list): regenerate ($n)"
+          git push

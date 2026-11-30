@@ -1,0 +1,74 @@
+name: pages
+
+# Publishes docs/ to GitHub Pages: the compatibility list (docs/list/) and the verified-run gallery
+# (docs/gallery/). The list is generated from dm/games/ and docs/gallery/gallery.json, so this job
+# regenerates it first and fails when the committed page is stale - the page cannot silently describe
+# an older set of profiles than the submodule carries.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'tools/gen_game_list.py'
+      - 'nx2ohos/nxnative/dm/games/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Regenerate the compatibility list
+        run: python tools/gen_game_list.py
+
+      - name: Fail if the committed page was stale
+        run: |
+          if ! git diff --quiet -- docs/list/index.html; then
+            echo "::error::docs/list/index.html was stale; tools/gen_game_list.py rewrote it. Commit the regenerated page."
+            git --no-pager diff --stat -- docs/list/index.html
+            exit 1
+          fi
+          echo "docs/list/index.html is current."
+
+      - name: Report what the page carries
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          g = pathlib.Path('docs/gallery/gallery.json')
+          n = len(json.loads(g.read_text(encoding='utf-8')).get('entries', [])) if g.is_file() else 0
+          print(f'{n} verified run(s) in docs/gallery/gallery.json')
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
