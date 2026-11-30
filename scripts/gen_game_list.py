@@ -183,7 +183,9 @@ def row_of(e):
     shots = ''
     if g and g.get('shots'):
         s0 = g['shots'][0]['file']
-        src = f"../../gallery/{esc(g['id'])}/{esc(s0)}"
+        # The page is served at <site>/list/, so the gallery is one level up: ../gallery/, not ../../,
+        # which resolves above the site root and 404s (that is why no picture showed).
+        src = f"../gallery/{esc(g['id'])}/{esc(s0)}"
         more = len(g['shots']) - 1
         badge = f'<span class="shot-n">{more + 1}</span>' if more > 0 else ''
         shots = (f'<a class="thumb" href="{src}" target="_blank" rel="noopener" '
@@ -195,6 +197,14 @@ def row_of(e):
         # and an empty cell still means "no run".
         initials = ''.join(w[0] for w in re.split(r'[\s:]+', e['name']) if w)[:2].upper()
         shots = f'<span class="tile" title="还没有人在这台机器上跑过">{esc(initials)}</span>'
+
+    # The gallery column: a verified title links to its own card in the gallery (the page anchors each
+    # entry by title id); a title with no run links nowhere, because there is nothing to show.
+    if g:
+        gal = (f'<a class="gal" href="../gallery/#{esc(e["id"])}" target="_blank" rel="noopener">'
+               f'查看 <span class="gal-n">{len(g.get("shots", []))}</span> 张</a>')
+    else:
+        gal = '<span class="gal-none">—</span>'
 
     when = e['verified_on'][:16] if e['verified_on'] else '—'
 
@@ -236,6 +246,7 @@ def row_of(e):
   <td class="c-fps">{fps or "—"}</td>
   <td class="c-when">{esc(when)}</td>
   <td class="c-shot">{shots}</td>
+  <td class="c-gal">{gal}</td>
   <td class="c-notes">
     <div class="kvs">{"".join(facts)}</div>
     {f'<p class="note">{"; ".join(notes)}</p>' if notes else ""}
@@ -354,6 +365,11 @@ tbody tr:hover td {{ background:color-mix(in srgb, var(--accent) 5%, transparent
 .tile {{ display:inline-grid; place-items:center; width:132px; height:74px; border-radius:6px;
   border:1px dashed var(--line); background:var(--idle-bg); color:var(--idle);
   font:600 20px var(--display); letter-spacing:.02em; }}
+.gal {{ display:inline-block; padding:4px 10px; border-radius:7px; border:1px solid var(--line);
+  background:var(--surface); color:var(--accent); font:12.5px var(--body); text-decoration:none; white-space:nowrap; }}
+.gal:hover {{ border-color:var(--accent); background:var(--accent-soft); }}
+.gal-n {{ font-variant-numeric:tabular-nums; font-weight:600; }}
+.gal-none {{ color:var(--muted); }}
 .kvs {{ display:flex; flex-wrap:wrap; gap:3px 14px; font:12px var(--mono); color:var(--muted); }}
 .kv b {{ font-weight:600; color:var(--fg); margin-right:5px; font-family:var(--body); }}
 .note {{ margin:6px 0 0; font-size:12.5px; color:var(--muted); }}
@@ -364,10 +380,9 @@ tbody tr:hover td {{ background:color-mix(in srgb, var(--accent) 5%, transparent
 footer {{ margin-top:28px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; }}
 footer code {{ font-family:var(--mono); }}
 @media (max-width:820px) {{
-  .c-when, .c-shot {{ display:none; }}
-  th:nth-child(5), th:nth-child(6) {{ display:none; }}
-  .c-notes {{ display:none; }}
-  th:nth-child(7) {{ display:none; }}
+  /* seven columns: game, tier, console, fps, when, shot, gallery, notes - drop when/shot/notes, keep gallery */
+  .c-when, .c-shot, .c-notes {{ display:none; }}
+  th:nth-child(5), th:nth-child(6), th:nth-child(8) {{ display:none; }}
 }}
 </style>
 </head>
@@ -413,6 +428,7 @@ footer code {{ font-family:var(--mono); }}
         <th>帧率</th>
         <th>验证时间</th>
         <th>画面</th>
+        <th>画廊</th>
         <th>运行参数</th>
       </tr></thead>
       <tbody id="rows">

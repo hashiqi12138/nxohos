@@ -55,6 +55,10 @@
     overflow: hidden;
     margin-bottom: 24px;
   }
+  /* A link from the compatibility list arrives as #<title id>: mark the card it landed on, so the reader
+     can see which one was asked for rather than guessing among several. */
+  .card:target { border-color: var(--accent); box-shadow: 0 0 0 3px #58a6ff33; }
+  .card:target .card-head { background: #58a6ff14; }
   .card-head {
     display: flex;
     align-items: baseline;
@@ -195,7 +199,7 @@ async function main() {
       ? '<span class="tag ok">已验证</span>' : '';
     const f = e.fps;
     return `
-    <section class="card">
+    <section class="card" id="${esc(e.id)}">
       <div class="card-head">
         <h2>${esc(e.title)}</h2>
         ${tag}${ok}
