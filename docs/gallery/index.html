@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nx2ohos 验证画廊</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --good: #3fb950;
+    --warn: #d29922;
+    --bad: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  header {
+    padding: 32px 24px 24px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #161b22 0%, #0d1117 100%);
+  }
+  h1 { margin: 0 0 8px; font-size: 26px; font-weight: 600; letter-spacing: -0.3px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .sub code { background: var(--panel-2); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+  main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+  .device {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .device div {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .device dt { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 4px; }
+  .device dd { margin: 0; font-size: 13px; font-weight: 500; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-head h2 { margin: 0; font-size: 19px; font-weight: 600; }
+  .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid;
+    font-weight: 500;
+  }
+  .tag.s2 { color: #bc8cff; border-color: #8957e5; background: #8957e51a; }
+  .tag.ok { color: var(--good); border-color: #2ea043; background: #2ea0431a; }
+  .tid { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2px;
+    background: var(--border);
+  }
+  .shot { position: relative; background: #000; }
+  .shot img { width: 100%; display: block; cursor: zoom-in; }
+  .shot figcaption {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 20px 12px 8px;
+    font-size: 12px;
+    color: #fff;
+    background: linear-gradient(transparent, #000c);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+  }
+  .stat { background: var(--panel); padding: 14px 16px; }
+  .stat .k { color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+  .stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .stat .v.good { color: var(--good); }
+
+  .meta {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 8px 24px;
+    font-size: 12.5px;
+  }
+  .meta div { display: flex; gap: 8px; }
+  .meta .k { color: var(--muted); min-width: 96px; flex-shrink: 0; }
+  .meta .v { font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
+  .note {
+    padding: 12px 20px 16px;
+    color: var(--muted);
+    font-size: 12.5px;
+    border-top: 1px solid var(--border);
+  }
+  .note strong { color: var(--warn); font-weight: 500; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  #lightbox {
+    position: fixed; inset: 0;
+    background: #000e;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    cursor: zoom-out;
+  }
+  #lightbox.on { display: flex; }
+  #lightbox img { max-width: 96vw; max-height: 96vh; }
+
+  .empty {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>nx2ohos 验证画廊</h1>
+  <div class="sub">
+    真机验证过的游戏画面与帧率。数据由 <code>hdc</code> 采集，日志与截图存档在 <code>docs/gallery/</code>。
+  </div>
+</header>
+
+<main>
+  <dl class="device" id="device"></dl>
+  <div id="entries"></div>
+</main>
+
+<div id="lightbox"><img alt=""></div>
+
+<script>
+const lb = document.getElementById('lightbox');
+lb.addEventListener('click', () => lb.classList.remove('on'));
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+async function main() {
+  let data;
+  try {
+    data = await (await fetch('gallery.json', { cache: 'no-store' })).json();
+  } catch (e) {
+    document.getElementById('entries').innerHTML =
+      '<div class="empty">读取 gallery.json 失败：' + esc(e.message) +
+      '<br>用 http 打开本页（file:// 下 fetch 被浏览器禁止）。</div>';
+    return;
+  }
+
+  const d = data.device;
+  document.getElementById('device').innerHTML = [
+    ['设备', d.model], ['系统', d.os], ['API', d.api],
+    ['GPU', d.gpu], ['分辨率', d.resolution], ['连接', d.hdc]
+  ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+
+  document.getElementById('entries').innerHTML = data.entries.map(e => {
+    const tag = e.console === 'Switch 2'
+      ? '<span class="tag s2">Switch 2</span>' : '<span class="tag">Switch 1</span>';
+    const ok = e.status === 'verified'
+      ? '<span class="tag ok">已验证</span>' : '';
+    const f = e.fps;
+    return `
+    <section class="card">
+      <div class="card-head">
+        <h2>${esc(e.title)}</h2>
+        ${tag}${ok}
+        <span class="tid">${esc(e.title_id)}</span>
+      </div>
+
+      <div class="shots">
+        ${e.shots.map(s => `
+          <figure class="shot">
+            <img src="${esc(e.id)}/${esc(s.file)}" alt="${esc(s.caption)}" loading="lazy">
+            <figcaption>${esc(s.caption)}</figcaption>
+          </figure>`).join('')}
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">峰值帧率</div><div class="v good">${f.peak} <small>fps</small></div></div>
+        <div class="stat"><div class="k">平均帧率</div><div class="v">${f.mean} <small>fps</small></div></div>
+        <div class="stat"><div class="k">最佳帧时</div><div class="v">${f.best_frame_ms} <small>ms</small></div></div>
+        <div class="stat"><div class="k">采样数</div><div class="v">${f.samples}</div></div>
+      </div>
+
+      <div class="meta">
+        <div><span class="k">SDK</span><span class="v">${esc(e.sdk)}</span></div>
+        <div><span class="k">模块</span><span class="v">${esc(e.modules)}</span></div>
+        <div><span class="k">着色器链</span><span class="v">${esc(e.shader_chain)}</span></div>
+        <div><span class="k">guest AS</span><span class="v">${esc(e.guest_as)}</span></div>
+        <div><span class="k">深度模式</span><span class="v">${esc(e.depth_mode)}</span></div>
+        <div><span class="k">呈现</span><span class="v">${esc(e.present)}</span></div>
+        <div><span class="k">验证时间</span><span class="v">${esc(e.verified_on)}</span></div>
+        <div><span class="k">日志</span><span class="v"><a href="${esc(e.id)}/${esc(e.log)}">${esc(e.log)}</a></span></div>
+      </div>
+
+      <div class="note">
+        ${esc(f.note)}<br>
+        <strong>备注：</strong>${esc(e.notes)}
+      </div>
+    </section>`;
+  }).join('');
+
+  document.querySelectorAll('.shot img').forEach(img => {
+    img.addEventListener('click', () => {
+      const box = document.getElementById('lightbox');
+      box.querySelector('img').src = img.src;
+      box.classList.add('on');
+    });
+  });
+}
+
+main();
+</script>
+</body>
+</html>

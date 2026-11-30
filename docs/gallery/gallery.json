@@ -1,0 +1,41 @@
+{
+  "device": {
+    "model": "HUAWEI Pura 70 Pro+ (HBN-AL80)",
+    "os": "HarmonyOS 7.0.0.111 (SP10C00E111R5P2)",
+    "api": 26,
+    "gpu": "Maleoon 910",
+    "resolution": "2844 x 1260",
+    "hdc": "192.168.2.158:42213"
+  },
+  "generated": "2026-12-01",
+  "entries": [
+    {
+      "id": "fastfusion",
+      "title": "Fast Fusion",
+      "title_id": "040041E0212AE000",
+      "console": "Switch 2",
+      "status": "verified",
+      "verified_on": "2026-12-01 00:52",
+      "sdk": "NintendoSDK nnSdk-Generic_20_5_13-Rele (major 20)",
+      "modules": "main, sdk (1 program, 2 modules)",
+      "shader_chain": "e885e184f677",
+      "guest_as": "0x5ebd601000 +0x270000000 (9.75 GiB)",
+      "depth_mode": "near=0 (as D3D / Metal)",
+      "present": "60 Hz, interval mode game",
+      "fps": {
+        "peak": 62,
+        "mean": 34.8,
+        "best_frame_ms": 16.6,
+        "samples": 47,
+        "note": "Peak 62 fps at the title/menu transition; the 26 fps stretch is the menu scene, which is heavier than the race"
+      },
+      "shots": [
+        { "file": "shot_1.jpeg", "caption": "菜单 / 标题画面" },
+        { "file": "shot_2.jpeg", "caption": "菜单 · 场景切换" },
+        { "file": "shot_3.jpeg", "caption": "游戏内画面" }
+      ],
+      "log": "session.log",
+      "notes": "Switch 2 独占。首次跑通需修 guest_thread_set_handle 的 TSD 槽位错误（OHOS 上 g_keytlr 是槽位号而非 pthread_key_t）。"
+    }
+  ]
+}
