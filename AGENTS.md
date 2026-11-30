@@ -211,27 +211,67 @@ $hdc = "$env:OHOS_SDK\toolchains\hdc.exe"
 
 ## 5. CI 门禁与本地测试
 
-外层仓库 `.github/workflows/` 包含三道门禁，修改对应区域后务必本地验证：
+外层仓库 `.github/workflows/` 包含三道门禁。**每次提交前必须在本地全部跑过**，任何一道红都不许推 `main`——CI 只在 push 之后才告诉你，本地跑一轮不到 30 秒。
 
-1. **补丁队列守卫 & Python 语法检查（`ci-ohos.yml`）**：
+### 5.1 一键跑全部三道
+
+```powershell
+cd F:\新建文件夹\nx2ohos\nxnative
+$env:PYTHONUTF8 = '1'; $env:PYTHONIOENCODING = 'utf-8'
+
+# 门禁 1：补丁队列守卫（不通过 = 改过共享文件却没重新导出补丁）
+python dm\tools\test_ohos_patches.py
+
+# 门禁 2：Python 语法检查（CI 里是 compileall，本地等价）
+python -m compileall -q dm\tools dm\ohos
+
+# 门禁 3：OHOS 工具链单测 + 90% 覆盖率（约 25 秒，303 个用例）
+python dm\ohos\tests\run_tests.py
+```
+
+三道全绿的标准输出：`guard: 25 patches checked, 0 failures` / 无输出 / `303 passed` + `TOTAL 91.1%`。
+
+### 5.2 各门禁的判据
+
+1. **补丁队列守卫 & Python 语法检查（`ci-ohos.yml`，job `gate`）**
    ```powershell
-   cd F:\新建文件夹\nx2ohos\nxnative
    python dm\tools\test_ohos_patches.py
    ```
-   - 任何共享文件变更必须通过 `python dm\tools\export_ohos_patches.py` 重新导出，并在新增行中包含 `OHOS` / `DM_OHOS` 等标识；不可破坏上游 `upstream/main` 的干净应用与精确复现。
-2. **OHOS 工具链单测与 90% 覆盖率门禁（`ohos-unit-tests.yml`）**：
+   - 判据：`0 failures`。失败即 `stale`，说明改了共享文件但没跑 `python dm\tools\export_ohos_patches.py` 重新导出。
+   - 那 12 个 `drift` 是上游自己改过、本移植不需要打补丁的文件，**属正常状态**，不是失败。
+   - 新增补丁行必须含 `OHOS` / `DM_OHOS` 标识，且要能被干净地应用到 `upstream/main`（守卫会实际应用一遍验证）。
+
+2. **OHOS 工具链单测与覆盖率（`ohos-unit-tests.yml`，job `ohos-tools`）**
    ```powershell
-   cd F:\新建文件夹\nx2ohos\nxnative
-   $env:PYTHONUTF8 = '1'
    python dm\ohos\tests\run_tests.py
    ```
-   - 覆盖 `pack_game.py`、`pack_server.py`、`gen_pack_manifest.py`、`daily_sync.py`、`export_ohos_patches.py`、`test_ohos_patches.py`、`build_ohos.py`、`mkhap.py`、`devpush.py`、`e2e_smoke.py`、`integration_test.py` 等核心脚本，低于 90% 行覆盖率会失败。
-3. **M0 探针 T0 单测（`unit-tests.yml`）**：
+   - 判据：测试全通过 **且** 行覆盖率 ≥ 90%。当前基线 91.1%（1161 行，103 未覆盖）。
+   - 覆盖 `pack_game.py`、`pack_server.py`、`gen_pack_manifest.py`、`fix_utf8_dashes.py`、`daily_sync.py`、`export_ohos_patches.py`、`test_ohos_patches.py`、`build_ohos.py`、`devpush.py`、`e2e_smoke.py`、`integration_test.py`、`mkhap.py`。
+   - **改了上述任何一个脚本就必须同步加测试**：覆盖率离门槛只有 1.1 个百分点，新增十几行没被测到的代码就会掉到 90% 以下。覆盖率表输出到 `dm/ohos/tests/cov/summary.md`。
+
+3. **宿主交叉编译（`ci-ohos.yml`，job `host-build`）**
+   ```powershell
+   python dm\ohos\build_ohos.py --lib
+   python dm\ohos\build_ohos.py --lib --game 01007EF00011E000   # Switch 1
+   python dm\ohos\build_ohos.py --lib --game 040041E0212AE000   # Switch 2
+   ```
+   - 判据：`compiled 204 sources, 0 failed` 且 `linked` 成功。CI 只编一个目标（`BUILD_GAME`），本地三个都编——这是 6.2 节双架构规则的落地方式。
+   - 链接期错误（`undefined symbol`）只有编译这一步能发现：`nvn_owner.m`、`nvn_mtl.m` 这些 Objective-C 文件 OHOS 不编，新增符号必须在本移植层补上实现。
+
+4. **M0 探针 T0 单测（`unit-tests.yml`，job `t0`）**——只在改 `ohos-port/` 时需要：
    ```powershell
    cd F:\新建文件夹\ohos-port
    python tools\verify\run_unit_tests.py
    python probe\build_probe.py --host-check
    ```
+
+### 5.3 提交前检查清单
+
+- [ ] 三道门禁本地全绿（上面 5.1 的命令）
+- [ ] `git status` 干净，没有遗漏的改动留在工作区（**踩过坑**：先 `git commit` 再继续编辑，后加的修复没进提交，`git show <sha>:<file>` 验证才发现）
+- [ ] 改了 `dm/host/`、`dm/gfx/` 就按 6.2 节双架构规则编过三个目标
+- [ ] 同步上游后：`export_ohos_patches.py` → `test_ohos_patches.py` → 三道门禁 → 更新 `ci-ohos.yml` 的 `UPSTREAM_REF`（40 位完整 SHA）
+- [ ] 提交后 `git show <sha>:<file> | Select-String <关键行>` 抽查，确认改动真的进了提交
 
 ---
 
