@@ -7,7 +7,7 @@
 # sandbox folder, and resolves the pack's relative paths (DM_AOC_DIR, DM_SHARED_FONT_EXT, ...) against it.
 # The HAP's bundleName is the template's (dev.eden_emu.ohos): DevEco's automatic signing material is bound to it, and a HAP signed for another
 # bundle name does not install (dm/ohos/hap/AppScope/app.json5). The game's package is recorded in the pack's manifest instead.
-import os, shutil, subprocess, sys
+import os, shutil, subprocess, sys, time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -91,6 +91,15 @@ def hap(port):
     src = work / 'dmhost-signed.hap'
     if not src.is_file(): raise BuildError(f'mkhap.py made no signed HAP (see {port.logs / "ohos_hap.log"})')
     port.hap_path = port.o.out / f'{stem}.hap'
+    # An earlier port's HAP at that path is replaced: os.link refuses an existing target (WinError 183) and the copy
+    # fallback then fails with WinError 32 when the old file is still open (a device install, an antivirus scan, an
+    # explorer preview). Unlink first, retrying briefly: the stale file is the port's own output, never an input.
+    if port.hap_path.exists() and not port.hap_path.is_dir():
+        for attempt in range(10):
+            try: port.hap_path.unlink(); break
+            except PermissionError:
+                if attempt == 9: raise BuildError(f'{port.hap_path} is locked by another program: close it (a device install, a scan) and port again')
+                time.sleep(0.5)
     try: os.link(src, port.hap_path)
     except OSError: shutil.copy2(src, port.hap_path)
     port.result['hap'] = str(port.hap_path)

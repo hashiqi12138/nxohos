@@ -106,21 +106,38 @@ def scan_packages(folder, keys, env=None):
     nx_extract over it under prod.keys (the metas are NCAs), which is what nsp.package_reader supplies. Passing
     dumps.EXTS here - the signature this call had before upstream changed it - made scan_nsps try to call a tuple
     and stop with "'tuple' object is not callable" on every inspect and every port.
+
+    A folder with no NSP/XCI/NSZ/XCZ may hold the game the way a Switch 2 dump or a NUP container does: a dump folder
+    (base/, updates/<version>/, dlc/, scripts/pack_dump.py's layout) or one .nup file. Upstream's script takes those
+    through scan_dump / scan_nup, which need no prod.keys; this porter called scan_nsps unconditionally and stopped with
+    "no game package with a readable content meta". Both are tried here before that error.
     """
+    folder = Path(folder)
     env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONUTF8='1') if env is None else env
+    if not any(p.is_file() and p.suffix.lower()[1:] in dumps.EXTS for p in folder.iterdir()):
+        nup = nsp.nup_file(folder) if hasattr(nsp, 'nup_file') else None
+        if nup: return nsp.scan_nup(nup, None, None)
+        if (folder / 'base').is_dir() or (folder / 'exefs').is_dir():
+            return nsp.scan_dump(folder, None)
     with nsp.package_reader(NXNATIVE, keys, env) as packages:   # the repo the reader resolves nx_extract from: nxnative, not the monorepo above it
-        return nsp.scan_nsps(Path(folder), packages.contents, None)
+        return nsp.scan_nsps(folder, packages.contents, None)
 
 
 def inspect(folder, keys=None):
     """What a game folder holds, without extracting anything: `porter inspect`. keys: prod.keys (default: the configured one), which reads the title ID
-    of a dump with neither a ticket nor a [title ID] tag (an untagged cartridge dump) from its NCA headers"""
+    of a dump with neither a ticket nor a [title ID] tag (an untagged cartridge dump) from its NCA headers
+
+    A NUP container and a dump folder give no paths for its versions (a NUP's base and updates are records inside the
+    container, a dump's are folders): their name is a label, not a file name, so the file columns are filled from it."""
     app, fam = scan_packages(folder, keys or config.load().get('keys'))
     g, ap = profiles.by_title(app)
+    def label(p):   # a Path (NSP / XCI), a NUP record, or a dump folder
+        return getattr(p, 'name', None) or getattr(p, 'label', '') or str(p)
     files = [fam['base'], *(p for _, p in fam['updates']), *(p for _, _, p in fam['dlc'])]
-    info = dict(title_id=f'{app:016X}', base=fam['base'].name, updates=[{'version': f'v{v}' if v is not None else None, 'file': p.name} for v, p in fam['updates']],
-                dlc=[{'title_id': f'{t:016X}', 'file': p.name} for t, _, p in fam['dlc']], profile=None, port=None, versions=[], pack=None, supported=False, reason='',
-                compressed=[p.name for p in files if dumps.compressed(p)])   # NSZ / XCZ: decompressed during the port into the build folder's tmp/, deleted once extracted
+    files = [p for p in files if p is not None and not isinstance(p, int)]
+    info = dict(title_id=f'{app:016X}', base=label(fam['base']), updates=[{'version': f'v{v}' if v is not None else None, 'file': label(p)} for v, p in fam['updates']],
+                dlc=[{'title_id': f'{t:016X}', 'file': label(p)} for t, _, p in fam['dlc']], profile=None, port=None, versions=[], pack=None, supported=False, reason='',
+                compressed=[label(p) for p in files if isinstance(p, Path) and dumps.compressed(p)])   # NSZ / XCZ: decompressed during the port into the build folder's tmp/, deleted once extracted
     info['experimental'] = not (g and ap)   # a port can still be tried: porter port --experimental
     if not g:
         info['reason'] = f'no game profile for {app:016X}: this game is not supported yet (an experimental port surveys it and guesses a profile; it may not start)'
@@ -282,13 +299,22 @@ class Port:
         if not (d / 'port.tsv').is_file():
             (d / 'port.tsv').write_text(f'# Written by porter for an experimental port: the game has not been brought up on HarmonyOS\nstatus\texperimental\n'
                                         f'package\torg.nx2a.t{tid.lower()}\norientation\tlandscape\n', encoding='utf-8')
+        # pdir first, so every later tool finds THIS copy (with its port.tsv) rather than the repository profile of the
+        # same title ID: a registered game profile for a title that has no port.tsv yet (every Switch 2 profile) lives in
+        # dm/games, and game.load(tid) resolved to it - FileNotFoundError on its missing port.tsv - before the
+        # experimental port could start. Building the Game from the copy's own folder is what this step means.
         self.use_profile_dir(pdir, first=True)
-        g = game.load(tid)
+        g = game.Game(d)
         return g, port_profile.PortProfile(g)
 
     # ---- extract: nx_extract, each version the shaders come from, the DLC ----
     def extract(self):
         o, g = self.o, self.g
+        # A NUP container is not a folder of packages: nsp.pick_nsps/dumps.size/unpack all expect paths, and its
+        # extraction is extract_nup (which reads the container's own trees) rather than nx_extract. Take that branch
+        # whole, so the NSP/XCI path below is untouched.
+        if self.fam.get('nup'):
+            return self.extract_from_nup()
         picks = nsp.pick_nsps(self.fam, self.have, self.versions)
         ex = self.work / 'extract'; ex.mkdir(parents=True, exist_ok=True)
         need = sum(dumps.size(p) * (2 if dumps.compressed(p) else 1) for p in {p for b, u in picks.values() for p in (b, u) if p}) / 2**30 + 6
@@ -351,6 +377,63 @@ class Port:
         self.app_name = o.app_name or nacp.name(self.base / 'control.nacp') or self.g.get('name', self.g.id)
         # The game's own Chinese title, for the app's library: the NACP carries one per language, and the pack's manifest
         # passes it on as `name_zh`. Absent when the game has no Chinese entry, so the library falls back to `name`.
+        self.app_name_zh = nacp.name_zh(self.game / 'control.nacp') or nacp.name_zh(self.base / 'control.nacp')
+        self.display = nacp.version(self.game / 'control.nacp') or nacp.version(self.base / 'control.nacp') or '1.0'
+        lang_in = o.language or self.cfg.get('language')
+        want = nsp.language_code(lang_in) if lang_in else 'en-US'
+        if not want: raise BuildError(f'unknown game language {lang_in!r}')
+        have = nacp.languages(self.game / 'control.nacp') or nacp.languages(self.base / 'control.nacp')
+        self.lang = nsp.game_language(want, bool(lang_in), have)
+        say(f'app: {self.app_name} {self.display} ({self.package}), game language {self.lang}')
+
+    def extract_from_nup(self):
+        """The NUP branch of extract(): the container's own trees are read by nsp.extract_nup (pack_nup.py), one version at a
+        time, and its DLC RomFS images come out of the same container. Everything after the extraction (the build check, the
+        derived profile, the app's name and language) is the NSP path's, so this ends by returning to it."""
+        o, g, n = self.o, self.g, self.fam['nup']
+        ex = self.work / 'extract'; ex.mkdir(parents=True, exist_ok=True)
+        need = 0   # pack_nup writes RomFS.img straight from the container: no second copy of the game is made
+        if nsp.free_gb(self.work) < need + 6: raise BuildError(f'less than {need + 6:.0f} GB free on the volume of {self.work}')
+        total = nsp.pack_nup.romfs_bytes(n, self.fam['base'], self.fam['base']) if self.fam['base'] is not None else None
+        PROG.stage('unpack the NUP')
+        # extract_nup(ex, name, k, base, app, n, total): name is the version's folder ('v<N>', as extract makes it), k the
+        # package to unpack (an update, else the base), base the base package. scan_nup's family carries the update
+        # versions as plain ints (scan_nsps' are already 'v<N>' strings), so they are formatted here.
+        base_pkg = self.fam['base']
+        self.dirs = {f'v{v}': nsp.extract_nup(ex, f'v{v}', pkg, base_pkg, self.app, n, total) for v, pkg in self.fam['updates']}
+        if base_pkg is not None:   # a NUP with a base game: v0 is its own package
+            self.dirs['v0'] = nsp.extract_nup(ex, 'v0', base_pkg, base_pkg, self.app, n, total)
+        PROG.end(f'{len(self.dirs)} version(s)')
+        bad = [] if self.derived else [f'{v}: {x}' for v in self.versions for x in nsp.build_mismatch(self.dirs[v], v, g)]
+        if bad and self.provisional: raise BuildError(f'not the builds the provisional profile registers: {"; ".join(bad)}')
+        if bad:
+            self.derived = f'not the builds game profile {g.id} registers: {"; ".join(bad)}'
+            say(f'{self.derived}: packing {self.pkg_ver} from a profile derived from it')
+            self.versions, self.dirs = [self.pkg_ver], {self.pkg_ver: self.dirs[self.pkg_ver]}
+        self.game = self.dirs[self.pkg_ver]
+        nsp.rmtree(self.work / 'profile-mem')
+        if self.derived:
+            pdir = self.work / 'profile-derived'
+            disp = nsp.derive_profile(g, pdir / g.id, self.pkg_ver, self.game, g.words('modules'))
+            other = self.pkg_ver not in g.builds() or bool(nsp.build_mismatch(self.game, self.pkg_ver, g))
+            gb = self.o.alias_headroom if self.o.alias_headroom is not None else (ALIAS_HEADROOM >> 30 if other else 0)
+            if grown := alias_headroom(pdir / g.id / 'game.tsv', gb):
+                self.derived_mem = f'its alias region has {gb} GB of headroom over the tested build\'s (mem_alias {grown[0]:#x} → {grown[1]:#x}); {ALIAS_HINT}'
+                say(f'derived game profile: {self.derived_mem}' + ('' if self.o.alias_headroom is None else ' (--alias-headroom)'))
+            self.use_profile_dir(pdir, first=True)
+            self.g = game.load(g.id); self.ap = port_profile.PortProfile(self.g)
+            say(f'derived game profile for {self.pkg_ver} ({disp}): {self.g.dir}')
+            self.lost = [f'{x}: the port may fail where they are needed; register them for this build (dm/tools/nso_fnmap.py carries addresses over) or port a version the '
+                         f'profile registers' for x in lost_patches(g.builds(), self.game / 'ExeFS', g.words('modules'))]
+            for x in self.lost: say(f'[RED] {x}')
+        else: self.mem_profile()
+        # The DLC's RomFS images: extract_nup wrote them beside the versions when the container holds any. The folder is
+        # created even with no DLC, so datapack.build's `aoc.iterdir()` has a directory to read (a NUP or a game without
+        # add-on content has none, and the port stopped on FileNotFoundError at the data pack stage).
+        self.aoc = self.work / 'aoc'
+        self.aoc.mkdir(parents=True, exist_ok=True)
+        self.base = self.dirs.get('v0') or self.dirs[self.versions[0]]   # a NUP with a base game extracted it as v0
+        self.app_name = o.app_name or nacp.name(self.base / 'control.nacp') or self.g.get('name', self.g.id)
         self.app_name_zh = nacp.name_zh(self.game / 'control.nacp') or nacp.name_zh(self.base / 'control.nacp')
         self.display = nacp.version(self.game / 'control.nacp') or nacp.version(self.base / 'control.nacp') or '1.0'
         lang_in = o.language or self.cfg.get('language')
@@ -467,8 +550,25 @@ class Port:
         # (its is_image), which is how upstream runs it.
         roms = [(self.dirs[v] / 'RomFS.img') if (self.dirs[v] / 'RomFS.img').exists() else (self.dirs[v] / 'RomFS') for v in sv]
         dlc_roms = tuple(sorted((p for p in self.aoc.iterdir() if p.is_file()), key=lambda p: p.name)) if self.aoc and self.aoc.is_dir() else ()
-        nsp.split_shaders(PY, NXNATIVE, roms, [self.dirs[v] / 'ExeFS/main' for v in sv], pkg, self.env, self.logs, self.g, bool(self.derived or self.provisional),
-                          oodle=None, dlc_roms=dlc_roms)
+        own = bool(self.derived or self.provisional)
+        write_tables = own
+        if not own and not self.g.table('shader_map.tsv').is_file():
+            # A registered profile with no committed shader tables (every Switch 2 profile: its tables are made from the
+            # game's own files, not checked against committed ones). Upstream's script materializes a shader-only derived
+            # profile and splits into it; calling split_shaders directly here skipped that branch and died on
+            # `g.table('shader_map.tsv').read_bytes()` (FileNotFoundError) after the split had run.
+            # derived stays as it is, so registered build status and the strict unreadable-file checks still apply.
+            # The folder is profile-shaders/, never profile/: an experimental port's profile copy already lives at
+            # <work>/profile/<id>, and deriving onto that same folder is refused by derive_profile (it would delete the
+            # files it is about to copy).
+            pdir = self.work / 'profile-shaders'
+            nsp.derive_profile(self.g, pdir / self.g.id, self.pkg_ver, self.game, self.g.words('modules'), shader_only=True)
+            self.use_profile_dir(pdir, first=True)
+            self.g = game.Game(pdir / self.g.id)
+            write_tables = True
+            say(f'shader tables: {self.g.id} has none committed, so they are split from {self.pkg_ver}\'s own files into {self.g.dir}')
+        nsp.split_shaders(PY, NXNATIVE, roms, [self.dirs[v] / 'ExeFS/main' for v in sv], pkg, self.env, self.logs, self.g, own,
+                          oodle=None, dlc_roms=dlc_roms, write_tables=write_tables)
         self.dmsv = self.aw / 'shaders.dmsv'; kf = self.aw / 'shaders.dmsv.key'; cap = self.aw / 'captured_shaders'
         PROG.stage('Vulkan shaders', step='building the translator')
         xlate, xkey = self.translator()
@@ -527,7 +627,16 @@ class Port:
         if not romfs_src.is_dir():
             img = self.game / 'RomFS.img'
             unpacked = self.work / 'romfs_dir' / 'RomFS'   # nx_extract without --romfs-image: <out>/RomFS/ + <out>/ExeFS/
-            romfs_src = unpacked if unpacked.is_dir() else (img if img.is_file() else romfs_src)
+            if unpacked.is_dir():
+                romfs_src = unpacked
+            elif img.is_file():
+                # A RomFS.img is one file, and link_tree walks a DIRECTORY: passing the image made the pack come out with
+                # mods/ and the shaders only, silently (a NUP or a dump is extracted straight to an image - every Switch 2
+                # port - so this is the usual case there). Unpack it once into romfs_dir/RomFS/ the way upstream's
+                # --romfs-image reader expects: romfs_image.unpack writes the tree beside the image.
+                romfs_src = self.unpack_romfs_image(img, unpacked)
+            else:
+                romfs_src = img
         man = datapack.build(dst, profile=self.ap, version=self.pkg_ver, display=self.display, patched=self.patched, romfs=romfs_src, shaders=self.dmsv,
                              aoc=self.aoc, language=self.lang, package=self.package, env=self.fps_env + font_env, settings=TOUCH_SETTINGS if self.o.touch else None,
                              files={**self.fps_files, **font_files}, dev_root=self.dev_root, name_zh=self.app_name_zh,
@@ -536,6 +645,33 @@ class Port:
         PROG.end(f'{man["files"]:,} files, {man["bytes"] / 2**30:.1f} GB')
         if 'bcn' in (man.get('requires') or []):   # the Maleoon GPUs report no textureCompressionBC
             say('[RED] the profile requires BC textures, and the Maleoon GPUs report no textureCompressionBC: the game may draw wrong or crash on this device')
+
+    def unpack_romfs_image(self, img, dst):
+        """A RomFS.img unpacked into dst (a RomFS/ tree), for the pack: datapack.link_tree walks a directory, and a NUP or a
+        dump is extracted straight to an image. dm/tools/romfs.py reads an image through the same os.walk/scandir the rest of
+        the toolchain uses, so the tree is written file by file with hard links where the volume allows."""
+        PROG.stage('unpack RomFS', step=str(img))
+        if dst.is_dir() and any(dst.iterdir()): PROG.end(f'{dst} (kept)'); return dst
+        dst.mkdir(parents=True, exist_ok=True)
+        # rfs.source gives the image FILE (.../v262144/RomFS.img), not a directory: paths inside it are relative to
+        # the image, so the walk root is that file path as a string and every guest name is its suffix.
+        root = str(nsp.rfs.source(img.parent))
+        n = 0
+        for directory, _dirs, files in nsp.rfs.walk(root):
+            for f in files:
+                # A path inside an image is not a real file: romfs.Path.open reads it through the image's index
+                # (shutil.copyfile would open 'RomFS.img/audio/x.adpcm' and fail with FileNotFoundError).
+                s = nsp.rfs.Path(directory) / f
+                rel = str(s)[len(root):].lstrip('/\\')
+                out = dst / rel
+                out.parent.mkdir(parents=True, exist_ok=True)
+                if not out.exists():
+                    with s.open('rb') as fi, open(out, 'wb') as fo:
+                        shutil.copyfileobj(fi, fo, 1 << 20)
+                n += 1
+                if n % 500 == 0: PROG.set(step=f'{n:,} files')
+        PROG.end(f'{n:,} files')
+        return dst
 
     def button_font(self):
         """The stand-in for the system's Nintendo extension shared font: the controller-button icons in game text (U+E0E0 = A; Super Mario Bros. Wonder's menus showed '?' without it), which
