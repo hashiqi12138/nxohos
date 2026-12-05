@@ -267,6 +267,8 @@ python dm\ohos\tests\run_tests.py
 ### 5.3 提交前检查清单
 
 - [ ] 三道门禁本地全绿（上面 5.1 的命令）
+- [ ] **负对照做过**：把修复回退（或换成典型的错误写法），能守住它的检查必须重新变红；不红说明那个检查「绿着失效」。提交说明里写清回退了哪一处、红在哪。这条来自本会话的教训：`page_writable`、`fputs` 两处修复都通过了编译和 303 个单测，但没有任何东西能证明它们真的修好了问题——只能再跑一次设备
+- [ ] **报射程**：任何「全绿 / 0 失败」都要写分母——扫了几个文件、跑了几局、多少帧、几款游戏、哪几种设备。「303 passed」不够，「303 passed，覆盖 dm/ohos 的 12 个脚本」才是读数
 - [ ] `git status` 干净，没有遗漏的改动留在工作区（**踩过坑**：先 `git commit` 再继续编辑，后加的修复没进提交，`git show <sha>:<file>` 验证才发现）
 - [ ] 改了 `dm/host/`、`dm/gfx/` 就按 6.2 节双架构规则：改前算数值、改后真机各跑一个 S1 / S2 游戏
 - [ ] 同步上游后：`export_ohos_patches.py` → `test_ohos_patches.py` → 三道门禁 → 更新 `ci-ohos.yml` 的 `UPSTREAM_REF`（40 位完整 SHA）
@@ -287,5 +289,6 @@ python dm\ohos\tests\run_tests.py
 - **ArkTS 主线程看门狗强杀（`THREAD_BLOCK_3S` / `THREAD_BLOCK_6S`）**：在 ArkTS 遍历数万 RomFS 文件或解包 `.nxpk` 时必须分片异步让出（每 1 MB 且每 5 个文件调用 `setTimeout(..., 1)`），`setTimeout(..., 0)` 不足以防止阻塞看门狗。
 - **`uitest` 误操作桌面**：`uitest` 对当前前台窗口生效，不要盲目发送 `Back`；操作前应先 `uitest dumpLayout ... -a` 确认根节点的 `bundleName` 为 `dev.eden_emu.ohos`。
 - **WiFi `hdc` 与大包超时**：`bm install` 大包必须带 `-w 600`；普通构建尽量不要使用 `mkhap.py --data` 把数十 GB 游戏数据打进多个 feature HAP（签名器非 zip64 感知，单 HAP 上限 4 GB，且会拖慢每次迭代至数十分钟）。
+- **`dm/compat/` 的信号安全契约**：`dm/compat/darwin_compat.c` 把 Mach API 假装成 Linux，而崩溃路径会调它——`page_writable` ← `on_fault` ← `on_crash`，加上 `crash_off` 的地址格式化与报告的寄存器/栈读取。信号处理器里**只许**用 async-signal-safe 的东西：`open`/`read`/`close`/`write`、`mprotect`/`mmap`/`munmap`、`process_vm_readv`、`clock_gettime`、`getpid`/`gettid`、纯内存读。**禁止** `malloc`/`free`（含 `fopen`/`fgets`/`fclose`）、stdio 锁、`dladdr`/`dlopen`/`dlsym`（动态加载器锁）、可能被别的线程持有的 `pthread_mutex`、`getenv`。踩过的三个坑，每一个都单独吃掉过一份崩溃报告（Fast Fusion）：`region_at` 用 `fopen("/proc/self/maps")` 拿堆锁；`crash_off` 对 guest 模块外的地址调 `dladdr` 拿加载器锁；`crash.c` 的 stderr shim 漏了 `fputs`，而 `stderr` 是 `((FILE*)0)`，直接解引用空 `FILE`。症状都一样——报告停在中途、后面什么都没有，看起来像「崩溃处理器没跑」。所以：给崩溃路径新增调用前，先看它是否碰上面任何一项；`dm/compat/` 里标记 `fault path` 的函数受这条约束，其余（`vm_remap` 等 mmap 类）不可从信号处理器到达，可以自由分配。
 - **共享宿主代码改动前，先算出两个架构的数值**：`dm/host/`、`dm/gfx/vk/` 里的代码同时服务 Switch 1（NVN/Maxwell）与 Switch 2（NVN2/Ampere），一处 `#if` 分支改错会静默毁掉另一个架构。改之前把受影响的量按**两个架构**各算一遍并写进提交说明；改完**真机各跑一个 S1、一个 S2 游戏验证**——编译验证不了这个（见 5.2 门禁 4：本会话里 alias 尺寸、TSD 槽位两个跨架构 bug 都是三目标全编译通过之后才在真机上爆的，per-game 编译一次都没抓到）。典型受害者是 `dm.h` 的 `dm_alias_size_for()`：`g_reserve = mem_reserve - mem_alias + alias`，曾把 OHOS 整体并入 iPhone 分支，Switch 2 能启动（`9.75 GB`），但 Switch 1 的 alias 从 64 GB 掉到 256 MB，塞尔达1 进去黑屏（块从 `67.75 GB` 降到 `4 GB`，地址空间不够布局）。正确形态是按 `ounce` 分开：S1 用 `DM_SWITCH_ALIAS`(64 GB) 下限，S2 用 profile 的 `mem_alias`（128 GB 在手机上预留不了，会 `reserve guest AS (137.50 GiB, errno 12)` 启动即死）。**打包只打 runtime 通用库**（`build_ohos.py --lib` + `mkhap.py --lib dm\ohos\out\runtime\libdmhost.so`，见 4.2）：一个 HAP 跑所有游戏，游戏常量在数据包的 `profile.tsv` 里——装了 per-game 库的 HAP 会让其他游戏用错常量（Fast Fusion 的 builtin 库装进 HAP 后，塞尔达1 用了 9.75 GB 的 S2 常量直接黑屏，实测）。
 - **合规红线**：任何情况下禁止将游戏 ROM、NSO、解密固件或 `prod.keys` 写入代码库或上传远端；所有游戏样本与输出仅存放在 `.gamedump/<App>/`（git 忽略）。
