@@ -596,6 +596,31 @@
    }
   },
   {
+   "id": "040012F028BC2000",
+   "name": "The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "040012F028BC2000",
+    "name": "The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 43620761600,
+    "mem_alias": 42949672960,
+    "app_pool": 9663676416,
+    "has_patches": true,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The supplied NUP contains one base package (content version 196608). The game shows 5.01 in its main menu and uses SDK 22.2.0, NVN2, REDengine 3 and Wwise. The profile records the `main` and `sdk` build IDs. At runtime the game also loads `REDGalaxy64.nro`."
+   }
+  },
+  {
    "id": "0400E95004038001",
    "name": "Xenoblade Chronicles 2 – Nintendo Switch 2 Edition",
    "switch2": true,
@@ -5163,6 +5188,32 @@
      "Mac"
     ],
     "summary": "Switch update 2.3.3 (`v1048576`) uses CyberConnect2's engine, CRIWARE and NVN from Nintendo SDK 13.3.2. The [profile](game.tsv) loads `main`, NintendoSDK_movie (`subsdk0`) and `sdk` through the standard rewriter."
+   }
+  },
+  {
+   "id": "0100183010F12000",
+   "name": "JUMP FORCE Deluxe Edition",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100183010F12000",
+    "name": "JUMP FORCE Deluxe Edition",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v458752",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Switch update 1.08 (v458752), Unreal Engine 4.22.3, Nintendo SDK 9.3.1, NVN 53.313 and CRIWARE. The game loads `main`, Nintendo's movie module `subsdk0`, and `sdk`."
    }
   },
   {
