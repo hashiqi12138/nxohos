@@ -96,7 +96,7 @@ python dm/tools/export_ohos_patches.py
 
 # 4. guard + build:
 python dm/tools/test_ohos_patches.py
-python dm/ohos/build_ohos.py --game <id> --lib --check-patches
+python dm/ohos/build_ohos.py --lib --check-patches
 ```
 
 Verified behavior of the tools:

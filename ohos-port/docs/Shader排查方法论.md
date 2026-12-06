@@ -115,7 +115,7 @@ OpEntryPoint
 
 - **设备状态管理**
   - WiFi hdc 固定 target：`hdc -t 192.168.2.158:42213 ...`；断线先 `hdc tconn 192.168.2.158:42213`。
-  - 重装包 `versionCode` 必须递增：`DM_VERSION_CODE=200000000N python nxnative/dm/ohos/mkhap.py --game 01007EF00011E000`，否则报 `9568263 install version downgrade`（`mkhap.py` 默认用 Unix 秒，可能低于设备已装版本）。
+  - 重装包 `versionCode` 必须递增：`DM_VERSION_CODE=200000000N python nxnative/dm/ohos/mkhap.py --lib nxnative/dm/ohos/out/runtime/libdmhost.so`，否则报 `9568263 install version downgrade`（`mkhap.py` 默认用 Unix 秒，可能低于设备已装版本）。
   - 确认日志里的 PID 是本次进程（`hdc shell pidof dev.eden_emu.ohos`）；旧进程残留会误导结论。
   - 设备 env 真实可写路径：`/data/app/el2/100/base/dev.eden_emu.ohos/haps/entry/files/dm/env.txt`（应用内视图为 `/data/storage/el2/base/haps/entry/files/dm/`）。
   - Git Bash 下 `hdc file send/recv` 会被路径转换搞坏，改用 PowerShell 并写绝对路径。

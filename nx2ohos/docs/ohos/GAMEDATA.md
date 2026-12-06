@@ -44,7 +44,7 @@ writes the container. Its stamp becomes the header's stamp, which becomes the sa
 A host-only change (the common case) never touches the data:
 
 ```bash
-python dm/ohos/build_ohos.py --game <id> --lib     # ~40 s
+python dm/ohos/build_ohos.py --lib                  # ~40 s
 python dm/ohos/devpush.py --game <id>              # pack 4.6 MB entry, send 1 s, install ~20 s, start
 ```
 

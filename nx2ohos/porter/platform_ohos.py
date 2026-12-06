@@ -47,11 +47,13 @@ def find_hdc():
 
 
 def host(port):
-    """libdmhost.so for this profile, built by dm/ohos/build_ohos.py into the port's build folder"""
+    """libdmhost.so for this profile's port: the one runtime library, not a per-game build.
+    The pack carries profile.tsv (pack_game.py adds it), so one host starts every game; baking a
+    profile in with --game would make this HAP run only this game's constants."""
     PROG.stage('host', step='the OHOS SDK')
     out = port.aw / ('host-ohos' if not port.o.debug else 'host-ohos-debug')   # the host stage's own folder
     if out.exists(): nsp.rmtree(out)
-    cmd = [sys.executable, str(OHOS / 'build_ohos.py'), '--game', port.g.id, '--lib', '--out', str(out), '--jobs', str(port.o.jobs)]
+    cmd = [sys.executable, str(OHOS / 'build_ohos.py'), '--lib', '--out', str(out), '--jobs', str(port.o.jobs)]
     if not port.o.debug: cmd.append('--release')
     nsp.run(cmd, port.logs / 'ohos_host.log', env=port.env)
     port.so = out / 'libdmhost.so'
@@ -84,7 +86,7 @@ def hap(port):
     port.nxpk_path = nxpk; port.result['nxpk'] = str(nxpk)
     # The HAP carries the host and the pack's small fixed files only (mkhap.py without --data): a host change costs a
     # 3-5 MB entry, never the game.
-    nsp.run([sys.executable, str(OHOS / 'mkhap.py'), '--game', port.g.id, '--lib', str(port.so), '--out', str(work)],
+    nsp.run([sys.executable, str(OHOS / 'mkhap.py'), '--lib', str(port.so), '--out', str(work)],
             port.logs / 'ohos_hap.log', env=port.env)
     # One signed HAP, no feature modules: the game's data is the .nxpk beside it, imported by the app (the picker, or
     # the loopback a devpush round serves), never unpacked from a module.

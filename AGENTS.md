@@ -254,7 +254,7 @@ python -m compileall -q dm\tools dm\ohos
 python dm\ohos\tests\run_tests.py
 ```
 
-三道全绿的标准输出：`guard: 27 patches checked, 0 failures` / 无输出 / `303 passed` + `TOTAL 91.2%`。
+三道全绿的标准输出：`guard: 27 patches checked, 0 failures` / 无输出 / `304 passed` + `TOTAL 91.1%`。
 
 ### 5.2 各门禁的判据
 
@@ -270,7 +270,7 @@ python dm\ohos\tests\run_tests.py
    ```powershell
    python dm\ohos\tests\run_tests.py
    ```
-   - 判据：测试全通过 **且** 行覆盖率 ≥ 90%。当前基线 91.2%（1164 行，103 未覆盖）。
+   - 判据：测试全通过 **且** 行覆盖率 ≥ 90%。当前基线 91.1%（1163 行，103 未覆盖）。
    - 覆盖 `pack_game.py`、`pack_server.py`、`gen_pack_manifest.py`、`fix_utf8_dashes.py`、`daily_sync.py`、`export_ohos_patches.py`、`test_ohos_patches.py`、`build_ohos.py`、`devpush.py`、`e2e_smoke.py`、`integration_test.py`、`mkhap.py`。
    - **改了上述任何一个脚本就必须同步加测试**：覆盖率离门槛只有 1.1 个百分点，新增十几行没被测到的代码就会掉到 90% 以下。覆盖率表输出到 `dm/ohos/tests/cov/summary.md`。
 
@@ -294,7 +294,7 @@ python dm\ohos\tests\run_tests.py
 - [ ] 三道门禁本地全绿（上面 5.1 的命令）
 - [ ] **先量再猜 / 先红后绿**：只信读数（hilog 的具体行、`frames.tsv`、截图统计），一次只变一个量；修一个 bug 先写一条在当前代码上会红的测试并留下红日志，期望值要能脱离被测实现算出来
 - [ ] **负对照做过**：把修复回退（或换成典型的错误写法），能守住它的检查必须重新变红；不红说明那个检查「绿着失效」。提交说明里写清回退了哪一处、红在哪。这条来自本会话的教训：`page_writable`、`fputs` 两处修复都通过了编译和 303 个单测，但没有任何东西能证明它们真的修好了问题——只能再跑一次设备
-- [ ] **报射程**：任何「全绿 / 0 失败」都要写分母——扫了几个文件、跑了几局、多少帧、几款游戏、哪几种设备。「303 passed」不够，「303 passed，覆盖 dm/ohos 的 12 个脚本」才是读数
+- [ ] **报射程**：任何「全绿 / 0 失败」都要写分母——扫了几个文件、跑了几局、多少帧、几款游戏、哪几种设备。「304 passed」不够，「304 passed，覆盖 dm/ohos 的 12 个脚本」才是读数
 - [ ] **真机结论必须可复算**：验证一律走 `python scripts\nxctl.py verify <title id> [--navigate]`（布局导航、300s 上限、卡死判定、着色器覆盖率、截图颜色/亮度判定），报告同时写 `readings`、证据文件 sha256 与 `report_sha256`；手写「测过了」不算证据，别人重算指纹能发现事后改数。判定「已验证 / 冲突 / 工具过期」用 `python scripts\verify_ledger.py`：同一游戏构建 × 设备型号的两份独立报告结论一致才算验证过，不一致记为冲突待人裁定
 - [ ] `git status` 干净，没有遗漏的改动留在工作区（**踩过坑**：先 `git commit` 再继续编辑，后加的修复没进提交，`git show <sha>:<file>` 验证才发现）
 - [ ] 改了 `dm/host/`、`dm/gfx/` 就按 6.2 节双架构规则：改前算数值、改后真机各跑一个 S1 / S2 游戏

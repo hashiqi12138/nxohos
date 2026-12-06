@@ -165,8 +165,8 @@ shrine 一帧 ≈ **CPU replay ~70ms + 游戏自身阻塞 SyncWait ~86ms**（GPU
 
 构建+打包+安装（cwd `f:\新建文件夹\nx2ohos\nxnative`；PowerShell 用 `;`）：
 ```
-python dm/ohos/build_ohos.py --lib --game 01007EF00011E000
-$env:DM_VERSION_CODE='<ver+1>'; python dm/ohos/mkhap.py --game 01007EF00011E000 --lib dm/ohos/out/01007EF00011E000/libdmhost.so --out f:\新建文件夹\.tmp\hap_cap
+python dm/ohos/build_ohos.py --lib
+$env:DM_VERSION_CODE='<ver+1>'; python dm/ohos/mkhap.py --lib dm/ohos/out/runtime/libdmhost.so --out f:\新建文件夹\.tmp\hap_cap
 hdc file send f:\新建文件夹\.tmp\hap_cap\dmhost-signed.hap /data/local/tmp/nx2a-e/entry-default-signed.hap
 hdc shell 'bm install -p /data/local/tmp/nx2a-e -r -w 600'
 ```

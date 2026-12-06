@@ -42,7 +42,7 @@ rule). Related: [DEVICE.md](DEVICE.md), [BUILDING.md](BUILDING.md), [REPOS.md](R
   run happened to leave; nothing checks completeness before `place()`.
 * **Fix (manual, works today)**: delete the partial signed outputs (the
   `dmhost-haps/` folder, and the `ohos_build_*` tree's stale module outputs) and re-run
-  `mkhap.py --game <id> --data <pack>`. Resume-script pattern, since mkhap rebuilds every
+  `mkhap.py --data <pack>`. Resume-script pattern, since mkhap rebuilds every
   module anyway: guard the run (`--check-patches` first), confirm free disk
   (`2 × pack + 512 MB`), and after the run verify every `dataN` HAP's size against the
   manifest's per-module byte totals before installing.
@@ -50,8 +50,8 @@ rule). Related: [DEVICE.md](DEVICE.md), [BUILDING.md](BUILDING.md), [REPOS.md](R
   ```powershell
   # before re-running a killed full build:
   Remove-Item -Recurse -Force <out>\dmhost-haps            # partial set, "no signature file"
-  Remove-Item -Recurse -Force F:\ohos_build_dmhost_<game>  # stale per-module outputs
-  python nxnative/dm/ohos/mkhap.py --game <id> --data <pack>   # full re-run
+  Remove-Item -Recurse -Force F:\ohos_build_dmhost_runtime  # stale per-module outputs
+  python nxnative/dm/ohos/mkhap.py --data <pack>   # full re-run
   ```
 * **Status**: known operational hazard; mkhap's size/disk checks catch the disk-full case
   but not the killed-mid-queue case (the manifest's per-module sizes printed by mkhap are
@@ -237,8 +237,8 @@ The OHOS port compiles from the source tree (`build_ohos.py`: `PORT = srcs('ohos
 `dm/ohos/` does nothing to the installed app until `libdmhost.so` is rebuilt:
 
 ```
-python dm/ohos/build_ohos.py --lib --game <title>          # 6 s for one file
-copy dm/ohos/out/<title>/libdmhost.so  <build-tree>/entry/libs/arm64-v8a/
+python dm/ohos/build_ohos.py --lib                         # 6 s for one file
+copy dm/ohos/out/runtime/libdmhost.so  <build-tree>/entry/libs/arm64-v8a/
 hvigorw --mode module -p module=entry@default assembleHap
 ```
 

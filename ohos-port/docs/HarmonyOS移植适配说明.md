@@ -148,13 +148,13 @@ shader 阶段把游戏 shader 转成 `shaders.dmsv`，包含 SPIR-V 和反射信
 在 `nx2ohos` 仓库根目录执行：
 
 ```powershell
-python nxnative/dm/ohos/build_ohos.py --game 01007EF00011E000 --lib --jobs 8
+python nxnative/dm/ohos/build_ohos.py --lib --jobs 8
 ```
 
 需要独立输出目录时：
 
 ```powershell
-python nxnative/dm/ohos/build_ohos.py --game 01007EF00011E000 --lib --out <构建目录> --jobs 8
+python nxnative/dm/ohos/build_ohos.py --lib --out <构建目录> --jobs 8
 ```
 
 主要源码复用关系：
@@ -215,7 +215,7 @@ rewrite → shaders → host → datapack → hap → install
 也可以对已有宿主和数据包直接调用：
 
 ```powershell
-python nxnative/dm/ohos/mkhap.py --game 01007EF00011E000 --lib <libdmhost.so路径> --data <数据包目录> --out <输出目录>
+python nxnative/dm/ohos/mkhap.py --lib <libdmhost.so路径> --data <数据包目录> --out <输出目录>
 ```
 
 #### 单模块

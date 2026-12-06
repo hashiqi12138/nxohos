@@ -96,10 +96,10 @@ python dm/tools/pack_game.py --pack <数据包目录> --title <标题ID> --out <
 python ohos-port/tools/verify/run_unit_tests.py
 python ohos-port/probe/build_probe.py --host-check
 
-# 2. 构建鸿蒙 dmhost（需 OHOS_SDK 环境变量）
+# 2. 构建通用宿主（需 OHOS_SDK 环境变量；不带 --game，游戏常量在数据包的 profile.tsv）
 cd nx2ohos/nxnative/dm/ohos
-python build_ohos.py --game <TITLE_ID> --lib
-python mkhap.py --game <TITLE_ID> --data <数据目录> --out <输出>
+python build_ohos.py --lib
+python mkhap.py --lib out/runtime/libdmhost.so --out <输出>
 
 # 3. porter 全流水线（重写 → shader → host → 数据包 → HAP → 安装）
 python -m porter port <游戏目录> -k prod.keys --platform hap [--install]

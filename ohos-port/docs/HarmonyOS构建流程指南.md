@@ -139,31 +139,31 @@ python -m porter port <游戏目录> -k <prod.keys路径> --platform hap -o <输
 
 ```powershell
 Set-Location "f:\新建文件夹\nx2ohos"
-python nxnative/dm/ohos/build_ohos.py --game 01007EF00011E000 --lib --jobs 8
+python nxnative/dm/ohos/build_ohos.py --lib --jobs 8
 ```
 
 默认输出：
 
 ```text
-nxnative/dm/ohos/out/01007EF00011E000/libdmhost.so
+nxnative/dm/ohos/out/runtime/libdmhost.so
 ```
 
 自定义输出目录：
 
 ```powershell
-python nxnative/dm/ohos/build_ohos.py --game 01007EF00011E000 --lib --out <宿主输出目录> --jobs 8
+python nxnative/dm/ohos/build_ohos.py --lib --out <宿主输出目录> --jobs 8
 ```
 
 只做编译检查、不链接：
 
 ```powershell
-python nxnative/dm/ohos/build_ohos.py --game 01007EF00011E000 --lib --only-compile
+python nxnative/dm/ohos/build_ohos.py --lib --only-compile
 ```
 
 Release 宿主：
 
 ```powershell
-python nxnative/dm/ohos/build_ohos.py --game 01007EF00011E000 --lib --release
+python nxnative/dm/ohos/build_ohos.py --lib --release
 ```
 
 注意：debug 和 release 的默认输出位置不同，后续复制时必须选择本次实际生成的 SO。
@@ -173,7 +173,7 @@ python nxnative/dm/ohos/build_ohos.py --game 01007EF00011E000 --lib --release
 如果数据包已经由 porter 生成，可直接执行：
 
 ```powershell
-python nxnative/dm/ohos/mkhap.py --game 01007EF00011E000 --lib <libdmhost.so路径> --data <数据包目录> --out <HAP输出目录>
+python nxnative/dm/ohos/mkhap.py --lib <libdmhost.so路径> --data <数据包目录> --out <HAP输出目录>
 ```
 
 数据包布局必须是：

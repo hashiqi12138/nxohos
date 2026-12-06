@@ -36,7 +36,7 @@ Run from the **monorepo root** (`nx2ohos/`), so scripts are addressed as
 ### 1. Build the host (`libdmhost.so`)
 
 ```powershell
-python nxnative/dm/ohos/build_ohos.py --game 01007EF00011E000 --lib --check-patches
+python nxnative/dm/ohos/build_ohos.py --lib --check-patches
 ```
 
 Compiles the host (`dm/host`), graphics (`dm/gfx`, `dm/gfx/nvn`, `dm/gfx/tex`), the shared
@@ -98,7 +98,7 @@ daily sync (P1.1) run it standalone.
 **Full bundle** (host + game data; what you install once per game):
 
 ```powershell
-python nxnative/dm/ohos/mkhap.py --game 01007EF00011E000 --data <pack dir>
+python nxnative/dm/ohos/mkhap.py --data <pack dir>
 ```
 
 **Debug round** (host changes only; the data modules stay installed on the device):
@@ -160,8 +160,8 @@ full install, so device-side staging copies nothing.
 2. Install DevEco Studio (default path `E:\Program Files\Huawei\DevEco Studio`); let it
    download its SDK; open `dm/ohos/hap` once and enable automatic signing for
    `dev.eden_emu.ohos`.
-3. `python dm/tools/test_ohos_patches.py` — guard green (`16 checked, 0 failures`).
-4. `python dm/ohos/build_ohos.py --game <id> --lib --check-patches` — host green.
+3. `python dm/tools/test_ohos_patches.py` — guard green (`27 checked, 0 failures`).
+4. `python dm/ohos/build_ohos.py --lib --check-patches` — host green.
 5. Porter the game (`python -m porter port <game folder> -k <prod.keys> --platform hap`)
    or pack an existing pack with `mkhap.py --data`.
 6. Install on the device per [DEVICE.md](DEVICE.md); afterwards use `devpush.py` per round.
