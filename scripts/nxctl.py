@@ -220,10 +220,14 @@ def cmd_status(dev: Device, _args) -> int:
     return EXIT_OK
 
 
-def list_games(dev: Device) -> list[dict]:
+def list_games(dev: Device, sizes: bool = False) -> list[dict]:
     """The library as the device has it: one folder per game under games/, named by title ID. The
     display name comes from nx2a-data.json when that file carries one; when it does not, the title ID
-    stands in rather than a guessed name - a wrong name is worse than a number for picking a game."""
+    stands in rather than a guessed name - a wrong name is worse than a number for picking a game.
+
+    `sizes` is off by default and that is not laziness: `du -sh` on a 15 GB game takes 11 seconds on
+    this device, so asking for it in `status` (which only wants to say what is installed) made the
+    command take a minute for four games. Only `games` asks."""
     out = dev.shell(f"ls -1 {GAMES_DIR} 2>/dev/null")
     games = []
     for tid in (ln.strip() for ln in out.splitlines()):
@@ -234,8 +238,10 @@ def list_games(dev: Device) -> list[dict]:
         m = re.search(r'"(?:name|title)"\s*:\s*"([^"]+)"', meta)
         if m:
             title = m.group(1)
-        size = dev.shell(f"du -sh {GAMES_DIR}/{tid} 2>/dev/null | cut -f1").strip()
-        games.append({"id": tid.upper(), "name": title, "size": size or "?"})
+        g = {"id": tid.upper(), "name": title}
+        if sizes:
+            g["size"] = dev.shell(f"du -sh {GAMES_DIR}/{tid} 2>/dev/null | cut -f1", timeout=120).strip() or "?"
+        games.append(g)
     return games
 
 
@@ -243,7 +249,7 @@ def cmd_games(dev: Device, _args) -> int:
     if not dev.connect():
         print(f"device {dev.target}: not reachable")
         return EXIT_UNREACHABLE
-    games = list_games(dev)
+    games = list_games(dev, sizes=True)
     if not games:
         print("no games on the device")
         print("  next: import a .nxpk through the app's library page, or send one with pack_server.py")
@@ -464,8 +470,9 @@ def cmd_build(dev: Device, args) -> int:
     if args.install:
         code = str(int(time.time()))[-8:]
         env["DM_VERSION_CODE"] = f"2099{code}"
-        steps.append(("pack HAP", [sys.executable, "dm/ohos/mkhap.py", "--lib",
-                                   r"dm\ohos\out\runtime\libdmhost.so",
+        # Absolute paths: mkhap.py runs from NESTED, and a relative --lib there resolves against it.
+        lib = NESTED / "dm" / "ohos" / "out" / "runtime" / "libdmhost.so"
+        steps.append(("pack HAP", [sys.executable, "dm/ohos/mkhap.py", "--lib", str(lib),
                                    "--out", str(REPO / ".tmp" / "hap_build")]))
     for name, cmd in steps:
         print(f"[{name}] {' '.join(cmd)}")
