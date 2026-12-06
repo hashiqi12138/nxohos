@@ -171,11 +171,10 @@ jobs:
     timeout-minutes: 45
     # Stays skipped (grey, never a fake green) until both repo variables exist; see workflow header.
     if: vars.OHOS_SDK_URL != '' && vars.GLSLC_URL != ''
-    env:
-      # The runtime library (--profile runtime), the one a HAP carries: one host runs every game, whose
-      # constants arrive in each pack's profile.tsv. A per-game build here would test a library nobody ships
-      # (and CI cannot run games, which is where the two cross-architecture bugs of this session showed).
-      # build_ohos.py writes it to dm/ohos/out/runtime/libdmhost.so when --game is absent.
+    # The runtime library (--profile runtime), the one a HAP carries: one host runs every game, whose
+    # constants arrive in each pack's profile.tsv. A per-game build here would test a library nobody ships
+    # (and CI cannot run games, which is where the two cross-architecture bugs of this session showed).
+    # build_ohos.py writes it to dm/ohos/out/runtime/libdmhost.so when --game is absent.
     steps:
       - name: Check out the outer repo
         uses: actions/checkout@v4
