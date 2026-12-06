@@ -15,6 +15,10 @@ What it reads, and how it decides:
   in the code that opens them, so a module's strings name the services it can ask for.
 - The host's own source: the same kind of literal in dm/host/*.c is what it answers. Extracting
   them from the source rather than keeping a hand-written list means the answer tracks the code.
+- NVN entry points: a game's modules name the functions they resolve through nvnBootstrapLoader.
+  The names are checked against dm/gfx/nvn/names.txt (the API's own universe) and against the
+  set the host defines (NVN(...) / NVN_NOPROTO(...) / g_nops in dm/gfx/nvn/), so the survey also
+  says which graphics calls this title will find unimplemented before anyone runs it.
 
 What it cannot tell you, stated so nobody over-reads the output:
 
@@ -40,6 +44,8 @@ REPO = Path(__file__).resolve().parent.parent
 NESTED = REPO / "nx2ohos" / "nxnative"
 HOST = NESTED / "dm" / "host"
 GAMES = NESTED / "dm" / "games"
+NVN_DIR = NESTED / "dm" / "gfx" / "nvn"
+NVN_NAMES = NVN_DIR / "names.txt"
 
 # Horizon service names: lowercase words, optionally hyphenated, optionally with a port/suffix after
 # ':' (nvdrv:gc, acc:u0). Kept tight on purpose - a loose pattern would call every string in the
@@ -101,6 +107,62 @@ def modules_for(target: str) -> tuple[list[Path], str]:
     return files, target.upper()
 
 
+# ── NVN entry points ────────────────────────────────────────────────────────────────────────────
+
+NVN_NAME_RE = re.compile(rb"\bnvn[A-Z][A-Za-z0-9_]*")
+
+
+def nvn_universe(nvn_dir: Path | None = None) -> set[str]:
+    """Every NVN entry point the API has, from the name table the switch builds against."""
+    path = Path(nvn_dir or NVN_DIR) / "names.txt"
+    try:
+        return {ln.strip() for ln in path.read_text(encoding="utf-8", errors="replace").splitlines()
+                if ln.strip()}
+    except OSError:
+        return set()
+
+
+def host_nvn_implemented(nvn_dir: Path | None = None) -> set[str]:
+    """The NVN entry points this host answers, extracted from the definitions themselves: the
+    NVN(...) / NVN_NOPROTO(...) macros register a real function, and g_nops names the ones answered
+    with an empty body. Reading the source means the set cannot drift from the code."""
+    d = Path(nvn_dir or NVN_DIR)
+    have: set[str] = set()
+    for src in sorted(d.glob("*.c")) + sorted(d.glob("*.inc")):
+        text = src.read_text(encoding="utf-8", errors="replace")
+        have |= set(re.findall(r"\bNVN(?:_NOPROTO)?\(\s*(nvn\w+)", text))
+        m = re.search(r"g_nops\[\]\s*=\s*\{(.*?)\};", text, re.S)
+        if m:
+            have |= set(re.findall(r'"(nvn\w+)"', m.group(1)))
+    return have
+
+
+def module_nvn_names(path: Path, universe: set[str] | None = None) -> set[str]:
+    """The NVN names one module mentions, kept only when they are real entry points. The names
+    reach nvnBootstrapLoader as literals, which is why the strings are the import list here."""
+    universe = universe if universe is not None else nvn_universe()
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return set()
+    names = {m.group(0).decode("ascii", "ignore") for m in NVN_NAME_RE.finditer(data)}
+    return names & universe
+
+
+def nvn_survey(files: list[Path]) -> dict:
+    universe = nvn_universe()
+    implemented = host_nvn_implemented()
+    wanted: set[str] = set()
+    for f in files:
+        wanted |= module_nvn_names(f, universe)
+    return {
+        "universe": len(universe),
+        "implemented": len(implemented),
+        "wanted": len(wanted),
+        "missing": sorted(wanted - implemented),
+    }
+
+
 def survey(target: str) -> dict:
     files, label = modules_for(target)
     have = host_services()
@@ -128,6 +190,7 @@ def survey(target: str) -> dict:
         "services_wanted": len(wanted),
         "answered": answered,
         "missing": missing,
+        "nvn": nvn_survey(files),
         "per_module": per_module,
     }
 
@@ -154,8 +217,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {s}")
         if not args.all and len(r["missing"]) > 40:
             print(f"  … {len(r['missing']) - 40} more (--all)")
-    print("\nNote: a name here is a service the code can ask for, not proof it does. Command-level")
-    print("gaps do not appear at all - those still show up as [RED] lines during a run.")
+    nvn = r["nvn"]
+    print(f"\nNVN: {nvn['wanted']} entry point(s) named by these modules, "
+          f"{nvn['wanted'] - len(nvn['missing'])} implemented, {len(nvn['missing'])} missing "
+          f"({nvn['implemented']} of {nvn['universe']} implemented overall)")
+    if nvn["missing"]:
+        for s in (nvn["missing"] if args.all else nvn["missing"][:40]):
+            print(f"  {s}")
+        if not args.all and len(nvn["missing"]) > 40:
+            print(f"  … {len(nvn['missing']) - 40} more (--all)")
+    print("\nNote: a name here is a service or an entry point the code can ask for, not proof it does.")
+    print("Command-level gaps do not appear at all - those still show up as [RED] lines during a run.")
     return 0
 
 

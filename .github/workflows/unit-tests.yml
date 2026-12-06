@@ -49,3 +49,32 @@ jobs:
               sys.exit('missing gate records: ' + ', '.join(missing))
           print('all gate records present')
           EOF
+
+  scripts:
+    # nxctl's verdicts, nxreport's bundles and survey_game's diffs are what a run is judged on, and
+    # all of them are pure Python over text the port actually produces. A wrong answer there is
+    # believed, so they are gated here next to the T0 suite rather than only on the machine that
+    # happens to have a device attached. The gate is 100% statement coverage: every branch of the
+    # judging, bundling and replaying code has a test, so no code path ships unexercised.
+    name: Developer scripts (nxctl, nxreport, survey_game, verify_ledger) at 100%
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest pillow coverage
+
+      - name: Run the scripts' tests with a 100% statement-coverage gate
+        working-directory: scripts
+        run: |
+          python -m coverage run --include='nxctl.py,nxreport.py,survey_game.py,verify_ledger.py' -m pytest tests -q
+          python -m coverage report --fail-under=100 -m

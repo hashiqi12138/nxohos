@@ -93,3 +93,127 @@ def test_an_unknown_title_id_is_refused_with_a_message():
     with pytest.raises(SystemExit) as e:
         survey_game.survey("0000000000000000")
     assert "no profile" in str(e.value)
+
+
+# ── NVN entry points ───────────────────────────────────────────────────────────────────────────
+
+def _nvn_dir(tmp_path, names, *sources):
+    d = tmp_path / "nvn"
+    d.mkdir()
+    (d / "names.txt").write_text("\n".join(names) + "\n", encoding="utf-8")
+    for i, src in enumerate(sources):
+        (d / f"s{i}.c").write_text(src, encoding="utf-8")
+    return d
+
+
+def test_host_nvn_set_comes_from_the_definitions(tmp_path):
+    # A real definition registers with NVN(...), an empty one is named in g_nops. Both are answered.
+    d = _nvn_dir(tmp_path, ["nvnFoo", "nvnBar", "nvnBaz"], """
+NVN(nvnFoo, void, int a) { (void)a; }
+NVN_NOPROTO(nvnBar, int, int a) { (void)a; return 0; }
+static const char *const g_nops[] = { "nvnBaz" };
+""")
+    assert survey_game.host_nvn_implemented(d) == {"nvnFoo", "nvnBar", "nvnBaz"}
+
+
+def test_module_nvn_names_keep_only_real_entry_points(tmp_path):
+    d = _nvn_dir(tmp_path, ["nvnFoo", "nvnBar"])
+    mod = tmp_path / "main.nso"
+    mod.write_bytes(b"\x00nvnFoo\x00nvnNotAnEntryPoint\x00nvnBar\x00")
+    assert survey_game.module_nvn_names(mod, survey_game.nvn_universe(d)) == {"nvnFoo", "nvnBar"}
+
+
+def test_nvn_survey_reports_the_entry_points_the_host_lacks(tmp_path, monkeypatch):
+    d = _nvn_dir(tmp_path, ["nvnFoo", "nvnBar", "nvnNeverUsed"],
+                 "NVN(nvnFoo, void, int a) { (void)a; }\n")
+    monkeypatch.setattr(survey_game, "NVN_DIR", d)
+    monkeypatch.setattr(survey_game, "NVN_NAMES", d / "names.txt")
+    mod = tmp_path / "main.nso"
+    mod.write_bytes(b"\x00nvnFoo\x00nvnBar\x00")
+    r = survey_game.nvn_survey([mod])
+    assert (r["universe"], r["wanted"], r["implemented"]) == (3, 2, 1)
+    assert r["missing"] == ["nvnBar"]                  # nvnNeverUsed is not asked for here
+
+
+def test_the_real_tree_defines_most_of_the_nvn_surface():
+    # Anchors the extraction to the repository: if the macros or names.txt move, this fails rather
+    # than the survey quietly reporting every call as missing.
+    universe = survey_game.nvn_universe()
+    have = survey_game.host_nvn_implemented()
+    assert len(universe) > 500
+    assert "nvnDeviceInitialize" in have
+    assert len(have) > 300
+
+
+# ── the coarse edges: missing files, profiles, and the command's own output ─────────────────────
+
+def test_a_module_that_cannot_be_read_contributes_nothing(tmp_path):
+    assert survey_game.module_strings(tmp_path / "gone.nso") == set()
+
+
+def test_a_title_id_is_found_as_its_profile_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(survey_game, "GAMES", tmp_path)
+    prof = tmp_path / "01002B30028F6000"
+    prof.mkdir()
+    (prof / "main.nso").write_bytes(b"hid")
+    (prof / "readme.txt").write_text("not a module", encoding="utf-8")
+    files, label = survey_game.modules_for("01002b30028f6000")
+    assert label == "01002B30028F6000"
+    assert [f.name for f in files] == ["main.nso"]
+
+
+def test_missing_nvn_tables_and_modules_are_empty_not_errors(tmp_path):
+    assert survey_game.nvn_universe(tmp_path / "nowhere") == set()
+    assert survey_game.module_nvn_names(tmp_path / "gone.nso") == set()
+
+
+def test_a_module_with_no_service_names_is_left_out_of_the_per_module_list(tmp_path):
+    (tmp_path / "empty.nso").write_bytes(b"the and for result buffer")
+    (tmp_path / "real.nso").write_bytes(b"hid")
+    r = survey_game.survey(str(tmp_path))
+    assert "empty.nso" not in r["per_module"]
+    assert "real.nso" in r["per_module"]
+
+
+def test_a_port_whose_stem_the_host_answers_is_marked_as_such(tmp_path, monkeypatch):
+    monkeypatch.setattr(survey_game, "host_services", lambda: {"acc"})
+    (tmp_path / "m.nso").write_bytes(b"acc:u1")
+    r = survey_game.survey(str(tmp_path))
+    assert "acc:u1 (stem answered)" in r["answered"]
+
+
+def test_the_command_prints_a_summary_and_json(tmp_path, capsys):
+    (tmp_path / "m.nso").write_bytes(b"hid")
+    assert survey_game.main([str(tmp_path)]) == 0
+    out = capsys.readouterr().out
+    assert "module(s)" in out and "NVN:" in out and "starting point" not in out
+    assert survey_game.main([str(tmp_path), "--json"]) == 0
+    import json
+    data = json.loads(capsys.readouterr().out)
+    assert data["target"].endswith(tmp_path.name)
+
+
+def test_the_command_truncates_long_missing_lists_unless_all_is_given(tmp_path, capsys):
+    names = [f"zzqq-{i:02d}-srv" for i in range(45)]
+    universe = survey_game.nvn_universe()
+    implemented = survey_game.host_nvn_implemented()
+    nvn_missing = sorted(universe - implemented)[:45]
+    (tmp_path / "m.nso").write_bytes(b"\x00".join(
+        [n.encode() for n in names] + [n.encode() for n in nvn_missing]))
+    assert survey_game.main([str(tmp_path)]) == 0
+    short = capsys.readouterr().out
+    assert "more (--all)" in short
+    assert survey_game.main([str(tmp_path), "--all"]) == 0
+    full = capsys.readouterr().out
+    assert "more (--all)" not in full
+    assert names[-1] in full and nvn_missing[-1] in full
+
+
+def test_the_script_entry_point_surveys_a_folder(tmp_path, monkeypatch):
+    import runpy
+    (tmp_path / "m.nso").write_bytes(b"hid")
+    monkeypatch.setattr(sys, "argv", ["survey_game.py", str(tmp_path)])
+    with pytest.raises(SystemExit) as e:
+        runpy.run_path(str(Path(survey_game.__file__)), run_name="__main__")
+    assert e.value.code == 0
+

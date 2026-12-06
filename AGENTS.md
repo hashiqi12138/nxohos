@@ -24,7 +24,7 @@
 | 层级 | 路径 / 远端 | 职责与操作规则 |
 |---|---|---|
 | 上游 `upstream` | `https://github.com/seedds/nxnative.git` | 通用宿主、HLE、重放后端、工具链与各游戏 profile 来源。**只允许 fetch + merge，严禁 push**。 |
-| 内层子模块 `nested` | `nx2ohos/nxnative/`（`.gitmodules` 指向 `hashiqi12138/nxnative.git`） | 鸿蒙移植核心代码所在。对上游共享文件的修改以补丁队列 `dm/ohos/patches/`（当前 24 个 `.patch`）维护，由 `test_ohos_patches.py` 守卫。 |
+| 内层子模块 `nested` | `nx2ohos/nxnative/`（`.gitmodules` 指向 `hashiqi12138/nxnative.git`） | 鸿蒙移植核心代码所在。对上游共享文件的修改以补丁队列 `dm/ohos/patches/`（当前 27 个 `.patch`）维护，由 `test_ohos_patches.py` 守卫。 |
 | 外层 Monorepo `outer` | 仓库根目录 `f:\新建文件夹\`（`origin` 指向 `hashiqi12138/nxohos.git`） | 管理 submodule 指针、`nx2ohos/porter/`、`ohos-port/`、`.github/workflows/` 及文档；GitHub Actions CI 在此运行。 |
 
 > **注意**：克隆外层仓库后需初始化子模块：`git submodule update --init --recursive`。日常开发应优先将鸿蒙特有代码放入新增目录（`dm/ohos/`、`dm/compat/`、`dm/gfx/vk/`），减少对上游共享文件的补丁数量。
@@ -47,7 +47,7 @@
 │   │           ├── mkhap.py        # 复制至纯 ASCII 目录并通过 hvigor 构建、签名 HAP
 │   │           ├── devpush.py      # 增量重编并推送 entry HAP 的快速调试脚本
 │   │           ├── e2e_smoke.py    # 真机 E2E 冒烟脚本（aa start + hilog 标记校验）
-│   │           ├── patches/        # 对上游共享文件的补丁队列（24 个 .patch）
+│   │           ├── patches/        # 对上游共享文件的补丁队列（27 个 .patch）
 │   │           ├── tests/          # OHOS 工具链 Python 单测（含 90% 覆盖率门禁）
 │   │           └── hap/            # DevEco ArkTS 工程（EntryAbility、游戏库、导入、虚拟手柄）
 │   ├── porter/                     # python -m porter 一键移植 CLI（platform_ohos.py 等）
@@ -190,6 +190,31 @@ $hdc = "$env:OHOS_SDK\toolchains\hdc.exe"
 
 ### 4.4 流程三：快速调试与自动化验证
 
+- **一键进可玩场景（route）**：每个游戏的固定时序放在 `scripts/routes/<TITLE_ID>.json`（wait/tap/swipe/key/mark/assert_screen），由 `nxctl` 执行；库页到游戏页仍由布局树自动识别（卡名/启动按钮，必要时自动滚动），只有游戏自己的标题/存档界面写死：
+  ```powershell
+  python scripts\nxctl.py verify 01007EF00011E000 --route auto
+  ```
+  `assert_screen` 会在路线末尾截图判定颜色/亮度，黑屏或没走到场景即判路线失败（退出码非 0）。
+- **一键上报（存档+日志+画面）**：两种入口。玩家在游戏里点顶部「菜单」→ 滚到「上报问题（存档+日志）」，应用把 `files/save/<title>` 打成 `.nxsave` 连同 crash/env/profile/state 写进可读的 `files/games/<title>/reports/<epoch-ms>/`，PC 侧 `nxreport pull` 收走；或者 PC 主动 `nxreport create`（先跑一次 verify 再导出）：
+  ```powershell
+  python scripts\nxreport.py pull "Celeste" --note "神庙里画面闪烁"
+  python scripts\nxreport.py create "Celeste" --route auto --seconds 60
+  python scripts\nxreport.py show .tmp\reports\<...>.nxreport
+  ```
+  存档目录 0700、shell 读不了，导出必须走应用（`aa start --ps nx2a.cmd export-save` 或游戏内按钮）。
+- **一键复现**：`nxreport repro <bundle>` 先校验包内全部哈希，把存档通过本机 HTTP（端口 28899）给应用拉取并导入（shell 也不能往沙箱写），再按同一路线跑一次 verify，输出 `repro.json` 对比 verdict/帧率/崩溃 pc/画面/着色器覆盖率：
+  ```powershell
+  python scripts\nxreport.py repro .tmp\reports\<...>.nxreport
+  ```
+- **构建指纹**：verify 报告与 `.nxreport` 都记录 outer/nested 两个 git SHA + dirty、`libdmhost.so` sha256、HAP sha256、数据包 `.stamp`——换构建后能否对比一目了然。
+- **输入时间线（帧级回放）**：host 默认把玩家 1 的物理输入录成 `input.keys`（DM_KEYS 的 `f<frame>:keys~f<n>` 步），随上报包收走；`repro` 先把它作为 `replay.keys` 放到游戏目录，应用下一次启动**只回放一次**（随后改名 `.used`），所以不必再写死 route。游戏内「菜单」里显示「录制中 / 已停止」并可开始/停止，停止会把时间线截断在当前位置；`env.txt` 里 `DM_REC=` 可关闭录制；`nxreport repro --route` 仍可强制叠加路线（会与录像重复输入）。
+- **崩溃后回到现场**：`nxreport crash <title>` 先拷走 `crash.txt`、崩溃时的 hilog 和前 3 帧（**顺序不能反**：启动应用会用 O_TRUNC 截断 crash.txt），再冷启动应用让它导出崩溃时的存档，并附上最近一份通过证据规则的 verify 报告当对照基线；`symbols` 用本机 `libdmhost.so` 反解宿主帧（偏移只对同一构建有效），`repro` 恢复存档后按录像或路线重跑：
+  ```powershell
+  python scripts\nxreport.py crash "Celeste" --note "进战斗就退出"
+  python scripts\nxreport.py show    .tmp\reports\<...>-crash-<...>.nxreport
+  python scripts\nxreport.py symbols .tmp\reports\<...>-crash-<...>.nxreport
+  python scripts\nxreport.py repro   .tmp\reports\<...>-crash-<...>.nxreport --route auto
+  ```
 - **单游戏快速热更循环（`devpush.py`）**：在已完成一次完整部署后，增量编 `.so` 并仅重打 `entry` HAP：
   ```powershell
   python dm\ohos\devpush.py --game <TITLE_ID>
@@ -229,7 +254,7 @@ python -m compileall -q dm\tools dm\ohos
 python dm\ohos\tests\run_tests.py
 ```
 
-三道全绿的标准输出：`guard: 25 patches checked, 0 failures` / 无输出 / `303 passed` + `TOTAL 91.1%`。
+三道全绿的标准输出：`guard: 27 patches checked, 0 failures` / 无输出 / `303 passed` + `TOTAL 91.2%`。
 
 ### 5.2 各门禁的判据
 
@@ -245,7 +270,7 @@ python dm\ohos\tests\run_tests.py
    ```powershell
    python dm\ohos\tests\run_tests.py
    ```
-   - 判据：测试全通过 **且** 行覆盖率 ≥ 90%。当前基线 91.1%（1161 行，103 未覆盖）。
+   - 判据：测试全通过 **且** 行覆盖率 ≥ 90%。当前基线 91.2%（1164 行，103 未覆盖）。
    - 覆盖 `pack_game.py`、`pack_server.py`、`gen_pack_manifest.py`、`fix_utf8_dashes.py`、`daily_sync.py`、`export_ohos_patches.py`、`test_ohos_patches.py`、`build_ohos.py`、`devpush.py`、`e2e_smoke.py`、`integration_test.py`、`mkhap.py`。
    - **改了上述任何一个脚本就必须同步加测试**：覆盖率离门槛只有 1.1 个百分点，新增十几行没被测到的代码就会掉到 90% 以下。覆盖率表输出到 `dm/ohos/tests/cov/summary.md`。
 
@@ -267,8 +292,10 @@ python dm\ohos\tests\run_tests.py
 ### 5.3 提交前检查清单
 
 - [ ] 三道门禁本地全绿（上面 5.1 的命令）
+- [ ] **先量再猜 / 先红后绿**：只信读数（hilog 的具体行、`frames.tsv`、截图统计），一次只变一个量；修一个 bug 先写一条在当前代码上会红的测试并留下红日志，期望值要能脱离被测实现算出来
 - [ ] **负对照做过**：把修复回退（或换成典型的错误写法），能守住它的检查必须重新变红；不红说明那个检查「绿着失效」。提交说明里写清回退了哪一处、红在哪。这条来自本会话的教训：`page_writable`、`fputs` 两处修复都通过了编译和 303 个单测，但没有任何东西能证明它们真的修好了问题——只能再跑一次设备
 - [ ] **报射程**：任何「全绿 / 0 失败」都要写分母——扫了几个文件、跑了几局、多少帧、几款游戏、哪几种设备。「303 passed」不够，「303 passed，覆盖 dm/ohos 的 12 个脚本」才是读数
+- [ ] **真机结论必须可复算**：验证一律走 `python scripts\nxctl.py verify <title id> [--navigate]`（布局导航、300s 上限、卡死判定、着色器覆盖率、截图颜色/亮度判定），报告同时写 `readings`、证据文件 sha256 与 `report_sha256`；手写「测过了」不算证据，别人重算指纹能发现事后改数。判定「已验证 / 冲突 / 工具过期」用 `python scripts\verify_ledger.py`：同一游戏构建 × 设备型号的两份独立报告结论一致才算验证过，不一致记为冲突待人裁定
 - [ ] `git status` 干净，没有遗漏的改动留在工作区（**踩过坑**：先 `git commit` 再继续编辑，后加的修复没进提交，`git show <sha>:<file>` 验证才发现）
 - [ ] 改了 `dm/host/`、`dm/gfx/` 就按 6.2 节双架构规则：改前算数值、改后真机各跑一个 S1 / S2 游戏
 - [ ] 同步上游后：`export_ohos_patches.py` → `test_ohos_patches.py` → 三道门禁 → 更新 `ci-ohos.yml` 的 `UPSTREAM_REF`（40 位完整 SHA）
@@ -292,3 +319,4 @@ python dm\ohos\tests\run_tests.py
 - **`dm/compat/` 的信号安全契约**：`dm/compat/darwin_compat.c` 把 Mach API 假装成 Linux，而崩溃路径会调它——`page_writable` ← `on_fault` ← `on_crash`，加上 `crash_off` 的地址格式化与报告的寄存器/栈读取。信号处理器里**只许**用 async-signal-safe 的东西：`open`/`read`/`close`/`write`、`mprotect`/`mmap`/`munmap`、`process_vm_readv`、`clock_gettime`、`getpid`/`gettid`、纯内存读。**禁止** `malloc`/`free`（含 `fopen`/`fgets`/`fclose`）、stdio 锁、`dladdr`/`dlopen`/`dlsym`（动态加载器锁）、可能被别的线程持有的 `pthread_mutex`、`getenv`。踩过的三个坑，每一个都单独吃掉过一份崩溃报告（Fast Fusion）：`region_at` 用 `fopen("/proc/self/maps")` 拿堆锁；`crash_off` 对 guest 模块外的地址调 `dladdr` 拿加载器锁；`crash.c` 的 stderr shim 漏了 `fputs`，而 `stderr` 是 `((FILE*)0)`，直接解引用空 `FILE`。症状都一样——报告停在中途、后面什么都没有，看起来像「崩溃处理器没跑」。所以：给崩溃路径新增调用前，先看它是否碰上面任何一项；`dm/compat/` 里标记 `fault path` 的函数受这条约束，其余（`vm_remap` 等 mmap 类）不可从信号处理器到达，可以自由分配。
 - **共享宿主代码改动前，先算出两个架构的数值**：`dm/host/`、`dm/gfx/vk/` 里的代码同时服务 Switch 1（NVN/Maxwell）与 Switch 2（NVN2/Ampere），一处 `#if` 分支改错会静默毁掉另一个架构。改之前把受影响的量按**两个架构**各算一遍并写进提交说明；改完**真机各跑一个 S1、一个 S2 游戏验证**——编译验证不了这个（见 5.2 门禁 4：本会话里 alias 尺寸、TSD 槽位两个跨架构 bug 都是三目标全编译通过之后才在真机上爆的，per-game 编译一次都没抓到）。典型受害者是 `dm.h` 的 `dm_alias_size_for()`：`g_reserve = mem_reserve - mem_alias + alias`，曾把 OHOS 整体并入 iPhone 分支，Switch 2 能启动（`9.75 GB`），但 Switch 1 的 alias 从 64 GB 掉到 256 MB，塞尔达1 进去黑屏（块从 `67.75 GB` 降到 `4 GB`，地址空间不够布局）。正确形态是按 `ounce` 分开：S1 用 `DM_SWITCH_ALIAS`(64 GB) 下限，S2 用 profile 的 `mem_alias`（128 GB 在手机上预留不了，会 `reserve guest AS (137.50 GiB, errno 12)` 启动即死）。**打包只打 runtime 通用库**（`build_ohos.py --lib` + `mkhap.py --lib dm\ohos\out\runtime\libdmhost.so`，见 4.2）：一个 HAP 跑所有游戏，游戏常量在数据包的 `profile.tsv` 里——装了 per-game 库的 HAP 会让其他游戏用错常量（Fast Fusion 的 builtin 库装进 HAP 后，塞尔达1 用了 9.75 GB 的 S2 常量直接黑屏，实测）。
 - **合规红线**：任何情况下禁止将游戏 ROM、NSO、解密固件或 `prod.keys` 写入代码库或上传远端；所有游戏样本与输出仅存放在 `.gamedump/<App>/`（git 忽略）。
+- **HLE 语义以 Ryujinx 上游为真值**：遇到 svc / 系统服务 / 着色器语义疑问时，先读 Ryujinx 对应实现（只作语义对照，不移植 C# 代码），我方偏离要在注释或提交说明里写理由；不要凭空猜边界行为。

@@ -1,0 +1,19 @@
+{
+  "name": "BOTW: Shrine of Resurrection",
+  "title": "01007EF00011E000",
+  "note": "The in-game sequence verified on the P70 Pro+ (landscape 2844x1260). The library-to-game part is read from the layout (the card's Chinese name and the start button), so only the game's own title/save/load screens are fixed here.",
+  "steps": [
+    {"wait": 22, "note": "title screen"},
+    {"tap": [2665, 611], "note": "A on the title"},
+    {"wait": 40, "note": "save list"},
+    {"tap": [458, 1111], "times": 4, "interval": 0.7, "note": "down x4: Shrine of Resurrection"},
+    {"tap": [2665, 611], "note": "A: select the save"},
+    {"wait": 4},
+    {"tap": [2665, 611], "note": "A: load"},
+    {"wait": 45},
+    {"tap": [2665, 611], "note": "A: wake-up dialog"},
+    {"wait": 30},
+    {"mark": "shrine"},
+    {"assert_screen": {"min_colors": 5000, "min_luma": 20, "note": "a drawn scene, not a black frame"}}
+  ]
+}
