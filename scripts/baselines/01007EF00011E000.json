@@ -1,0 +1,25 @@
+{
+  "format": "nxohos.baseline.v1",
+  "title": "01007EF00011E000",
+  "name": "The Legend of Zelda: Breath of the Wild",
+  "console": "Switch 1",
+  "route": "auto",
+  "expectations": {
+    "verdict": "played",
+    "min_mean_fps": 12.0,
+    "max_fps_drop_pct": 20.0,
+    "min_screen_colors": 5000,
+    "min_shader_coverage_pct": null,
+    "max_red_lines": 4,
+    "allow_crash": false
+  },
+  "reference": {
+    "source_report": "01007EF00011E000-20261206-173132.json",
+    "when": "2026-12-06T17:31:32",
+    "device_model": "HBN-AL80",
+    "mean_fps": 15.6,
+    "best_fps": 52.0,
+    "screen_colors": 24273,
+    "red_lines": 2
+  }
+}

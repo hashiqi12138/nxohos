@@ -84,3 +84,4 @@ Thumbs.db
 /.trae/
 /ohos_guard_*/
 /ohos-ui.jpg
+.coverage

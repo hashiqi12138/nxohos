@@ -32,6 +32,10 @@ jobs:
         run: |
           python tools/verify/run_unit_tests.py
 
+      - name: Run C-level OHOS host & compat unit tests (ASan/UBSan)
+        run: |
+          python ohos-port/host_tests/run_host_c_tests.py --asan
+
       - name: Host-side syntax check of probe
         working-directory: ohos-port
         run: |
@@ -51,12 +55,11 @@ jobs:
           EOF
 
   scripts:
-    # nxctl's verdicts, nxreport's bundles and survey_game's diffs are what a run is judged on, and
-    # all of them are pure Python over text the port actually produces. A wrong answer there is
-    # believed, so they are gated here next to the T0 suite rather than only on the machine that
-    # happens to have a device attached. The gate is 100% statement coverage: every branch of the
-    # judging, bundling and replaying code has a test, so no code path ships unexercised.
-    name: Developer scripts (nxctl, nxreport, survey_game, verify_ledger) at 100%
+    # nxctl's verdicts, nxreport's bundles, survey_game's diffs, nxguards's invariants, game_matrix's
+    # per-game predictability, and nxeng's change-impact/regression harness are what every change and
+    # run is judged on. All of them are gated here at 100% statement coverage, plus the offline
+    # invariant guards and 511-program runtime profile parity check run directly against the repo.
+    name: Engineering harness & invariants (100% coverage)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,8 +76,18 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pytest pillow coverage
 
+      - name: Run offline invariant guards (signal safety, 490-game dual-arch memory, NAPI/ArkTS, schemas, policy)
+        run: python scripts/nxguards.py
+
+      - name: Run runtime profile parity guard (all game programs)
+        run: python nx2ohos/nxnative/dm/tools/test_game_profile.py
+
+      - name: Run porter unit tests
+        working-directory: nx2ohos
+        run: python -m pytest porter/tests -q
+
       - name: Run the scripts' tests with a 100% statement-coverage gate
         working-directory: scripts
         run: |
-          python -m coverage run --include='nxctl.py,nxreport.py,survey_game.py,verify_ledger.py' -m pytest tests -q
+          python -m coverage run --include='nxctl.py,nxreport.py,survey_game.py,verify_ledger.py,nxguards.py,game_matrix.py,nxeng.py,nxvision.py,nxautoplay.py,shader_loop.py' -m pytest tests -q
           python -m coverage report --fail-under=100 -m

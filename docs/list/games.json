@@ -99,6 +99,31 @@
    }
   },
   {
+   "id": "0400CA902660C000",
+   "name": "Devil May Cry 5",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400CA902660C000",
+    "name": "Devil May Cry 5",
+    "switch2": true,
+    "modules": "main subsdk2 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 43620761600,
+    "mem_alias": 42949672960,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch 2, v1.1.0 from the NUP's `v0` record. Capcom's RE Engine uses Havok and Wwise on Nintendo SDK 21.4.3 (`Ounce`) and NVN2 API 231.39. The Mac development host reached the first controllable scene of Nero's prologue. The [profile](game.tsv) uses the shared host and rewriter."
+   }
+  },
+  {
    "id": "040074A01BF12000",
    "name": "Donkey Kong Bananza",
    "switch2": true,
@@ -126,6 +151,33 @@
    }
   },
   {
+   "id": "0400F5802371E000",
+   "name": "ELDEN RING Tarnished Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400F5802371E000",
+    "name": "ELDEN RING Tarnished Edition",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 10468982784,
+    "mem_alias": 268435456,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "A Switch 2 game: base build `v0` (1.0.1), SDK 19.3.9 built for the Switch 2 (`Ounce`), NVN2. FromSoftware's engine (`GR_Ounce64_Master.nss`) with Havok (`hk2018_1_0_r1`), Wwise, Bink 2, Scaleform, and Oodle. Modules `main` and `sdk`; `subsdk0` (DLSS/NGX) and `subsdk1` (CUDA) have no imports from `main` and are not loaded. It runs on the Mac from logos through the EULA, title menu, 3D character creation (including `swkbd` name entry), and Chapel of Anticipation gameplay with MetalFX temporal upscaling (for DLSS) and tessellation. Only `v0` (1.0.1) on the Mac has been run; iPhone/iPad builds have not been tested."
+   }
+  },
+  {
    "id": "04007EF01F8AE000",
    "name": "Fire Emblem Fortune's Weave",
    "switch2": true,
@@ -149,6 +201,31 @@
      "iPhone"
     ],
     "summary": "A Switch 2 game: v131072, SDK 22.2.0 built for the Switch 2 (`Ounce`), NVN2 API 231.40. Intelligent Systems' engine on NintendoWare (G3d, Ui2d, Vfx, Atk), PhysX 5.6, a deferred renderer. Modules `main`, `subsdk2` (movies) and `sdk`; `subsdk0` (DLSS) and `subsdk1` (CUDA) are not loaded. **Plays on the Mac**: the opening movie, the dialogue and the first battle map, whose first turn matches published footage, and its battle scenes in the user's playtest. No IPA has been built."
+   }
+  },
+  {
+   "id": "040013C00E930000",
+   "name": "Hollow Knight: Silksong – Nintendo Switch 2 Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "040013C00E930000",
+    "name": "Hollow Knight: Silksong – Nintendo Switch 2 Edition",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Display version 1.0.30000, supplied as the NUP's base record (`v0`). Unity 6000.0.50f1 IL2CPP and FMOD on Nintendo SDK 20.5.14 and NVN2 API 231.30. See the [original Switch edition](../010013C00E930000/README.md) for its separate profile."
    }
   },
   {
@@ -468,6 +545,31 @@
    }
   },
   {
+   "id": "0400101024F7A000",
+   "name": "Resident Evil 7 Biohazard Gold Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400101024F7A000",
+    "name": "Resident Evil 7 Biohazard Gold Edition",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 43620761600,
+    "mem_alias": 42949672960,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch 2, Capcom's RE Engine, Havok and Wwise. SDK 20.5.15 (`Ounce`), NVN2 API 231.30. The tested NUP is named `v131072` and stores the complete build as `v0` with no display version metadata. The profile registers the main build ID in that container."
+   }
+  },
+  {
    "id": "0400921025B32000",
    "name": "Sonic Frontiers Definitive Edition",
    "switch2": true,
@@ -596,6 +698,33 @@
    }
   },
   {
+   "id": "0400F2C0115B6001",
+   "name": "The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400F2C0115B6001",
+    "name": "The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition",
+    "switch2": true,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "",
+    "mem_reserve": 13824425984,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "Version 1.4.3, SDK 20.5.22 (an `sdk` built for the Switch 2). Nintendo EPD's engine (sead / agl / gsys, NintendoWare Ui2d / Vfx2, Havok) on NVN2. Modules `main`, `subsdk0` (the movie library) and `sdk`, plus one NRO that `main` loads at boot. The NUP supplies 1.4.3 as its base package and add-on `aoc/1.img`. The add-on's 15,654 files are byte-identical (SHA-256) to the base RomFS copies, and the base RomFS ships both the `Nin_NX_NVN` and `Nin_Ounce_NVN2` archives. The game is the same as the [Switch 1 version](../0100F2C0115B6000/README.md), whose rendering and memory notes apply. This program has its own profile because its modules, memory layout and NVN2 shaders differ."
+   }
+  },
+  {
    "id": "040012F028BC2000",
    "name": "The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition",
    "switch2": true,
@@ -645,6 +774,31 @@
      "iPad"
     ],
     "summary": "Program `0400E95004038001`, version 3.0.1 (`v0` in the merged NUP), SDK 21.4.4 for the Switch 2 (`Ounce`), NVN2 API 231.39, Monolith's engine and Wwise audio. The loaded modules are `main`, `subsdk0` and `subsdk3` (NintendoSDK_movie), and `sdk`. The other shipped modules are NintendoSDK_DLSS (`subsdk1`) and the C library (`subsdk2`). The loaded modules and the shared host supply the imports."
+   }
+  },
+  {
+   "id": "040074F013262001",
+   "name": "Xenoblade Chronicles 3 – Nintendo Switch 2 Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "040074F013262001",
+    "name": "Xenoblade Chronicles 3 – Nintendo Switch 2 Edition",
+    "switch2": true,
+    "modules": "main subsdk0 subsdk3 sdk",
+    "build": "v786432",
+    "depth_mode": "",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Program `040074F013262001`, version 3.0.0 (`v786432`), SDK 21.4.4 for Switch 2 (`Ounce`), Monolith's engine, NVN2 API 231.39 and Wwise audio. The loaded modules are `main`, `subsdk0` and `subsdk3` (NintendoSDK_movie), and `sdk`. Those modules and the host supply the imports from `subsdk1` (NintendoSDK_DLSS) and `subsdk2` (the C library). The [Switch 1 release](../010074F013262000/README.md) has its own profile."
    }
   },
   {
@@ -1217,6 +1371,104 @@
      "iPhone"
     ],
     "summary": "Switch 1 base version 1.0.0 (`v0`), Nintendo SDK 5.4.0, NVN 53.209 and Ubisoft's Scimitar / Anvil engine. The launcher and the two games load as separate NROs. The launcher displays an offline HTML page. `subsdk1` supplies GLSLC, and `subsdk2` supplies the SDK movie player."
+   }
+  },
+  {
+   "id": "0100670014482001",
+   "name": "Assassin’s Creed Brotherhood",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100670014482001",
+    "name": "Assassin’s Creed Brotherhood",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v196608",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [],
+    "summary": "Program 1 of [Assassin’s Creed The Ezio Collection](../0100670014482000/README.md), update 1.3. Its own RomFS has the update forge under `ACB_PATCH/`. The campaign assets are in add-on `0100670014483001`, which the supplied dump lacked. The executable was extracted, surveyed and rewritten. Gameplay and FPS remain unverified."
+   }
+  },
+  {
+   "id": "0100670014482002",
+   "name": "Assassin’s Creed Revelations",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100670014482002",
+    "name": "Assassin’s Creed Revelations",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Program 2 of [Assassin’s Creed The Ezio Collection](../0100670014482000/README.md), update 1.3. Its own RomFS has a placeholder. Add-on `0100670014483002` supplies the `ACR/` assets. The shader split found 32,591 distinct keys with the supplied packages, including 39 DLC forge archives."
+   }
+  },
+  {
+   "id": "0100670014482003",
+   "name": "Assassin’s Creed Revelations — The Lost Archive",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100670014482003",
+    "name": "Assassin’s Creed Revelations — The Lost Archive",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Program 3 of [Assassin’s Creed The Ezio Collection](../0100670014482000/README.md), update 1.3. Its own RomFS has a placeholder under `ACR/penrose/`. The Revelations add-on `0100670014483002` supplies the expansion’s assets. The shader split found 32,595 distinct keys with the supplied packages."
+   }
+  },
+  {
+   "id": "0100670014482000",
+   "name": "Assassin’s Creed® The Ezio Collection",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100670014482000",
+    "name": "Assassin’s Creed® The Ezio Collection",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 1.3 (`v196608`) includes four AArch64 programs. They share Nintendo SDK 11.4.3, NVN and the Ubisoft Scimitar engine. Program 0 starts the collection selector and relaunches itself with the launcher disabled for Assassin’s Creed II."
    }
   },
   {
@@ -3376,6 +3628,31 @@
    }
   },
   {
+   "id": "01000C0029156000",
+   "name": "Dicevaders",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01000C0029156000",
+    "name": "Dicevaders",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v65536",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.0.1 (`v65536`) over the base NSP. It uses Unity 6000.3.10f1 IL2CPP, FMOD, Nintendo SDK 21.4.0 and NVN. `subsdk0` is NintendoSDK_movie. The shared rewriter applies the SDK's function-matched address-region node-area cut. The game needs no title-specific code patches. [The SDK's address-region node area](../../../docs/reference/memory.md#the-sdks-address-region-node-area)"
+   }
+  },
+  {
    "id": "010014E00DB56000",
    "name": "Digimon Story Cyber Sleuth: Complete Edition",
    "switch2": false,
@@ -3422,7 +3699,8 @@
     "has_readme": true,
     "platforms": [
      "Mac",
-     "iPhone"
+     "iPhone",
+     "iPad"
     ],
     "summary": "Update 1.2.2 (`v262144`), SDK 20.5.21. Media.Vision's MVGL engine on **NVN**, with CRIWARE audio/movies (`subsdk0` is `NintendoSDK_movie`). Modules `main`, `subsdk0`, and `sdk`."
    }
@@ -3891,6 +4169,59 @@
      "iPad"
     ],
     "summary": "Update 1.0.4 (v262144) over the base game, SDK 7.3.2. Square Enix, Unreal Engine 4.18 (legacy version 4 paks, LZ5-compressed) on NVN, with Square Enix's own sound driver (`SQEX::Sd`, \"SEAD\") on the audio renderer. Modules `main`, `subsdk0` (the movie module, driven by Unreal's Switch movie player: WebM, VP9 with two 6-channel Vorbis tracks) and `sdk`; the `sdk` is the same build as Super Mario Odyssey 1.4.1's ([0100000000010000](../0100000000010000/README.md)), and Raging Loop ([010020400E1C2000](../010020400E1C2000/README.md)) runs this game's `sdk` and `subsdk0` builds. Plays on the iPhone; 60 fps (30 on the Switch) by the host's writes of Unreal's frame limits."
+   }
+  },
+  {
+   "id": "01008CD0172D6000",
+   "name": "DREDGE",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01008CD0172D6000",
+    "name": "DREDGE",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v786432",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update 1.5.3 (`v786432`, build 2879), Unity 2021.3.5f1 IL2CPP, FMOD, Nintendo SDK 14.3.0 and NVN. The `sdk` and NintendoSDK_movie (`subsdk0`) build IDs match [Chained Echoes](../0100C510166F0000/README.md). The four supplied add-ons are licences for content in the game. The host reports all four and the title screen shows Complete Edition."
+   }
+  },
+  {
+   "id": "0100F7901971C000",
+   "name": "Dungeons 4 - Nintendo Switch™ Edition",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100F7901971C000",
+    "name": "Dungeons 4 - Nintendo Switch™ Edition",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v589824",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "Update v1.11 (`v589824`) over the base game, SDK 17.5.8. Unity 2022.3.31f1 IL2CPP with FMOD (two AudioOuts) on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`, for the Campaign intro movie) and `sdk`. Plays on the Mac: the animated 3D main menu, the Campaign map select, the 1920x1080 opening movie with subtitles and audio, and Mission 1 (\"The Last Stand\") overworld 3D gameplay (unit selection, camera movement, and defeating the first squad of heroes). No game-specific rewriter cut and no host change of its own. iPhone and iPad validation remains open."
    }
   },
   {
@@ -5207,7 +5538,7 @@
     "mem_reserve": 5368709120,
     "mem_alias": 4697620480,
     "app_pool": 3444572160,
-    "has_patches": false,
+    "has_patches": true,
     "has_readme": true,
     "platforms": [
      "Mac",
@@ -5434,7 +5765,7 @@
     "mem_reserve": 4294967296,
     "mem_alias": 268435456,
     "app_pool": 3444572160,
-    "has_patches": true,
+    "has_patches": false,
     "has_readme": true,
     "platforms": [
      "Mac"
@@ -8734,6 +9065,31 @@
    }
   },
   {
+   "id": "010010A00A95E000",
+   "name": "Sayonara Wild Hearts",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010010A00A95E000",
+    "name": "Sayonara Wild Hearts",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v458752",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 1.3.3 (v458752) over the base game. Unity 2018.2.17f1 IL2CPP with FMOD, Nintendo SDK 6.4.0, and NVN 53.310. The modules are `main`, `subsdk0` (NintendoSDK_movie), and `sdk`."
+   }
+  },
+  {
    "id": "010055700CEA8000",
    "name": "SD GUNDAM G GENERATION CROSS RAYS",
    "switch2": false,
@@ -9760,6 +10116,31 @@
      "Mac"
     ],
     "summary": "Update 1.0.6 (`v393216`) over the supplied base NSP. Ubisoft's Snowdrop engine uses NVN, Havok and Wwise. The game loads `main` and SDK 6.4.0. The supplied 22 DLC packages carry licences for content in the merged 13.03 GiB RomFS."
+   }
+  },
+  {
+   "id": "0100F57028F40000",
+   "name": "StarVaders",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100F57028F40000",
+    "name": "StarVaders",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v65536",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 1.0.3 (`v65536`), Nintendo SDK 21.4.0. Unity 6000.0.74f1 IL2CPP with NVN and FMOD. The host loads `main`, `subsdk0` (NintendoSDK_movie), and `sdk`. The [profile](game.tsv) registers the tested build of each module."
    }
   },
   {
@@ -11187,6 +11568,32 @@
      "iPad"
     ],
     "summary": "Update 4.04b (v458752), SDK 15.3.0, on NVN (29,673 shaders). CD PROJEKT RED's REDengine 3 in Saber Interactive's Switch port. Modules `main` and `sdk`. The game keeps its shaders in REDengine's own shader caches, tessellates its terrain, and asks for an alias region of 48 GiB."
+   }
+  },
+  {
+   "id": "0100E000276F6000",
+   "name": "The Wolf Among Us Remastered",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100E000276F6000",
+    "name": "The Wolf Among Us Remastered",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v65536",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Nintendo Switch update 1.0.1 (`v65536`) uses Telltale Tool, Nintendo SDK 22.2.5, NVN and FMOD. The host loads `main`, the Nintendo movie module (`subsdk0`) and `sdk`. The standard 4 GiB layout fits the 3.14 GiB heap request in its 3.25 GiB heap region. The game selects NVN depth near = 0 and a one-tick present interval."
    }
   },
   {

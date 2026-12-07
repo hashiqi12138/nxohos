@@ -2,7 +2,19 @@
 # (dm/games/game.py), the guesses from game files (dm/games/profile_guess.py), the control data reader (dm/tools/nacp.py) and the port profile (dm/tools/port_profile.py).
 # Importing them instead of copying keeps one implementation of each step; what differs on HarmonyOS (the rewrite target, the Vulkan shaders, the host, the HAP) is in porter.pipeline
 # and porter.platform_ohos. build_ipa_from_nsp.py is the engine's shared NSP pipeline (its name is historical); the HarmonyOS port uses its scan/extract/rewrite/split steps.
-import importlib.util, sys
+import importlib.util, sys, types
+
+if sys.platform == 'win32':
+    import signal
+    if 'fcntl' not in sys.modules:
+        # Upstream build_ipa_from_nsp imports dm/tools/tree_tar.py which imports POSIX-only fcntl for flock().
+        # Provide a minimal Windows shim so `python -m porter` works on Windows hosts without patching upstream.
+        _fcntl = types.ModuleType('fcntl')
+        _fcntl.LOCK_SH, _fcntl.LOCK_EX, _fcntl.LOCK_NB, _fcntl.LOCK_UN = 1, 2, 4, 8
+        _fcntl.flock = lambda fd, op: None
+        sys.modules['fcntl'] = _fcntl
+    if not hasattr(signal, 'SIGHUP'):
+        signal.SIGHUP = signal.SIGTERM
 
 from porter.paths import DM, NXNATIVE
 
@@ -17,7 +29,16 @@ import profile_guess  # noqa: E402
 
 def _load_nsp():
     spec = importlib.util.spec_from_file_location('build_ipa_from_nsp', NXNATIVE / 'scripts/build_ipa_from_nsp.py')
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    m = importlib.util.module_from_spec(spec)
+    if sys.platform == 'win32':
+        # Upstream dmsh_mtlcache probes APFS clonefile via ctypes.CDLL(None), which raises TypeError on Windows.
+        import ctypes
+        orig_cdll = ctypes.CDLL
+        ctypes.CDLL = lambda name, *a, **kw: types.SimpleNamespace() if name is None else orig_cdll(name, *a, **kw)
+        try: spec.loader.exec_module(m)
+        finally: ctypes.CDLL = orig_cdll
+    else:
+        spec.loader.exec_module(m)
     m.nacp, m.pg = nacp, profile_guess   # module globals its main() sets
     if sys.platform != 'darwin': m.can_clone = lambda d: False   # APFS clones (clonefile) exist only on a Mac
     files = m.profile_files   # the shader stages' reuse keys: port.tsv changes no shader (an edit to it must not re-split and re-translate the shaders)

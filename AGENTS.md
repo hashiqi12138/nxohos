@@ -234,27 +234,68 @@ $hdc = "$env:OHOS_SDK\toolchains\hdc.exe"
 
 ---
 
-## 5. CI 门禁与本地测试
+## 5. CI 门禁与 AI 工程化强约束
 
-外层仓库 `.github/workflows/` 包含三道门禁。**每次提交前必须在本地全部跑过**，任何一道红都不许推 `main`——CI 只在 push 之后才告诉你，本地跑一轮不到 30 秒。
+外层仓库 `.github/workflows/` 包含四道机器门禁（`ci-ohos.yml`、`ohos-unit-tests.yml`、`unit-tests.yml` 中的 `t0` 与 `scripts` + 不变量守卫）。**所有改动与提交统一通过 `scripts/nxeng.py` 驱动，禁止跳过门禁或靠口头声称"测过了"。**
 
-### 5.1 一键跑全部三道
+### 5.0 AI 黄金闭环（改前预测 → 改后门禁 → 负对照 → 真机回归）
+
+1. **改前/改中预测影响面（自动扫外层 + 子模块 diff）**：
+   ```powershell
+   python scripts\nxeng.py predict                      # 输出风险等级、必跑门禁、是否需要双架构真机回归及具体约束
+   python scripts\nxeng.py predict --files <路径...>    # 动手改代码前预先评估影响面
+   python scripts\nxeng.py game <TITLE_ID|游戏名>       # 对 490 款游戏任意一款做离线可预测性画像（S1/S2、OHOS 内存预演、P4.1 等价、风险、下一步命令）
+   python scripts\nxeng.py matrix [--console s1|s2] [--testable]  # 全量 490 款游戏可预测/可测试矩阵
+   ```
+2. **改后一键跑全套离线门禁（带射程分母 + SHA-256 封印证据）**：
+   ```powershell
+   python scripts\nxeng.py check --changed              # 仅跑本次 diff 命中的必跑门禁（加 --fast 跳慢单测，加 --build 叠加编 libdmhost.so）
+   python scripts\nxeng.py check --all                  # 提交前全量跑：6 项不变量守卫 + 语法 + 补丁守卫 + 511 program profile 等价 + scripts 100% + ohos >=90% + T0
+   python scripts\nxguards.py                           # 单独跑 6 项机器强制不变量（< 1 秒）
+   ```
+   `scripts/nxguards.py` 将 6.2 节的高频血泪坑固化为离线硬门禁：
+   - `signal_safety`：`dm/compat/darwin_compat.c` 所有 `fault path` 函数禁止 `fopen`/`malloc`/`dladdr` 等非信号安全调用；`dm/host/crash.c` 中所有 `stderr` 调用在 `DM_OHOS` 块内必须有对应 `#define` shim。
+   - `dual_arch_memory`：`dm/host/dm.h` 必须保持 `DM_OHOS` 下按 `ounce` 拆分 S1（≥64 GiB）/ S2（不走 `DM_SWITCH2_ALIAS` 128 GiB）与 `key_idx[5]`；并自动对全部 490 款 `game.tsv` 预演 OHOS 内存保留区。
+   - `napi_contract`：ArkTS 所有 `dmhost.<method>()` 调用必须在 `dm/ohos/napi_bridge.c` 导出表中存在。
+   - `arkts_watchdog`：禁止在 ArkTS 中新增 `setTimeout(..., 0)`（既有技术债显式锁定，只许减不许增）。
+   - `routes_and_specs`：校验全部 `scripts/routes/*.json`（强制含 `assert_screen`）与 `scripts/baselines/*.json` Schema。
+   - `upstream_and_policy`：校验 `ci-ohos.yml` 的 40 位 `UPSTREAM_REF`、git 追踪文件合规红线（禁 ROM/NSO/keys/`.nxpk`）、补丁队列合法性与数量棘轮上限。
+3. **每款游戏自动起局、视觉判图、Missing Shader 闭环与双架构回归**：
+   ```powershell
+   python scripts\nxeng.py autoplay <TITLE_ID|游戏名> --save     # 无人工介入泛化自动起局，自动沉淀 scripts/routes/<tid>.json
+   python scripts\nxeng.py vision image <shot.jpeg> [--ref base.jpeg] [--vlm]  # 满屏几何 + 花屏/偏色 + 参考相似度 + 可选 VLM 语义判图
+   python scripts\nxeng.py vision red <hilog.txt>                # [RED] 日志按 P0/P1/P2 分级
+   python scripts\nxeng.py shaders inspect <hilog|report.json>   # 统计缺失着色器覆盖率与缺失 key
+   python scripts\nxeng.py shaders pull <TITLE_ID> [--pkg <dir> --apply]  # 拉取真机 captured_shaders/*.bin（校验 DMSC+SHA256）并增量重编 .nxpk
+   python scripts\nxeng.py regress --suite dual-arch --dry-run   # 预览双架构（S1 + S2）回归计划与命令
+   python scripts\nxeng.py regress --suite dual-arch             # 真机跑 S1 + S2 并对比 scripts/baselines/<tid>.json（fps/画面/满屏/P0红行/温控回归即非 0）
+   python scripts\nxeng.py baseline <verified-report.json>       # 将通过完整性校验的 verify 报告晋升为 scripts/baselines/<tid>.json
+   python scripts\nxeng.py install-hooks                         # 安装 pre-push 机械卡点（push 前自动跑 nxeng check --changed --fast）
+   ```
+
+### 5.1 一键跑全部门禁
 
 ```powershell
-cd F:\新建文件夹\nx2ohos\nxnative
+cd F:\新建文件夹
 $env:PYTHONUTF8 = '1'; $env:PYTHONIOENCODING = 'utf-8'
 
+# 推荐统一入口（涵盖全部 9 项离线门禁：guards + py_syntax + patch_guard + profile_parity + host_c_tests + porter_tests + scripts 100% + ohos >=90% + T0；加 --build 叠加编 libdmhost.so）
+python scripts\nxeng.py check --all
+
+# 或分项手动运行（工作目录 F:\新建文件夹\nx2ohos\nxnative）：
 # 门禁 1：补丁队列守卫（不通过 = 改过共享文件却没重新导出补丁）
 python dm\tools\test_ohos_patches.py
-
-# 门禁 2：Python 语法检查（CI 里是 compileall，本地等价）
-python -m compileall -q dm\tools dm\ohos
-
-# 门禁 3：OHOS 工具链单测 + 90% 覆盖率（约 25 秒，303 个用例）
+# 门禁 2：511 program runtime profile 等价守卫
+python dm\tools\test_game_profile.py
+# 门禁 3：C 层 OHOS 宿主与双架构单测（Linux CI 开 ASan/UBSan）
+python ..\..\ohos-port\host_tests\run_host_c_tests.py
+# 门禁 4：porter 单测（工作目录 F:\新建文件夹\nx2ohos）
+python -m pytest porter\tests -q
+# 门禁 5：OHOS 工具链单测 + 90% 覆盖率（约 25 秒，304 个用例）
 python dm\ohos\tests\run_tests.py
 ```
 
-三道全绿的标准输出：`guard: 27 patches checked, 0 failures` / 无输出 / `304 passed` + `TOTAL 91.1%`。
+全绿基线：`guards 6/6` / `guard: 27 patches checked, 0 failures` / `guard: 511 program(s) checked, 0 with differences` / `host_c_tests 17+ passed` / `porter 10 passed` / `scripts 100% (10 scripts)` / `ohos 304 passed (91.1%)` / `T0 ALL GREEN`。CI 的 `ci-ohos.yml` `host-build` 已切换为 `ubuntu-latest` + 官方公开 OpenHarmony 5.0.0 SDK 镜像自动编译链接 `libdmhost.so`（不再静默跳过）。
 
 ### 5.2 各门禁的判据
 

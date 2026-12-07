@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Compile and run C-level OHOS host unit tests (dm.h + game_profile_rt.c + dual-arch + Linux fault primitives).
+
+Runs cleanly on both Windows (MSYS2 clang/gcc, even under non-ASCII repo folders) and Linux CI
+(gcc/clang, optionally with --asan for AddressSanitizer).
+
+    python ohos-port/host_tests/run_host_c_tests.py [--asan]
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+NESTED = REPO / "nx2ohos" / "nxnative"
+GAME_PY = NESTED / "dm" / "games" / "game.py"
+
+
+def find_cc() -> str | None:
+    cc = os.environ.get("CC")
+    cands = ([cc] if cc else []) + ["clang", "gcc"]
+    for c in cands:
+        if c and shutil.which(c):
+            return c
+    for m in (
+        r"E:\build-tool\msys2\mingw64\bin\clang.exe",
+        r"E:\build-tool\msys2\mingw64\bin\gcc.exe",
+    ):
+        if Path(m).is_file():
+            return m
+    return None
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="run_host_c_tests")
+    ap.add_argument("--asan", action="store_true", help="enable -fsanitize=address,undefined (Linux/macOS)")
+    args = ap.parse_args(argv)
+
+    cc = find_cc()
+    if not cc:
+        print("host_c_tests: no host C compiler found (set CC or install clang/gcc)", file=sys.stderr)
+        return 1
+
+    # Stage into a pure-ASCII temp directory so MinGW/MSYS2 ld works even when the repo path has non-ASCII chars.
+    with tempfile.TemporaryDirectory(prefix="nxohos_host_c_") as td:
+        work = Path(td)
+        inc = work / "inc"
+        inc.mkdir()
+
+        # Generate runtime game_profile.h and two real game profile.tsv files (S1 BOTW + S2 Fast Fusion).
+        env = dict(os.environ, PYTHONUTF8="1")
+        subprocess.run(
+            [sys.executable, str(GAME_PY), "header", "-", str(inc / "game_profile.h"), "--runtime"],
+            check=True, env=env,
+        )
+        botw_tsv = work / "botw_profile.tsv"
+        ff_tsv = work / "ff_profile.tsv"
+        subprocess.run([sys.executable, str(GAME_PY), "profile", "01007EF00011E000", str(botw_tsv)], check=True, env=env)
+        subprocess.run([sys.executable, str(GAME_PY), "profile", "040041E0212AE000", str(ff_tsv)], check=True, env=env)
+
+        # Copy the exact C sources and minimal headers into ASCII staging so -I / source paths stay ASCII.
+        shutil.copy2(NESTED / "dm" / "host" / "dm.h", inc / "dm.h")
+        shutil.copy2(NESTED / "dm" / "compat" / "include" / "TargetConditionals.h", inc / "TargetConditionals.h")
+        shutil.copy2(NESTED / "dm" / "host" / "game_profile_rt.c", work / "game_profile_rt.c")
+        shutil.copy2(HERE / "t_ohos_host_units.c", work / "t_ohos_host_units.c")
+        (inc / "host_test_shim.h").write_text(
+            "#pragma once\n"
+            "#ifdef _WIN32\n"
+            "static inline int getpagesize(void) { return 4096; }\n"
+            "#endif\n",
+            encoding="utf-8",
+        )
+
+        exe_name = "t_ohos_host_units.exe" if os.name == "nt" else "t_ohos_host_units"
+        san = ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"] if (args.asan and os.name != "nt") else []
+        cmd = [
+            cc, "-O1", "-g", "-Wall", "-Wextra", "-Wno-unused-function", "-std=gnu11",
+            "-DDM_OHOS=1", "-DDM_LOG_IMPL=1", "-D_GNU_SOURCE",
+            "-include", "inc/host_test_shim.h",
+            *san,
+            "-Iinc",
+            "t_ohos_host_units.c",
+            "game_profile_rt.c",
+            "-o", exe_name,
+        ]
+        if os.name != "nt":
+            cmd.append("-lpthread")
+        r = subprocess.run(cmd, cwd=str(work), capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            print("host_c_tests: compile failed:\n" + (r.stderr or r.stdout), file=sys.stderr)
+            return 1
+
+        run = subprocess.run([str(work / exe_name), str(botw_tsv), str(ff_tsv), str(work)],
+                             cwd=str(work), capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if run.stdout:
+            print(run.stdout.strip())
+        if run.stderr:
+            print(run.stderr.strip(), file=sys.stderr)
+        return run.returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

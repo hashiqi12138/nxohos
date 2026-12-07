@@ -1432,3 +1432,34 @@ def test_the_script_entry_point_runs_help(monkeypatch):
         runpy.run_path(str(Path(nxctl.__file__)), run_name="__main__")
     assert e.value.code == 0
 
+
+def test_parse_hilog_timing_and_device_telemetry_and_vlm_verify(tmp_path, monkeypatch):
+    line = "timing up to frame 600: frame time p50 16.7 / p95 22.1 / max 31.4 ms; GPU p50 8.2 ms, replay p50 4.1 ms\n"
+    run = nxctl.parse_hilog(line)
+    assert run.timing == {
+        "frames": 600, "frame_p50_ms": 16.7, "frame_p95_ms": 22.1,
+        "frame_max_ms": 31.4, "gpu_p50_ms": 8.2, "replay_p50_ms": 4.1,
+    }
+    tel = nxctl.parse_telemetry("capacity: 82\ntemperature: 365\ncurrentNow: -450000\n", "42500\n")
+    assert tel == {"battery_pct": 82, "battery_temp_c": 36.5, "current_ma": -450.0, "soc_temp_c": 42.5}
+
+    # Exercise --vlm branch inside cmd_verify
+    monkeypatch.setattr(nxctl, "stop_app", lambda dev, timeout=8.0: True)
+    monkeypatch.setattr(nxctl, "record_run", lambda *a, **kw: None)
+    monkeypatch.setattr(nxctl, "time", type("T", (), {
+        "time": staticmethod(lambda: 1000.0), "sleep": staticmethod(lambda s: None),
+        "strftime": staticmethod(lambda fmt: "2026-12-07T12:00:00"),
+    })())
+    shot = tmp_path / "shot.jpeg"
+    from PIL import Image
+    Image.new("RGB", (40, 40), (10, 20, 30)).save(shot)
+    monkeypatch.setattr(nxctl, "capture", lambda dev, out: shot)
+    monkeypatch.setattr(nxctl.nxvision, "vlm_judge", lambda p, ref_path=None: {"configured": False, "state": "unconfigured"})
+    dev = FakeDevice()
+    out_rep = tmp_path / "vlm_rep.json"
+    nxctl.cmd_verify(dev, _args(out=str(out_rep), seconds=1, vlm=True))
+    rep = json.loads(out_rep.read_text(encoding="utf-8"))
+    assert rep["readings"]["vision"]["vlm"]["state"] == "unconfigured"
+    assert rep["readings"]["quality"]["overall"] in ("pass", "warn", "fail")
+
+

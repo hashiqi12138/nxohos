@@ -217,3 +217,20 @@ def test_the_script_entry_point_surveys_a_folder(tmp_path, monkeypatch):
         runpy.run_path(str(Path(survey_game.__file__)), run_name="__main__")
     assert e.value.code == 0
 
+
+def test_classify_nvn_missing_and_host_service_commands(tmp_path):
+    tiers = survey_game.classify_nvn_missing([
+        "nvnCommandBufferDrawArrays",
+        "nvnDlssParametersSetOverlayFullScreen",
+        "nvnTextureGetWidth",
+    ])
+    assert tiers == {
+        "P0": ["nvnCommandBufferDrawArrays"],
+        "P1": ["nvnTextureGetWidth"],
+        "P2": ["nvnDlssParametersSetOverlayFullScreen"],
+    }
+    (tmp_path / "hle_demo.c").write_text("switch (cmd) { case 1: break; case 200000: break; } if (cmd == 42) {}\n", encoding="utf-8")
+    cmds = survey_game.host_service_commands(tmp_path)
+    assert cmds == {"hle_demo": [1, 42]}
+
+

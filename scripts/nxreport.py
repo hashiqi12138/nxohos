@@ -18,6 +18,11 @@ The loop the S2Arm comparison described, made operable by an agent:
     python scripts/nxreport.py symbols .tmp/reports/....nxreport
     python scripts/nxreport.py show   .tmp/reports/01002B30028F6000-20261206-172000.nxreport
     python scripts/nxreport.py repro  .tmp/reports/....nxreport [--route auto] [--seconds 60]
+    python scripts/nxreport.py frames "Celeste" [--export]
+
+The frame histories (frames/): the host keeps a 1 fps 320x180 timeline of the whole run and the last
+~20 s at 10 fps 640x360 in GPU memory. A report (or `frames`) exports both; `pull`/`repro` pull them
+beside the .nxreport rather than into it, and judge every frame (black / flash / jump / static).
 
 The in-game half: the player taps 菜单 then 上报问题（存档+日志）; the app packs its own save and
 copies the readable diagnostics into files/games/<title>/reports/<epoch-ms>/, and `pull` collects it.
@@ -131,9 +136,11 @@ class Bundle:
                                           encoding="utf-8")
         out.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-            for path in sorted(self.root.rglob("*")):
-                if path.is_file():
-                    z.write(path, path.relative_to(self.root).as_posix())
+            # Only what add()/add_file() listed: a capture's raw frames are hundreds of MB and live
+            # beside the zip (root/frames), not in it. Zipping every file under root used to pull them in.
+            for member in sorted(self.files):
+                z.write(self.root / member, member)
+            z.write(self.root / MANIFEST, MANIFEST)
         return out
 
 
@@ -262,11 +269,275 @@ def collect_readable(dev, tid: str, bundle: "Bundle", frames: bool = True) -> No
     if not frames:
         return
     for i in range(3):                                    # DM_VK_SHOT's first frames, when the run made them
-        local = bundle.root / "frames" / f"frame{i}.ppm"
+        local = bundle.root / "device" / f"shot-frame{i}.ppm"
         local.parent.mkdir(parents=True, exist_ok=True)
         dev.run("file", "recv", f"{nxctl.GAMES_DIR}/{tid}/frame{i}.ppm", str(local), timeout=60)
         if local.is_file() and local.stat().st_size > 0:
-            bundle.add_file(f"frames/frame{i}.ppm", local)
+            bundle.add_file(f"device/shot-frame{i}.ppm", local)
+
+
+# ── frames: the history between two moments ───────────────────────────────────────────────────
+# The host keeps two histories (gfx_vk_present_ohos.c): a 1 fps 320x180 timeline of the whole run,
+# and the last ~20 s at 10 fps 640x360 in GPU memory. A report exports both as a frames folder, and
+# the facts a person cannot describe - a black window that arrived between two taps, a flash, a
+# freeze - are read off every frame instead of off the one screenshot taken when they noticed.
+#
+# The readings are printed with the frame they came from and can be exported to look at. What is
+# called "anomalous" here is a measurement (a luma jump, a run of identical frames), not a verdict:
+# a fade is a jump too, so the frame itself is the evidence, not the label.
+
+def remote_has(dev, path: str) -> bool:
+    return dev.shell(f"[ -f {path} ] && echo yes || echo no").strip() == "yes"
+
+
+def wait_remote(dev, path: str, timeout: float = 120.0, interval: float = 2.0) -> bool:
+    """Wait for a file the app is writing (the frame export runs on a worker thread)."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if remote_has(dev, path):
+            return True
+        time.sleep(interval)
+    return False
+
+
+def pull_remote_dir(dev, remote: str, local: Path) -> bool:
+    """A whole folder from the sandbox. `hdc file recv` handles a directory; when it does not, fall
+    back to listing the files, because the capture is the point and one hdc quirk should not lose it."""
+    local = Path(local)
+    local.mkdir(parents=True, exist_ok=True)
+    dev.run("file", "recv", remote, str(local), timeout=600)
+    # `hdc file recv <dir> <target>` copies the directory itself into target: target/frames/... .
+    # The callers want the folder's contents at target, so lift them out of that one wrapper.
+    nested = local / Path(remote.rstrip("/")).name
+    if nested.is_dir() and not any(p != nested for p in local.iterdir()):
+        for child in list(nested.iterdir()):
+            shutil.move(str(child), str(local / child.name))
+        nested.rmdir()
+    if any(local.rglob("*")):
+        return True
+    files = [ln.strip() for ln in dev.shell(f"find {remote} -type f 2>/dev/null").splitlines() if ln.strip()]
+    for path in files:
+        rel = path[len(remote):].lstrip("/")
+        if not rel:
+            continue
+        dest = local / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dev.run("file", "recv", path, str(dest), timeout=600)
+    return any(local.rglob("*"))
+
+
+def _read_ppm(path: Path) -> tuple[int, int, bytes] | None:
+    """P6 8-bit, as the host writes it (three header lines, then RGB)."""
+    try:
+        data = path.read_bytes()
+        parts = data.split(b"\n", 3)
+        if len(parts) != 4 or parts[0].strip() != b"P6":
+            return None
+        w, h = (int(v) for v in parts[1].split())
+        if int(parts[2]) != 255 or len(parts[3]) < w * h * 3:
+            return None
+        return w, h, parts[3]
+    except (OSError, ValueError):
+        return None
+
+
+def _metrics(buf, off: int, w: int, h: int, stride: int, bpp: int) -> dict:
+    """Mean luma, dark share, distinct (4-bit) colours and the sampled grey vector of one frame."""
+    luma = 0.0
+    dark = 0
+    n = 0
+    colors = set()
+    greys = []
+    for y in range(0, h, stride):
+        base = off + y * w * bpp
+        for x in range(0, w, stride):
+            i = base + x * bpp
+            r, g, b = buf[i], buf[i + 1], buf[i + 2]
+            v = 0.2126 * r + 0.7152 * g + 0.0722 * b
+            luma += v
+            n += 1
+            if v < 16:
+                dark += 1
+            colors.add((r, g, b))
+            greys.append(v)
+    return {"luma": round(luma / n, 1) if n else 0.0,
+            "dark": round(dark / n, 3) if n else 0.0,
+            "colors": len(colors), "greys": greys}
+
+
+def _judge(entries: list[dict]) -> dict:
+    """Add `diff` (mean grey change from the previous frame) and classify. black: near-black in mean
+    luma and palette; flash: a large change in and back again; jump: a single large change (a scene
+    cut or a fade); static: four or more identical frames in a row (a freeze, or a still menu)."""
+    prev = None
+    for e in entries:
+        if prev is None:
+            e["diff"] = None
+        else:
+            e["diff"] = round(sum(abs(a - b) for a, b in zip(prev, e["greys"])) / max(1, len(e["greys"])), 1)
+        prev = e["greys"]
+        e["black"] = e["luma"] < 4 and (e["colors"] <= 8 or e["dark"] >= 0.99)
+    for i, e in enumerate(entries):
+        e["state"] = "black" if e["black"] else ("sparse" if e["colors"] < 200 else "rich")
+    for i, e in enumerate(entries):
+        if e["black"] or e["diff"] is None:
+            continue
+        if 0 < i < len(entries) - 1:
+            into = abs(e["luma"] - entries[i - 1]["luma"])
+            back = abs(entries[i + 1]["luma"] - e["luma"])
+            if into >= 35 and back >= 15:
+                e["state"] = "flash"
+                continue
+        if e["diff"] >= 60:
+            e["state"] = "jump"
+    run = 0
+    for i, e in enumerate(entries):
+        if i and e["diff"] is not None and e["diff"] < 0.5:
+            run += 1
+        else:
+            run = 0
+        if run >= 3:
+            # A frozen black screen is black first: without this the "identical frames" rule relabels
+            # a whole black run as "static" and the black count under-reports the incident.
+            if entries[i]["state"] != "black":
+                entries[i]["state"] = "static"
+            if entries[i - 1]["state"] != "black":
+                entries[i - 1]["state"] = "static"
+    anomalies = [{"index": i, "present": e.get("present"), "state": e["state"],
+                  "luma": e["luma"], "diff": e["diff"], "black": e["black"]}
+                 for i, e in enumerate(entries) if e["state"] in ("black", "flash", "jump")]
+    for e in entries:
+        e.pop("greys", None)
+    return {"frames": entries, "anomalies": anomalies, "count": len(entries)}
+
+
+def _export_ring_ppm(folder: Path, index: dict, picks: set[int]) -> list[str]:
+    data = folder / "ring.rgba"
+    if not picks or not data.is_file():
+        return []
+    w, h = int(index.get("width", 640)), int(index.get("height", 360))
+    frame_bytes = w * h * 4
+    out = []
+    with data.open("rb") as f:
+        for i, entry in enumerate(index.get("frames", [])):
+            if i not in picks:
+                continue
+            f.seek(int(entry["slot"]) * frame_bytes)
+            pixels = f.read(frame_bytes)
+            if len(pixels) < frame_bytes:
+                continue
+            path = folder / f"frame_{int(entry.get('present') or i):010d}.ppm"
+            buf = bytearray(w * h * 3)
+            for p in range(w * h):
+                buf[p * 3:p * 3 + 3] = pixels[p * 4:p * 4 + 3]
+            path.write_bytes(b"P6\n%d %d\n255\n" % (w, h) + bytes(buf))
+            out.append(path.name)
+    return out
+
+
+def analyze_frames(folder: Path, export_anomalies: bool = False) -> dict:
+    """Judge the ring (10 fps) and the timeline (1 fps) of one frames folder. Writes analysis.json."""
+    folder = Path(folder)
+    result: dict = {"format": "nxohos.frame-analysis.v1", "folder": str(folder)}
+    index_path = folder / "index.json"
+    try:
+        index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.is_file() else {}
+    except ValueError:
+        index = {}
+    ring_meta = index.get("ring") or {}
+    entries: list[dict] = []
+    data = folder / "ring.rgba"
+    if data.is_file() and ring_meta.get("frames"):
+        w, h = int(ring_meta.get("width", 640)), int(ring_meta.get("height", 360))
+        frame_bytes = w * h * 4
+        with data.open("rb") as f:
+            for entry in ring_meta["frames"]:
+                f.seek(int(entry["slot"]) * frame_bytes)
+                pixels = f.read(frame_bytes)
+                if len(pixels) < frame_bytes:
+                    continue
+                m = _metrics(pixels, 0, w, h, 8, 4)
+                m.update({"slot": int(entry["slot"]), "present": int(entry.get("present") or 0),
+                          "ms": float(entry.get("ms") or 0)})
+                entries.append(m)
+    if entries:
+        result["ring"] = _judge(entries)
+        result["ring"]["width"], result["ring"]["height"] = ring_meta.get("width"), ring_meta.get("height")
+    tl: list[dict] = []
+    tdir = folder / "timeline"
+    if tdir.is_dir():
+        def order(p: Path) -> int:
+            try:
+                return int(p.stem.split("_")[-1])
+            except ValueError:
+                return 0
+        for path in sorted(tdir.glob("tl_*.ppm"), key=order):
+            ppm = _read_ppm(path)
+            if not ppm:
+                continue
+            w, h, pixels = ppm
+            m = _metrics(pixels, 0, w, h, 4, 3)
+            m.update({"present": order(path), "file": path.name})
+            tl.append(m)
+        if tl:
+            result["timeline"] = _judge(tl)
+            result["timeline"]["width"], result["timeline"]["height"] = 320, 180
+    # one line a reader can act on, with the denominator of what was looked at
+    parts = []
+    for name, key in (("ring", result.get("ring")), ("timeline", result.get("timeline"))):
+        if key:
+            states: dict[str, int] = {}
+            for e in key["frames"]:
+                states[e["state"]] = states.get(e["state"], 0) + 1
+            parts.append(f"{name} {key['count']} frame(s): " +
+                         ", ".join(f"{k} {v}" for k, v in sorted(states.items())))
+    result["summary"] = " | ".join(parts) or "no frames were captured"
+    if export_anomalies:
+        picks = {a["index"] for a in (result.get("ring") or {}).get("anomalies", [])}
+        if picks:
+            result["ring"]["exported"] = _export_ring_ppm(folder, {"width": ring_meta.get("width"),
+                                                                  "height": ring_meta.get("height"),
+                                                                  "frames": ring_meta.get("frames", [])}, picks)
+    try:
+        (folder / "analysis.json").write_text(json.dumps(result, ensure_ascii=False, indent=2),
+                                              encoding="utf-8")
+    except OSError:
+        pass
+    return result
+
+
+def shell_games_path(path: str) -> str:
+    """The app names its sandbox folder /data/storage/el2/base/haps/entry/files/...; the shell reads
+    the same files as /data/app/el2/100/base/<bundle>/haps/entry/files/... (nxctl.GAMES_DIR). A marker
+    written by the app therefore has to be translated before hdc can look at it."""
+    marker = "/files/games/"
+    i = path.find(marker)
+    if i >= 0:
+        return f"{nxctl.GAMES_DIR}/{path[i + len(marker):]}"
+    return path
+
+
+def capture_frames(dev, tid: str, local: Path, wait: float = 120.0,
+                   export_anomalies: bool = False) -> tuple[dict | None, str]:
+    """Ask the running game to export its frame histories, pull them, and judge them. The request
+    goes through EntryAbility, which leaves a file the live game page picks up: the page owns the
+    native module the running capture lives in."""
+    if not dev.alive():
+        return None, "the game is not running (start a replay first)"
+    seq = next_seq()
+    if not trigger(dev, "dump-frames", tid, seq):
+        return None, "the app did not accept dump-frames"
+    marker = wait_marker(dev, tid, seq, timeout=60)
+    if not marker or not marker.get("ok"):
+        return None, f"dump-frames failed: {(marker or {}).get('error') or 'no marker'}"
+    remote = shell_games_path(str(marker.get("file") or ""))
+    if remote and not remote.endswith("/frames"):
+        remote = remote.rstrip("/") + "/frames"
+    if not remote or not wait_remote(dev, f"{remote}/frames.json", timeout=wait):
+        return None, f"the frame export did not finish within {int(wait)}s"
+    if not pull_remote_dir(dev, remote, local):
+        return None, f"the frames could not be pulled from {remote}"
+    return analyze_frames(local, export_anomalies=export_anomalies), ""
 
 
 def collect_input(dev, tid: str, bundle: "Bundle", member: str = "input/input.keys") -> dict | None:
@@ -475,6 +746,8 @@ def cmd_pull(dev, args) -> int:
     local_dir = root / "ingame"
     local_dir.mkdir(parents=True)
     for name in listing:
+        if name == "frames":              # hundreds of MB of frames: pulled beside the zip, never into it
+            continue
         dev.run("file", "recv", f"{remote}/{name}", str(local_dir / name), timeout=120)
     if not (local_dir / "state.json").is_file():
         print(f"{remote}: the folder could not be pulled")
@@ -498,6 +771,22 @@ def cmd_pull(dev, args) -> int:
         input_info = collect_input(dev, tid, bundle)
 
     collect_readable(dev, tid, bundle)
+    frames_info = None
+    if "frames" in listing and not getattr(args, "no_frames", False):
+        if not wait_remote(dev, f"{remote}/frames/frames.json",
+                           timeout=float(getattr(args, "frames_wait", 120))):
+            print("  frames   the export did not finish; the other evidence is still valid")
+        else:
+            fdir = root / "frames"
+            if pull_remote_dir(dev, f"{remote}/frames", fdir):
+                analysis = analyze_frames(fdir, export_anomalies=getattr(args, "export_frames", False))
+                print(f"  frames   {analysis['summary']}")
+                if (fdir / "analysis.json").is_file():
+                    bundle.add_file("frames/analysis.json", fdir / "analysis.json")
+                frames_info = {"dir": str(fdir), "summary": analysis["summary"],
+                               "ring": (analysis.get("ring") or {}).get("count", 0),
+                               "timeline": (analysis.get("timeline") or {}).get("count", 0),
+                               "anomalies": len((analysis.get("ring") or {}).get("anomalies", []))}
     bundle.manifest = {
         "format": FORMAT,
         "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -515,7 +804,9 @@ def cmd_pull(dev, args) -> int:
         "save": save_member,
         "save_note": f"{state.get('saveFiles', '?')} file(s) from the in-game report",
         "input": input_info,
-        "ingame": {"folder": remote, "when": state.get("when"), "fps": state.get("fps")},
+        "frames": frames_info,
+        "ingame": {"folder": remote, "when": state.get("when"), "fps": state.get("fps"),
+                   "frame": state.get("frame")},
     }
     out = Path(args.out or (BUNDLES / f"{tid}-ingame-{stamp}.nxreport"))
     out = bundle.finish(out)
@@ -675,6 +966,10 @@ def cmd_show(dev, args) -> int:
     inp = manifest.get("input") or {}
     if inp:
         print(f"  input   {inp.get('steps')} recorded step(s), {inp.get('bytes')} bytes")
+    fr = manifest.get("frames") or {}
+    if fr:
+        print(f"  frames  {fr.get('summary')}")
+        print(f"          raw: {fr.get('dir')}")
     if manifest.get("trigger"):
         print(f"  trigger {manifest['trigger']}")
     if manifest.get("note"):
@@ -700,6 +995,105 @@ def cmd_show(dev, args) -> int:
         print("  report  none (no verification run: an in-game report carries readings, not a verdict)")
     print(f"  save    {manifest.get('save_note')}")
     return nxctl.EXIT_OK if not issues else nxctl.EXIT_FAIL
+
+
+def cmd_frames(dev, args) -> int:
+    """Export the running game's frame histories and judge them: the black/flash/freeze evidence a
+    single screenshot taken when a person noticed cannot give."""
+    if not dev.connect():
+        print(f"device {dev.target}: not reachable")
+        return nxctl.EXIT_UNREACHABLE
+    tid = nxctl.resolve_title(dev, args.title)
+    if not tid:
+        return nxctl.EXIT_FAIL
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    local = Path(getattr(args, "out", None) or (BUNDLES / f"{tid}-frames-{stamp}"))
+    if local.exists():
+        shutil.rmtree(local)
+    local.mkdir(parents=True)
+    export = bool(getattr(args, "export", False))
+    analysis, err = capture_frames(dev, tid, local,
+                                   wait=float(getattr(args, "wait", 120.0)), export_anomalies=export)
+    if analysis is None:
+        print(f"frames: {err}")
+        return nxctl.EXIT_FAIL
+    print(analysis["summary"])
+    for name, key in (("ring", analysis.get("ring")), ("timeline", analysis.get("timeline"))):
+        if not key:
+            continue
+        print(f"{name:<8} {key['count']} frame(s) at {key['width']}x{key['height']}")
+        for a in key["anomalies"][:12]:
+            print(f"  {a['state']:<6} frame {a['index']:>4}  present {a['present']}  "
+                  f"luma {a['luma']}  diff {a['diff']}")
+        if len(key["anomalies"]) > 12:
+            print(f"  ... {len(key['anomalies']) - 12} more in analysis.json")
+    print(f"evidence {local}")
+    if export and (analysis.get("ring") or {}).get("exported"):
+        print("  anomalous ring frames exported next to the evidence as frame_<present>.ppm")
+    return nxctl.EXIT_OK
+
+
+# A recorded step is one state: "f<frame>:<keys>~f<frames>," (hle_hid.c DM_REC). A replay has to
+# line those frames up with the save it restores: the recording counts from its own launch, the
+# restored save is from the report's frame. Without that the replayed input lands minutes late and
+# the game looks like it is ignoring it.
+STEP_RE = re.compile(r"^\s*f(\d+):(.*?)~f(\d+),?\s*$")
+
+
+def parse_input_steps(text: str) -> list[dict]:
+    steps = []
+    for line in text.splitlines():
+        m = STEP_RE.match(line)
+        if m:
+            steps.append({"from": int(m.group(1)), "keys": m.group(2), "hold": int(m.group(3))})
+    return steps
+
+
+def rebase_input(text: str, origin: int = 0, first: int = -1, last: int = -1,
+                 compress: int = 0) -> tuple[str, dict]:
+    """Keep the steps from `origin` (or the explicit [first, last) frame range) and move them so the
+    replay starts at frame 0. Returns the new timeline and what was kept/dropped, including the long
+    gaps: a gap is the recording saying "no input here", not a broken replay.
+
+    `compress` shortens any no-input gap longer than that many frames to exactly that many, keeping
+    every recorded action in order. A 30-minute idle stretch then does not make the replay wait 30
+    minutes before the next real input; the game still sees the same sequence."""
+    steps = parse_input_steps(text)
+    if not steps:
+        return text, {"steps": 0, "kept": 0, "origin": 0, "first": None, "last": None,
+                      "gaps": [], "compressed": 0}
+    lo = first if first >= 0 else max(0, origin)
+    hi = last if last >= 0 else None
+    kept = []
+    for s in steps:
+        a, b = s["from"], s["from"] + max(1, s["hold"])
+        if b <= lo or (hi is not None and a >= hi):
+            continue
+        a2 = max(a, lo)
+        hold = min(s["hold"], (hi - a2) if hi is not None else s["hold"])
+        if hold <= 0:
+            continue
+        kept.append({"from": a2 - lo, "keys": s["keys"], "hold": hold})
+    gaps = []
+    for i in range(1, len(kept)):
+        end = kept[i - 1]["from"] + kept[i - 1]["hold"]
+        if kept[i]["from"] - end > 600:        # ~15 s at 40 fps: long enough that the screen sat still
+            gaps.append([end, kept[i]["from"]])
+    compressed = 0
+    if compress > 0 and len(kept) > 1:
+        shift = 0
+        prev_end = kept[0]["from"] + kept[0]["hold"]
+        for i in range(1, len(kept)):
+            gap = kept[i]["from"] - prev_end
+            if gap > compress:
+                shift += gap - compress
+                compressed += gap - compress
+                kept[i]["from"] -= shift
+            prev_end = kept[i]["from"] + kept[i]["hold"]
+    out = "".join(f"f{s['from']}:{s['keys']}~f{s['hold']},\n" for s in kept)
+    return out, {"steps": len(steps), "kept": len(kept), "origin": lo,
+                 "first": steps[0]["from"], "last": steps[-1]["from"], "gaps": gaps,
+                 "compressed": compressed}
 
 
 def choose_route(cli_route: str | None, has_input: bool, has_route_file: bool) -> str | None:
@@ -761,12 +1155,50 @@ def cmd_repro(dev, args) -> int:
     if input_member:
         with zipfile.ZipFile(path) as z:
             payload = z.read(input_member)
+            state: dict = {}
+            try:
+                state = json.loads(z.read("ingame/state.json").decode("utf-8"))
+            except (KeyError, ValueError):
+                pass
+        text = payload.decode("utf-8", "replace")
+        origin = 0
+        first = last = -1
+        try:
+            origin = int(state.get("frame") or 0)
+        except (TypeError, ValueError):
+            origin = 0
+        frame_range = getattr(args, "frames", None)
+        if frame_range:
+            try:
+                a, b = frame_range.split(":", 1)
+                first = int(a) if a.strip() else 0
+                last = int(b) if b.strip() else -1
+            except ValueError:
+                print("--frames wants START:END (recording frame numbers)")
+                return nxctl.EXIT_USAGE
+        if getattr(args, "no_rebase", False) and not frame_range:
+            origin = 0
+        compress = int(getattr(args, "compress_gaps", 0) or 0)
+        rebased, info = rebase_input(text, origin=origin, first=first, last=last, compress=compress)
+        if origin == 0 and "frame" not in state:
+            print("  note: this bundle's save carries no frame, so the recording's own frame numbers "
+                  "are used as they are (--frames or a newer in-game report lines them up)")
+        if info["compressed"]:
+            print(f"  idle     {info['compressed']} frame(s) of long gaps compressed to {compress} "
+                  "frames each; every recorded action is still played, in order")
+        print(f"input    {info['steps']} recorded step(s), frames {info['first']}..{info['last']}; "
+              f"{info['kept']} kept, moved to start at 0 (save at frame {info['origin']})")
+        if info["kept"] == 0 and info["steps"] and info["origin"] == 0:
+            print("  the timeline has no usable step; replaying the file as recorded")
+            rebased = text
+        for a, b in info["gaps"][:5]:
+            print(f"  gap      no input from frame {a} to {b} ({b - a} frames): the recording says the screen sat still")
+        payload = rebased.encode("utf-8")
         server = serve_bytes(payload, "replay.keys", port=28899)
         try:
             ip = local_ip_for(device_host(dev))
             url = f"http://{ip}:{server.server_address[1]}/replay.keys"
             seq = next_seq()
-            print(f"input    {(manifest.get('input') or {}).get('steps')} recorded step(s) from {url}")
             if not trigger(dev, "import-replay", tid, seq, url):
                 print("  the app did not accept the replay command")
                 return nxctl.EXIT_FAIL
@@ -796,11 +1228,28 @@ def cmd_repro(dev, args) -> int:
     except (OSError, ValueError):
         print("the replay wrote no readable report")
         return nxctl.EXIT_FAIL
+    frames_result = None
+    if input_member and not getattr(args, "no_capture", False):
+        # The replay is still on screen: export what it showed. The 1 fps timeline covers the whole
+        # run; the ring covers the moment the run ended at 10 fps (a flash needs the denser one).
+        fdir = out / "frames"
+        analysis, err = capture_frames(dev, tid, fdir,
+                                       wait=float(getattr(args, "frames_wait", 120.0)),
+                                       export_anomalies=True)
+        if analysis is None:
+            print(f"frames   {err}")
+        else:
+            print(f"frames   {analysis['summary']}")
+            frames_result = {"dir": str(fdir), "summary": analysis["summary"],
+                             "ring": (analysis.get("ring") or {}).get("count", 0),
+                             "timeline": (analysis.get("timeline") or {}).get("count", 0),
+                             "anomalies": (analysis.get("ring") or {}).get("anomalies", [])[:40]}
     cmp = compare_reports(old, new) if old else None
     result = {"format": "nxohos.repro.v1", "when": time.strftime("%Y-%m-%dT%H:%M:%S"),
               "bundle": str(path), "title": tid, "report": str(verify_args.out),
               "reproduced": (cmp or {}).get("reproduced"),
-              "verdict": new.get("verdict"), "why": new.get("why")}
+              "verdict": new.get("verdict"), "why": new.get("why"),
+              "frames": frames_result}
     if cmp:
         result["fields"] = cmp["fields"]
     (out / "repro.json").write_text(json.dumps(result, ensure_ascii=False, indent=2),
@@ -842,6 +1291,11 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("pull", help="collect the report the player made in game")
     p.add_argument("title")
     p.add_argument("--note", default="", help="what the player said the problem was")
+    p.add_argument("--no-frames", action="store_true", help="skip the frame histories (they are large)")
+    p.add_argument("--frames-wait", type=float, default=120.0,
+                   help="seconds to wait for the app's frame export to finish")
+    p.add_argument("--export-frames", action="store_true",
+                   help="write the anomalous ring frames as PPM next to the capture")
     p.add_argument("--out", default=None)
     p.set_defaults(fn=cmd_pull)
 
@@ -860,8 +1314,24 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--route", default=None, help="override the route")
     p.add_argument("--seconds", type=int, default=60)
     p.add_argument("--interval", type=float, default=4.0)
+    p.add_argument("--frames", default=None, metavar="START:END",
+                   help="replay only this recording frame range, moved to start at 0")
+    p.add_argument("--no-rebase", action="store_true",
+                   help="replay the recorded frame numbers as they are, not lined up with the save")
+    p.add_argument("--compress-gaps", type=int, default=0, metavar="FRAMES",
+                   help="shorten no-input gaps longer than FRAMES to FRAMES (keeps every action)")
+    p.add_argument("--no-capture", action="store_true", help="do not export the replay's frame histories")
+    p.add_argument("--frames-wait", type=float, default=120.0)
     p.add_argument("--out", default=None)
     p.set_defaults(fn=cmd_repro)
+
+    p = sub.add_parser("frames", help="export and judge the running game's frame histories")
+    p.add_argument("title")
+    p.add_argument("--wait", type=float, default=120.0,
+                   help="seconds to wait for the frame export to finish")
+    p.add_argument("--export", action="store_true", help="write anomalous ring frames as PPM")
+    p.add_argument("--out", default=None)
+    p.set_defaults(fn=cmd_frames)
 
     args = ap.parse_args(argv)
     if getattr(args, "no_run", False):

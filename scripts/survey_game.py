@@ -149,17 +149,56 @@ def module_nvn_names(path: Path, universe: set[str] | None = None) -> set[str]:
     return names & universe
 
 
+NVN_P0_RE = re.compile(
+    r"^nvn(?:CommandBuffer(?:Draw|Dispatch|Bind|Set|Copy|Clear|Push)|Queue(?:Submit|Present)|DeviceInitialize|Window)"
+)
+NVN_P2_RE = re.compile(r"^nvn(?:Dlss|Debug|DeviceSetDebugLabel|.*SetDebugLabel)")
+
+
+def classify_nvn_missing(missing: list[str]) -> dict:
+    """Split missing NVN calls into P0 (render-critical), P1 (feature), and P2 (optional/debug)."""
+    tiers: dict[str, list[str]] = {"P0": [], "P1": [], "P2": []}
+    for fn in missing:
+        if NVN_P0_RE.search(fn):
+            tiers["P0"].append(fn)
+        elif NVN_P2_RE.search(fn):
+            tiers["P2"].append(fn)
+        else:
+            tiers["P1"].append(fn)
+    return tiers
+
+
+def host_service_commands(host_dir: Path | None = None) -> dict[str, list[int]]:
+    """Extract numeric IPC/service command IDs handled in dm/host/hle_*.c (case N: / cmd == N)."""
+    d = Path(host_dir or HOST)
+    out: dict[str, list[int]] = {}
+    for src in sorted(d.glob("hle_*.c")):
+        text = src.read_text(encoding="utf-8", errors="replace")
+        cmds: set[int] = set()
+        for m in re.finditer(r"\bcase\s+(\d+)\s*:", text):
+            v = int(m.group(1))
+            if v < 100000:
+                cmds.add(v)
+        for m in re.finditer(r"\bcmd\s*==\s*(\d+)\b", text):
+            cmds.add(int(m.group(1)))
+        if cmds:
+            out[src.stem] = sorted(cmds)
+    return out
+
+
 def nvn_survey(files: list[Path]) -> dict:
     universe = nvn_universe()
     implemented = host_nvn_implemented()
     wanted: set[str] = set()
     for f in files:
         wanted |= module_nvn_names(f, universe)
+    missing = sorted(wanted - implemented)
     return {
         "universe": len(universe),
         "implemented": len(implemented),
         "wanted": len(wanted),
-        "missing": sorted(wanted - implemented),
+        "missing": missing,
+        "tiered": classify_nvn_missing(missing),
     }
 
 
@@ -184,6 +223,7 @@ def survey(target: str) -> dict:
             answered.append(s + " (stem answered)")
         else:
             missing.append(s)
+    cmds = host_service_commands()
     return {
         "target": label,
         "modules": len(files),
@@ -191,6 +231,7 @@ def survey(target: str) -> dict:
         "answered": answered,
         "missing": missing,
         "nvn": nvn_survey(files),
+        "host_commands": {"modules": len(cmds), "total": sum(len(v) for v in cmds.values())},
         "per_module": per_module,
     }
 

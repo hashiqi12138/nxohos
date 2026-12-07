@@ -42,20 +42,22 @@ def find_host_cc():
 
 def run_c_unit_tests(cc):
     os.makedirs(OUT, exist_ok=True)
-    exe = os.path.join(OUT, "t_probe_units.exe" if os.name == "nt" else "t_probe_units")
+    # Run from ROOT with pure-ASCII relative paths so MinGW/MSYS2 ld works when the repo lives under a non-ASCII folder.
+    exe_rel = os.path.join("out", "tests", "t_probe_units.exe" if os.name == "nt" else "t_probe_units")
+    exe = os.path.join(ROOT, exe_rel)
     srcs = [
-        os.path.join(TESTS, "t_probe_units.c"),
-        os.path.join(PROBE, "probe_json.c"),
-        os.path.join(TESTS, "dmtest.c"),
+        os.path.join("probe", "tests", "t_probe_units.c"),
+        os.path.join("probe", "probe_json.c"),
+        os.path.join("probe", "tests", "dmtest.c"),
     ]
     cmd = [cc, "-O1", "-Wall", "-Wextra", "-std=gnu11", "-DDM_OHOS_HOST_TEST",
-           "-I" + PROBE, "-I" + TESTS, *srcs, "-o", exe]
+           "-Iprobe", "-I" + os.path.join("probe", "tests"), *srcs, "-o", exe_rel]
     print("+ " + " ".join(cmd))
-    r = subprocess.run(cmd)
+    r = subprocess.run(cmd, cwd=ROOT)
     if r.returncode != 0:
         print("[FAIL] t_probe_units: compile error")
         return 1
-    r = subprocess.run([exe])
+    r = subprocess.run([exe], cwd=ROOT)
     if r.returncode != 0:
         print("[FAIL] t_probe_units: %d case(s) failed" % r.returncode)
         return 1

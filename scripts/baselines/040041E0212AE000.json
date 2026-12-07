@@ -1,0 +1,25 @@
+{
+  "format": "nxohos.baseline.v1",
+  "title": "040041E0212AE000",
+  "name": "Fast Fusion",
+  "console": "Switch 2",
+  "route": null,
+  "expectations": {
+    "verdict": "played",
+    "min_mean_fps": 22.0,
+    "max_fps_drop_pct": 20.0,
+    "min_screen_colors": 1000,
+    "min_shader_coverage_pct": null,
+    "max_red_lines": 4,
+    "allow_crash": false
+  },
+  "reference": {
+    "source_report": "docs/gallery/gallery.json + 040041E0212AE000-20261206-170323.json",
+    "when": "2026-12-06T17:03:23",
+    "device_model": "HBN-AL80",
+    "mean_fps": 31.7,
+    "best_fps": 61.0,
+    "screen_colors": 58437,
+    "red_lines": 2
+  }
+}

@@ -46,8 +46,12 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:  # pragma: no cover
+    sys.path.insert(0, str(HERE))
+import nxvision  # noqa: E402
+
+REPO = HERE.parent
 ROUTES_DIR = HERE / "routes"
 NESTED = REPO / "nx2ohos" / "nxnative"
 BUNDLE = "dev.eden_emu.ohos"
@@ -214,6 +218,7 @@ class RunLog:
     started: bool = False                              # the guest reached nnMain
     first_frame_s: float | None = None
     coverage: dict | None = None                       # the shader bundle's coverage line, when the run wrote one
+    timing: dict | None = None                         # frame time p50/p95/max + GPU/replay p50
     raw: str = ""
 
     @property
@@ -239,6 +244,38 @@ LONGFRAME_RE = re.compile(r"\[longframe\].*?whole frame\s*([\d.]+)\s*ms")
 COVERAGE_RE = re.compile(
     r"shader coverage:\s*(\d+)\s+of\s+(\d+)\s+requested programs in the bundle "
     r"\(([\d.]+)%\),\s*(\d+)\s+missing")
+TIMING_RE = re.compile(
+    r"timing up to frame (\d+):\s*frame time p50 ([\d.]+)\s*/\s*p95 ([\d.]+)\s*/\s*max ([\d.]+)\s*ms")
+GPU_P50_RE = re.compile(r"GPU p50 ([\d.]+)")
+REPLAY_P50_RE = re.compile(r"replay p50 ([\d.]+)")
+
+
+def parse_telemetry(battery_text: str, thermal_text: str = "") -> dict:
+    """Parse HarmonyOS hidumper battery / sysfs thermal output into numeric telemetry."""
+    out: dict = {"battery_pct": None, "battery_temp_c": None, "current_ma": None, "soc_temp_c": None}
+    m_cap = re.search(r"(?:capacity|level)\s*[:=]\s*(\d+)", battery_text, re.I)
+    if m_cap:
+        out["battery_pct"] = int(m_cap.group(1))
+    m_temp = re.search(r"temperature\s*[:=]\s*(-?\d+(?:\.\d+)?)", battery_text, re.I)
+    if m_temp:
+        val = float(m_temp.group(1))
+        out["battery_temp_c"] = round(val / 10.0 if abs(val) > 100 else val, 1)
+    m_cur = re.search(r"(?:currentNow|current_now|current)\s*[:=]\s*(-?\d+)", battery_text, re.I)
+    if m_cur:
+        raw_c = int(m_cur.group(1))
+        out["current_ma"] = round(raw_c / 1000.0, 1) if abs(raw_c) > 20000 else float(raw_c)
+    m_soc = re.search(r"(-?\d+)", thermal_text.strip())
+    if m_soc:
+        sval = float(m_soc.group(1))
+        out["soc_temp_c"] = round(sval / 1000.0 if abs(sval) > 1000 else (sval / 10.0 if abs(sval) > 150 else sval), 1)
+    return out
+
+
+def read_device_telemetry(dev: Device) -> dict:
+    """Best-effort battery & thermal sample over hdc; missing values stay None (never guessed)."""
+    bat = dev.shell("hidumper -s 3302 -a -i 2>/dev/null || cat /sys/class/power_supply/battery/uevent 2>/dev/null")
+    therm = dev.shell("cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null")
+    return parse_telemetry(bat, therm)
 
 
 def parse_hilog(text: str) -> RunLog:
@@ -252,6 +289,22 @@ def parse_hilog(text: str) -> RunLog:
         if m:
             log.coverage = {"in_bundle": int(m.group(1)), "requested": int(m.group(2)),
                             "percent": float(m.group(3)), "missing": int(m.group(4))}
+            continue
+        m = TIMING_RE.search(line)
+        if m:
+            t: dict = {
+                "frames": int(m.group(1)),
+                "frame_p50_ms": float(m.group(2)),
+                "frame_p95_ms": float(m.group(3)),
+                "frame_max_ms": float(m.group(4)),
+            }
+            mg = GPU_P50_RE.search(line)
+            if mg:
+                t["gpu_p50_ms"] = float(mg.group(1))
+            mr = REPLAY_P50_RE.search(line)
+            if mr:
+                t["replay_p50_ms"] = float(mr.group(1))
+            log.timing = t
             continue
         if "[RED]" in line:
             log.red.append(line.split("dmhost: ", 1)[-1].strip())
@@ -1193,9 +1246,25 @@ def cmd_verify(dev: Device, args) -> int:
     verdict = judge(run, crash, process_gone=not dev.alive(), was_running=bool(samples),
                     stalled=stalled)
     stats = None
+    vision = None
     shot = capture(dev, out.with_suffix(".jpeg"))
     if shot:
         stats = screen_stats(shot)
+        ref_arg = getattr(args, "ref", None)
+        vision = nxvision.analyze_image(shot, ref_path=ref_arg)
+        if getattr(args, "vlm", False):
+            vision["vlm"] = nxvision.vlm_judge(shot, ref_path=ref_arg)
+    red_tiers = nxvision.classify_red_lines(run.red)
+    telemetry = read_device_telemetry(dev)
+    quality = nxvision.quality_summary(
+        verdict=verdict["state"],
+        best_fps=run.best_fps,
+        mean_fps=run.mean_fps,
+        timing=run.timing,
+        vision=vision,
+        red_tiers=red_tiers,
+        telemetry=telemetry,
+    )
     # Write the log before fingerprinting it: the hash must be of the bytes on disk. Windows'
     # text-mode newline translation once made the in-memory hash differ from the file's.
     log_path = out.with_suffix(".log")
@@ -1213,12 +1282,17 @@ def cmd_verify(dev: Device, args) -> int:
             "seconds_watched": seconds, "stalled": bool(stalled),
             "fps_samples": len(run.frames), "best_fps": run.best_fps, "mean_fps": run.mean_fps,
             "best_frame_ms": run.best_frame_ms, "red_lines": len(run.red),
+            "red_tiers": red_tiers,
+            "timing": run.timing,
+            "telemetry": telemetry,
             "crash_faults": crash.get("faults", 0),
             "crash_heartbeats": crash.get("heartbeats", 0),
             "crash_pc": (crash.get("report") or {}).get("pc"),
             "shader_coverage": run.coverage,
             "screen": stats,
             "screen_reading": judge_screen(stats),
+            "vision": vision,
+            "quality": quality,
         },
         "route": ({
             "name": route.get("name"), "path": str(route_path), "sha256": sha256_file(route_path),
@@ -1369,6 +1443,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--stall", type=int, default=DEFAULT_STALL_SECONDS,
                    help=f"call it stalled when no fps line arrives for this many seconds (0 off; "
                         f"default {DEFAULT_STALL_SECONDS})")
+    p.add_argument("--ref", default=None, help="optional reference screenshot for visual similarity")
+    p.add_argument("--vlm", action="store_true", help="also run optional VLM semantic judge (requires NX_VLM_URL)")
     p.add_argument("--out", default=None)
     p.set_defaults(fn=cmd_verify)
 

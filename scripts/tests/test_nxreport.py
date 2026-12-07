@@ -958,3 +958,353 @@ def test_the_script_entry_point_runs_help(monkeypatch):
     with pytest.raises(SystemExit) as e:
         runpy.run_path(str(Path(nxreport.__file__)), run_name="__main__")
     assert e.value.code == 0
+
+
+# ── frames: what the host recorded between two moments ────────────────────────────────────────
+
+def _gray(count, w=8, h=4):
+    return bytes([count, count, count, 255]) * (w * h)
+
+
+def _frames_folder(tmp_path, lumas, *, timeline=None, index=True):
+    folder = tmp_path / "frames"
+    folder.mkdir(parents=True, exist_ok=True)
+    frames = [{"slot": i, "present": i * 4, "ms": i * 100.0} for i in range(len(lumas))]
+    (folder / "ring.rgba").write_bytes(b"".join(_gray(v) for v in lumas))
+    if index:
+        (folder / "index.json").write_text(json.dumps({
+            "format": "nxohos.frames.v1",
+            "ring": {"file": "ring.rgba", "count": len(lumas), "width": 8, "height": 4,
+                     "hz": 10, "frames": frames}}), encoding="utf-8")
+    if timeline is not None:
+        for name, rgb in timeline.items():
+            path = folder / "timeline" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"P6\n4 2\n255\n" + bytes(rgb) * 8)
+    return folder
+
+
+def test_a_frame_history_is_judged_black_flash_jump_and_static(tmp_path):
+    # 0 (black) -> 100 -> 220 (flash, back to 100) -> 20 (jump) -> 20,20,20,20 (static)
+    folder = _frames_folder(tmp_path, [0, 100, 220, 100, 20, 20, 20, 20, 20])
+    result = nxreport.analyze_frames(folder, export_anomalies=True)
+    states = [e["state"] for e in result["ring"]["frames"]]
+    assert states[0] == "black"
+    assert "flash" in states and "jump" in states and "static" in states
+    assert result["ring"]["anomalies"]
+    assert (folder / "analysis.json").is_file()
+    assert any(p.name.startswith("frame_") for p in folder.glob("frame_*.ppm"))
+
+
+def test_a_frame_folder_without_an_index_or_timeline_says_nothing_was_captured(tmp_path):
+    folder = tmp_path / "empty"
+    folder.mkdir()
+    assert nxreport.analyze_frames(folder)["summary"] == "no frames were captured"
+
+
+def test_an_unwritable_analysis_file_does_not_fail_the_reading(tmp_path):
+    folder = tmp_path / "frames"
+    folder.mkdir()
+    (folder / "analysis.json").mkdir()          # a directory where the file goes: OSError, swallowed
+    assert nxreport.analyze_frames(folder)["summary"] == "no frames were captured"
+
+
+def test_an_unreadable_index_is_treated_as_absent(tmp_path):
+    folder = _frames_folder(tmp_path, [10, 10], index=False)
+    (folder / "index.json").write_text("{not json", encoding="utf-8")
+    assert nxreport.analyze_frames(folder)["summary"] == "no frames were captured"
+
+
+def test_timeline_ppm_headers_are_checked_and_short_files_are_skipped(tmp_path):
+    folder = _frames_folder(tmp_path, [], timeline={
+        "tl_0000000010.ppm": (30, 30, 30),
+        "tl_0000000005.ppm": (200, 200, 200),
+    })
+    (folder / "timeline" / "tl_broken.ppm").write_bytes(b"P5\n4 2\n255\nxxxx")
+    (folder / "timeline" / "tl_nan.ppm").write_bytes(b"P6\nx y\n255\nxx")
+    (folder / "timeline" / "tl_short.ppm").write_bytes(b"P6\n4 2\n255\nxx")
+    (folder / "timeline" / "tl_three.ppm").write_bytes(b"P6\n4 2\n255")
+    result = nxreport.analyze_frames(folder)
+    assert result["timeline"]["count"] == 2
+    assert [e["present"] for e in result["timeline"]["frames"]] == [5, 10]
+
+
+def test_a_truncated_ring_slot_is_skipped(tmp_path):
+    folder = _frames_folder(tmp_path, [50, 50])
+    (folder / "ring.rgba").write_bytes(_gray(50)[:100])       # both frames are now short
+    assert "ring" not in nxreport.analyze_frames(folder)
+    assert nxreport._export_ring_ppm(folder, {"width": 8, "height": 4,
+                                              "frames": [{"slot": 0, "present": 1}]}, {0}) == []
+    assert nxreport._export_ring_ppm(folder, {}, set()) == []
+
+
+def test_an_app_sandbox_path_is_translated_for_the_shell():
+    app = "/data/storage/el2/base/haps/entry/files/games/" + TID + "/reports/1/frames"
+    assert nxreport.shell_games_path(app) == f"{nxreport.nxctl.GAMES_DIR}/{TID}/reports/1/frames"
+    assert nxreport.shell_games_path("/other/path") == "/other/path"
+
+
+def test_remote_wait_and_pull_have_a_fallback_path(tmp_path):
+    class Dev:
+        def __init__(self, answer, files):
+            self.answer = answer
+            self.files = files
+
+        def shell(self, cmd, timeout=60):
+            if cmd.startswith("find "):
+                return "\n".join(self.files)
+            return self.answer
+
+        def run(self, *args, timeout=60):
+            if args[:2] == ("file", "recv") and self.files and args[2] == self.files[0] \
+                    and not Path(args[3]).is_dir():
+                Path(args[3]).write_bytes(b"x")
+
+    assert nxreport.remote_has(Dev("yes", []), "/x")
+    assert not nxreport.remote_has(Dev("no", []), "/x")
+    assert nxreport.wait_remote(Dev("yes", []), "/x", timeout=1, interval=0.01)
+    assert not nxreport.wait_remote(Dev("no", []), "/x", timeout=0.01, interval=0.01)
+    remote = "/games/T/frames"
+    local = tmp_path / "pull"
+    assert nxreport.pull_remote_dir(Dev("", [f"{remote}/index.json"]), remote, local)
+    assert (local / "index.json").is_file()
+    empty = tmp_path / "empty-pull"
+    assert not nxreport.pull_remote_dir(Dev("", [remote]), remote, empty)
+
+    class DirDev(Dev):
+        def run(self, *args, timeout=60):
+            if args[:2] == ("file", "recv"):
+                Path(args[3], "copied.txt").parent.mkdir(parents=True, exist_ok=True)
+                Path(args[3], "copied.txt").write_bytes(b"x")
+    direct = tmp_path / "direct"
+    assert nxreport.pull_remote_dir(DirDev("", []), remote, direct)
+    assert (direct / "copied.txt").is_file()
+
+    class NestedDev(Dev):
+        def run(self, *args, timeout=60):
+            if args[:2] == ("file", "recv"):
+                dest = Path(args[3]) / "frames" / "index.json"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"{}")
+    lifted = tmp_path / "lifted"
+    assert nxreport.pull_remote_dir(NestedDev("", []), remote, lifted)
+    assert (lifted / "index.json").is_file() and not (lifted / "frames").exists()
+
+
+def test_capture_frames_reports_each_way_it_can_fail(tmp_path, monkeypatch):
+    assert nxreport.capture_frames(FakeDevice(alive_value=False), TID, tmp_path / "a")[1].startswith(
+        "the game is not running")
+    assert "did not accept" in nxreport.capture_frames(FakeDevice(launch="refused", alive_value=True),
+                                                       TID, tmp_path / "b")[1]
+    monkeypatch.setattr(nxreport, "wait_marker", lambda *a, **k: None)
+    assert "no marker" in nxreport.capture_frames(FakeDevice(alive_value=True), TID, tmp_path / "c")[1]
+    monkeypatch.setattr(nxreport, "wait_marker", lambda *a, **k: {"ok": True, "file": ""})
+    monkeypatch.setattr(nxreport, "wait_remote", lambda *a, **k: False)
+    assert "did not finish" in nxreport.capture_frames(FakeDevice(alive_value=True), TID,
+                                                       tmp_path / "d", wait=1)[1]
+    monkeypatch.setattr(nxreport, "wait_marker", lambda *a, **k: {"ok": True, "file": "/g/T/frames"})
+    monkeypatch.setattr(nxreport, "wait_remote", lambda *a, **k: True)
+    monkeypatch.setattr(nxreport, "pull_remote_dir", lambda *a, **k: False)
+    assert "could not be pulled" in nxreport.capture_frames(FakeDevice(alive_value=True), TID,
+                                                            tmp_path / "e")[1]
+
+
+def test_capture_frames_pulls_and_judges_a_capture(tmp_path, monkeypatch):
+    monkeypatch.setattr(nxreport, "wait_marker", lambda *a, **k: {"ok": True, "file": "/g/T/frames"})
+    monkeypatch.setattr(nxreport, "wait_remote", lambda *a, **k: True)
+
+    def pull(dev, remote, local):
+        local = Path(local)
+        local.mkdir(parents=True, exist_ok=True)
+        (local / "index.json").write_text("{}", encoding="utf-8")
+        return True
+
+    monkeypatch.setattr(nxreport, "pull_remote_dir", pull)
+    analysis, err = nxreport.capture_frames(FakeDevice(alive_value=True), TID, tmp_path / "out")
+    assert err == "" and analysis["summary"] == "no frames were captured"
+
+    seen = {}
+
+    def pull_marker(dev, remote, local):
+        seen["remote"] = remote
+        return True
+
+    monkeypatch.setattr(nxreport, "wait_marker", lambda *a, **k: {"ok": True, "file": "/g/T/report"})
+    monkeypatch.setattr(nxreport, "pull_remote_dir", pull_marker)
+    nxreport.capture_frames(FakeDevice(alive_value=True), TID, tmp_path / "out2")
+    assert seen["remote"] == "/g/T/report/frames"
+
+
+def test_frames_command_reports_the_histories(tmp_path, monkeypatch, capsys):
+    analysis = {"summary": "ring 14 frame(s): black 1, rich 13",
+                "ring": {"count": 14, "width": 640, "height": 360,
+                         "exported": ["frame_0.ppm"],
+                         "anomalies": [{"index": i, "present": i, "state": "flash",
+                                        "luma": 1.0, "diff": 2.0} for i in range(13)]}}
+    monkeypatch.setattr(nxreport, "capture_frames", lambda *a, **k: (analysis, ""))
+    args = argparse.Namespace(title=TID, wait=1, export=True, out=str(tmp_path / "frames"))
+    (tmp_path / "frames").mkdir()                               # the replace branch
+    assert nxreport.cmd_frames(FakeDevice(), args) == 0
+    out = capsys.readouterr().out
+    assert "ring 14 frame(s)" in out and "exported" in out and "more in analysis.json" in out
+    assert nxreport.cmd_frames(FakeDevice(connected=False), args) == 3
+    assert nxreport.cmd_frames(FakeDevice(), argparse.Namespace(title="zzz", wait=1,
+                                                               export=False, out=None)) == 1
+    monkeypatch.setattr(nxreport, "capture_frames", lambda *a, **k: (None, "no game"))
+    assert nxreport.cmd_frames(FakeDevice(), args) == 1
+    assert "no game" in capsys.readouterr().out
+
+
+def test_input_steps_are_lined_up_with_the_saves_frame():
+    text = "f100:A~f50,\nf210:B~f10,\nf400:C~f100,\nf900:D~f5,\nf2000:E~f5,\nnot a step\n"
+    assert len(nxreport.parse_input_steps(text)) == 5
+    rebased, info = nxreport.rebase_input(text, origin=200)
+    assert info["kept"] == 4 and info["origin"] == 200
+    assert rebased.startswith("f10:B")
+    assert info["gaps"] == [[705, 1800]]
+    _, info2 = nxreport.rebase_input(text, first=400, last=1000)
+    assert info2["kept"] == 2 and info2["origin"] == 400
+    _, info3 = nxreport.rebase_input("f100:A~f200,\n", first=200, last=200)
+    assert info3["kept"] == 0
+    assert nxreport.rebase_input("", origin=5)[1]["steps"] == 0
+    compressed, cinfo = nxreport.rebase_input(text, compress=600)
+    assert cinfo["compressed"] == 495 and "f1505:E~f5" in compressed
+
+
+def _repro_with_state(tmp_path, input_keys, state, *, save=b"NXSAVE", name="repro.nxreport"):
+    bundle = nxreport.Bundle(tmp_path / f"stage-{name}", TID)
+    manifest = {"format": nxreport.FORMAT, "created": "2026-12-06T10:00:00", "title": TID}
+    if save is not None:
+        bundle.add("save/diag-save.nxsave", save)
+        manifest["save"] = "save/diag-save.nxsave"
+    bundle.add("input/input.keys", input_keys)
+    manifest["input"] = {"path": "input/input.keys", "steps": 1, "bytes": len(input_keys)}
+    bundle.add("ingame/state.json", json.dumps(state).encode())
+    bundle.manifest = manifest
+    return bundle.finish(tmp_path / name)
+
+
+def test_repro_moves_the_timeline_to_the_saves_frame_and_captures_frames(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(nxreport, "BUNDLES", tmp_path / "bundles")
+    monkeypatch.setattr(nxreport.nxctl, "cmd_verify", _write_fake_verify(_report_json()))
+    monkeypatch.setattr(nxreport, "capture_frames", lambda *a, **k: (
+        {"summary": "ring 2 frame(s): rich 2",
+         "ring": {"count": 2, "anomalies": [{"index": 0}]}, "timeline": {"count": 3}}, ""))
+    out = _repro_with_state(tmp_path, b"f100:A~f10,\nf210:B~f5,\n", {"frame": 150})
+    code = nxreport.cmd_repro(FakeDevice(alive_value=True),
+                              argparse.Namespace(bundle=str(out), route=None, seconds=1,
+                                                 interval=0.01, out=str(tmp_path / "run")))
+    assert code == 0
+    text = capsys.readouterr().out
+    assert "1 kept" in text and "frames   ring 2 frame(s)" in text
+    result = json.loads((tmp_path / "run" / "repro.json").read_text(encoding="utf-8"))
+    assert result["frames"]["summary"].startswith("ring")
+
+
+def test_repro_frame_range_and_its_two_error_paths(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(nxreport, "BUNDLES", tmp_path / "bundles")
+    monkeypatch.setattr(nxreport.nxctl, "cmd_verify", _write_fake_verify(_report_json()))
+    monkeypatch.setattr(nxreport, "capture_frames", lambda *a, **k: (None, "no game"))
+    out = _repro_with_state(tmp_path, b"f100:A~f10,\nf400:B~f5,\n", {"frame": 150},
+                            name="range.nxreport")
+    base = {"bundle": str(out), "route": None, "seconds": 1, "interval": 0.01,
+            "out": str(tmp_path / "range-run")}
+    assert nxreport.cmd_repro(FakeDevice(alive_value=True),
+                              argparse.Namespace(**base, frames="nope")) == nxreport.nxctl.EXIT_USAGE
+    assert "START:END" in capsys.readouterr().out
+    assert nxreport.cmd_repro(FakeDevice(alive_value=True),
+                              argparse.Namespace(**base, frames="100:1000")) == 0
+    assert "frames   no game" in capsys.readouterr().out
+    assert nxreport.cmd_repro(FakeDevice(alive_value=True),
+                              argparse.Namespace(**dict(base, no_rebase=True))) == 0
+
+
+def test_repro_replays_nothing_when_the_recording_ends_before_the_save(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(nxreport, "BUNDLES", tmp_path / "bundles")
+    monkeypatch.setattr(nxreport.nxctl, "cmd_verify", _write_fake_verify(_report_json()))
+    monkeypatch.setattr(nxreport, "capture_frames", lambda *a, **k: (None, "no game"))
+    out = _repro_with_state(tmp_path, b"f100:A~f10,\n", {"frame": 500}, name="late.nxreport")
+    args = argparse.Namespace(bundle=str(out), route=None, seconds=1, interval=0.01,
+                              out=str(tmp_path / "late-run"))
+    assert nxreport.cmd_repro(FakeDevice(alive_value=True), args) == 0
+    assert "0 kept" in capsys.readouterr().out
+
+    bad_state = _repro_with_state(tmp_path, b"f0:A~f2,\n", {"frame": "later"},
+                                  name="bad-state.nxreport")
+    args.bundle = str(bad_state)
+    assert nxreport.cmd_repro(FakeDevice(alive_value=True), args) == 0
+
+    # a zero-frame hold is pressed and let go before one read; the rebase drops it, and with no save
+    # frame the recording is replayed as it stands (the "no usable step" branch)
+    zero_hold = _repro_with_state(tmp_path, b"f0:A~f0,\n", {}, name="zero-hold.nxreport")
+    args.bundle = str(zero_hold)
+    assert nxreport.cmd_repro(FakeDevice(alive_value=True), args) == 0
+    assert "no usable step" in capsys.readouterr().out
+
+    gapped = _repro_with_state(tmp_path, b"f0:A~f5,\nf1000:B~f5,\n", {"frame": 0},
+                               name="gapped.nxreport")
+    args.bundle = str(gapped)
+    assert nxreport.cmd_repro(FakeDevice(alive_value=True), args) == 0
+    assert "gap      no input from frame 5 to 1000" in capsys.readouterr().out
+
+    compressed = _repro_with_state(tmp_path, b"f0:A~f5,\nf2000:B~f5,\n", {},
+                                   name="compressed.nxreport")
+    args.bundle = str(compressed)
+    args.compress_gaps = 600
+    assert nxreport.cmd_repro(FakeDevice(alive_value=True), args) == 0
+    assert "compressed to 600" in capsys.readouterr().out
+
+
+def test_pull_waits_for_the_frame_export_and_keeps_it_outside_the_zip(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(nxreport, "BUNDLES", tmp_path / "bundles")
+    dev = FakeDevice(reports=["1796548900000"],
+                     report_listing={"1796548900000": ["state.json", "frames"]},
+                     receivers={"state.json": json.dumps({"saveFiles": 0, "frame": 10}).encode()})
+    seen = {}
+
+    def wait(dev, path, timeout=120.0, interval=2.0):
+        seen["path"] = path
+        return True
+
+    def pull(dev, remote, local):
+        local = Path(local)
+        local.mkdir(parents=True, exist_ok=True)
+        (local / "index.json").write_text("{}", encoding="utf-8")
+        seen["remote"] = remote
+        return True
+
+    monkeypatch.setattr(nxreport, "wait_remote", wait)
+    monkeypatch.setattr(nxreport, "pull_remote_dir", pull)
+    out = tmp_path / "pulled.nxreport"
+    assert nxreport.cmd_pull(dev, _pull_args(out=str(out))) == 0
+    manifest, _ = nxreport.verify_bundle(out)
+    assert manifest["frames"]["dir"].endswith("frames")
+    assert seen["path"].endswith("/frames/frames.json")
+    assert "frames/frames.json" not in manifest["files"]
+
+    monkeypatch.setattr(nxreport, "pull_remote_dir", lambda *a, **k: False)
+    assert nxreport.cmd_pull(dev, _pull_args(out=str(tmp_path / "pulled2.nxreport"))) == 0
+
+    monkeypatch.setattr(nxreport, "wait_remote", lambda *a, **k: False)
+    assert nxreport.cmd_pull(dev, _pull_args(out=str(tmp_path / "pulled3.nxreport"))) == 0
+    assert "did not finish" in capsys.readouterr().out
+
+    assert nxreport.cmd_pull(dev, _pull_args(out=str(tmp_path / "pulled4.nxreport"),
+                                             no_frames=True)) == 0
+    manifest4, _ = nxreport.verify_bundle(tmp_path / "pulled4.nxreport")
+    assert manifest4["frames"] is None
+
+
+def test_show_prints_the_frame_summary(tmp_path, capsys):
+    out = _stage(tmp_path, {"a.txt": b"x"})
+    rewritten = tmp_path / "with-frames.nxreport"
+    with zipfile.ZipFile(out) as src, zipfile.ZipFile(rewritten, "w") as dst:
+        for name in src.namelist():
+            data = src.read(name)
+            if name == nxreport.MANIFEST:
+                manifest = json.loads(data)
+                manifest["frames"] = {"summary": "ring 2 frame(s)", "dir": "x/frames"}
+                data = json.dumps(manifest).encode()
+            dst.writestr(name, data)
+    assert nxreport.cmd_show(None, argparse.Namespace(bundle=str(rewritten))) == 0
+    assert "ring 2 frame(s)" in capsys.readouterr().out

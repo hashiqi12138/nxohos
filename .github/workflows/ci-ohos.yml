@@ -77,7 +77,7 @@ env:
   UPSTREAM_REPO: https://github.com/seedds/nxnative.git
   # Full 40-char SHA required (see header); committed default = last merged upstream point.
   # The `UPSTREAM_REF` repo variable overrides it without a file edit.
-  UPSTREAM_REF: ${{ vars.UPSTREAM_REF || 'fdb99ccd9d8c342067a9daa974c7ec89e3b96beb' }}
+  UPSTREAM_REF: ${{ vars.UPSTREAM_REF || '70ff819752a66eac0859446cb076195521d60789' }}
 
 jobs:
   gate:
@@ -165,21 +165,18 @@ jobs:
           if-no-files-found: warn
 
   host-build:
-    name: Host build libdmhost.so (manual-for-now 鈥?skipped without SDK vars)
+    name: Host build libdmhost.so (aarch64-linux-ohos runtime library)
     needs: gate
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 45
-    # Stays skipped (grey, never a fake green) until both repo variables exist; see workflow header.
-    if: vars.OHOS_SDK_URL != '' && vars.GLSLC_URL != ''
-    # The runtime library (--profile runtime), the one a HAP carries: one host runs every game, whose
-    # constants arrive in each pack's profile.tsv. A per-game build here would test a library nobody ships
-    # (and CI cannot run games, which is where the two cross-architecture bugs of this session showed).
-    # build_ohos.py writes it to dm/ohos/out/runtime/libdmhost.so when --game is absent.
+    env:
+      # Official public OpenHarmony 5.0.0 SDK mirror (Linux + Windows native toolchains).
+      # Override via repository variable `OHOS_SDK_URL` to pin a newer SDK without editing this file.
+      OHOS_SDK_URL: ${{ vars.OHOS_SDK_URL || 'https://repo.huaweicloud.com/openharmony/os/5.0.0-Release/ohos-sdk-windows_linux-public.tar.gz' }}
+      GLSLC_URL: ${{ vars.GLSLC_URL || '' }}
     steps:
       - name: Check out the outer repo
         uses: actions/checkout@v4
-        # The nested tree (nx2ohos/nxnative) is a submodule: without this the gates
-        # run over an empty directory and every one of them passes for the wrong reason.
         with:
           submodules: recursive
 
@@ -188,55 +185,70 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Download and locate the OHOS SDK
-        shell: pwsh
-        env:
-          OHOS_SDK_URL: ${{ vars.OHOS_SDK_URL }}
-        run: |
-          $zip = Join-Path $env:RUNNER_TEMP 'ohos-sdk.zip'
-          curl.exe -L --fail --retry 3 -o $zip $env:OHOS_SDK_URL
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $dst = Join-Path $env:RUNNER_TEMP 'ohos-sdk'
-          New-Item -ItemType Directory -Force $dst | Out-Null
-          tar -xf $zip -C $dst   # System32 bsdtar extracts zip, faster than Expand-Archive on multi-GB SDKs
-          # The SDK root is the dir holding native/llvm/bin/clang.exe (build_ohos.py's has_clang layout);
-          # build_ohos.py's find_sdk also accepts it one level down, so any nesting works.
-          $clang = Get-ChildItem -Recurse -Filter clang.exe $dst |
-            Where-Object { $_.FullName -match 'native\\llvm\\bin' } | Select-Object -First 1
-          if (-not $clang) { Write-Host 'no native/llvm/bin/clang.exe under the extracted SDK zip'; exit 1 }
-          # clang.exe lives at <root>/native/llvm/bin/clang.exe 鈫?walk up 3 dirs (bin鈫抣lvm鈫抧ative鈫抮oot)
-          $sdk = $clang.Directory.Parent.Parent.Parent.FullName
-          if (-not (Test-Path (Join-Path $sdk 'native/llvm/bin/clang.exe'))) {
-            Write-Host "walked up to '$sdk' but native/llvm/bin/clang.exe is not there"; exit 1
-          }
-          "OHOS_SDK=$sdk" | Add-Content $env:GITHUB_ENV
-          Write-Host "OHOS_SDK=$sdk"
+      - name: Cache extracted OpenHarmony Linux native SDK
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ohos-sdk
+          key: ohos-sdk-linux-native-v1-${{ hashFiles('.github/workflows/ci-ohos.yml') }}-${{ env.OHOS_SDK_URL }}
 
-      - name: Download and locate glslc
-        shell: pwsh
-        env:
-          GLSLC_URL: ${{ vars.GLSLC_URL }}
+      - name: Download and extract OpenHarmony Linux native SDK (on cache miss)
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
         run: |
-          $zip = Join-Path $env:RUNNER_TEMP 'glslc.zip'
-          curl.exe -L --fail --retry 3 -o $zip $env:GLSLC_URL
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $dst = Join-Path $env:RUNNER_TEMP 'glslc'
-          New-Item -ItemType Directory -Force $dst | Out-Null
-          tar -xf $zip -C $dst
-          $glslc = Get-ChildItem -Recurse -Filter glslc.exe $dst | Select-Object -First 1
-          if (-not $glslc) { Write-Host 'no glslc.exe under the extracted glslc zip'; exit 1 }
-          "GLSLC=$($glslc.FullName)" | Add-Content $env:GITHUB_ENV
-          Write-Host "GLSLC=$($glslc.FullName)"
+          set -euo pipefail
+          SDK_DIR="${RUNNER_TEMP}/ohos-sdk"
+          mkdir -p "${SDK_DIR}" "${RUNNER_TEMP}/sdk-dl"
+          ARCHIVE="${RUNNER_TEMP}/sdk-dl/ohos-sdk.archive"
+          curl -fL --retry 3 --retry-delay 5 -o "${ARCHIVE}" "${OHOS_SDK_URL}"
+          if tar -tzf "${ARCHIVE}" >/dev/null 2>&1; then
+            # Public ohos-sdk-windows_linux-public.tar.gz wraps linux/native-linux-x64-*.zip
+            tar -xzf "${ARCHIVE}" -C "${RUNNER_TEMP}/sdk-dl" --wildcards '*native-linux*.zip' || \
+              tar -xzf "${ARCHIVE}" -C "${SDK_DIR}"
+            NATIVE_ZIP="$(find "${RUNNER_TEMP}/sdk-dl" -name 'native-linux*.zip' | head -n 1 || true)"
+            if [ -n "${NATIVE_ZIP}" ]; then
+              unzip -q "${NATIVE_ZIP}" -d "${SDK_DIR}"
+            fi
+          else
+            unzip -q "${ARCHIVE}" -d "${SDK_DIR}"
+          fi
+          rm -rf "${RUNNER_TEMP}/sdk-dl"
 
-      - name: Build libdmhost.so (host build, --lib)
-        shell: pwsh
-        run: python nx2ohos/nxnative/dm/ohos/build_ohos.py --lib
+      - name: Locate OHOS SDK clang and sysroot
+        run: |
+          set -euo pipefail
+          CLANG="$(find "${RUNNER_TEMP}/ohos-sdk" -path '*/native/llvm/bin/clang' -type f | head -n 1)"
+          if [ -z "${CLANG}" ]; then
+            echo "ERROR: no native/llvm/bin/clang found under ${RUNNER_TEMP}/ohos-sdk"
+            exit 1
+          fi
+          SDK_ROOT="$(dirname "$(dirname "$(dirname "$(dirname "${CLANG}")")")")"
+          chmod +x "${SDK_ROOT}/native/llvm/bin/"* || true
+          echo "OHOS_SDK=${SDK_ROOT}" >> "${GITHUB_ENV}"
+          echo "OHOS_SDK=${SDK_ROOT}"
+
+      - name: Install glslc
+        run: |
+          set -euo pipefail
+          if [ -n "${GLSLC_URL}" ]; then
+            mkdir -p "${RUNNER_TEMP}/glslc"
+            curl -fL --retry 3 -o "${RUNNER_TEMP}/glslc.zip" "${GLSLC_URL}"
+            unzip -q "${RUNNER_TEMP}/glslc.zip" -d "${RUNNER_TEMP}/glslc"
+            GLSLC_BIN="$(find "${RUNNER_TEMP}/glslc" -name 'glslc' -type f | head -n 1)"
+            chmod +x "${GLSLC_BIN}"
+            echo "GLSLC=${GLSLC_BIN}" >> "${GITHUB_ENV}"
+          else
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends glslc
+            echo "GLSLC=$(command -v glslc)" >> "${GITHUB_ENV}"
+          fi
+
+      - name: Build libdmhost.so (runtime library, --lib)
+        run: python3 nx2ohos/nxnative/dm/ohos/build_ohos.py --lib
 
       - name: Upload libdmhost.so
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: libdmhost
-          # the runtime profile's fixed output folder (build_ohos.py with no --game)
           path: nx2ohos/nxnative/dm/ohos/out/runtime/libdmhost.so
           if-no-files-found: warn

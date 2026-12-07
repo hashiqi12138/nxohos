@@ -1,0 +1,14 @@
+{
+  "name": "Celeste: Resume gameplay",
+  "title": "01002B30028F6000",
+  "note": "Verified on HUAWEI Pura 70 Pro+ (HBN-AL80): reaches in-game gameplay via keyboard ENTER on title & resume prompts (measured 61 fps peak, 33.2 fps mean, 31588 colors, luma 57.0).",
+  "steps": [
+    { "wait": 4, "note": "title screen" },
+    { "key": "ENTER", "times": 2, "interval": 1.0, "note": "confirm title" },
+    { "wait": 4 },
+    { "key": "ENTER", "times": 2, "interval": 1.0, "note": "resume save" },
+    { "wait": 10 },
+    { "mark": "gameplay" },
+    { "assert_screen": { "min_colors": 1000, "min_luma": 4, "note": "drawn gameplay scene, not blank" } }
+  ]
+}
