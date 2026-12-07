@@ -170,9 +170,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      # Official public OpenHarmony 5.0.0 SDK mirror (Linux + Windows native toolchains).
-      # Override via repository variable `OHOS_SDK_URL` to pin a newer SDK without editing this file.
-      OHOS_SDK_URL: ${{ vars.OHOS_SDK_URL || 'https://repo.huaweicloud.com/openharmony/os/5.0.0-Release/ohos-sdk-windows_linux-public.tar.gz' }}
+      # Official public OpenHarmony 6.0-Release (API 20) SDK mirror (Linux + Windows native toolchains).
+      # Required for API 20 OHAudio symbols (AUDIOSTREAM_SAMPLE_F32LE, SetRendererErrorCallback).
+      # Override via repository variable `OHOS_SDK_URL` to pin another SDK without editing this file.
+      OHOS_SDK_URL: ${{ vars.OHOS_SDK_URL || 'https://repo.huaweicloud.com/openharmony/os/6.0-Release/ohos-sdk-windows_linux-public.tar.gz' }}
       GLSLC_URL: ${{ vars.GLSLC_URL || '' }}
     steps:
       - name: Check out the outer repo
@@ -190,7 +191,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/ohos-sdk
-          key: ohos-sdk-linux-native-v2-${{ hashFiles('.github/workflows/ci-ohos.yml') }}-${{ env.OHOS_SDK_URL }}
+          key: ohos-sdk-linux-native-v3-${{ env.OHOS_SDK_URL }}
 
       - name: Download and extract OpenHarmony Linux native SDK (on cache miss)
         if: steps.sdk-cache.outputs.cache-hit != 'true'

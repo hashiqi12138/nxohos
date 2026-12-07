@@ -295,7 +295,7 @@ python -m pytest porter\tests -q
 python dm\ohos\tests\run_tests.py
 ```
 
-全绿基线：`guards 6/6` / `guard: 27 patches checked, 0 failures` / `guard: 511 program(s) checked, 0 with differences` / `host_c_tests 17+ passed` / `porter 10 passed` / `scripts 100% (10 scripts)` / `ohos 304 passed (91.1%)` / `T0 ALL GREEN`。CI 的 `ci-ohos.yml` `host-build` 已切换为 `ubuntu-latest` + 官方公开 OpenHarmony 5.0.0 SDK 镜像自动编译链接 `libdmhost.so`（不再静默跳过）。
+全绿基线：`guards 6/6` / `guard: 27 patches checked, 0 failures` / `guard: 511 program(s) checked, 0 with differences` / `host_c_tests 17+ passed` / `porter 10 passed` / `scripts 100% (10 scripts)` / `ohos 304 passed (91.1%)` / `T0 ALL GREEN`。CI 的 `ci-ohos.yml` `host-build` 已切换为 `ubuntu-latest` + 官方公开 OpenHarmony 6.0 (API 20) SDK 镜像自动编译链接 `libdmhost.so`（不再静默跳过）。
 
 ### 5.2 各门禁的判据
 
