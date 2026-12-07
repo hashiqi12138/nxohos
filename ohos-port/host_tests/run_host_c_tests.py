@@ -97,8 +97,12 @@ def main(argv: list[str] | None = None) -> int:
             print("host_c_tests: compile failed:\n" + (r.stderr or r.stdout), file=sys.stderr)
             return 1
 
+        run_env = dict(os.environ)
+        if args.asan and os.name != "nt":
+            # game_profile_rt.c allocates process-lifetime strings via strdup(); keep ASan/UBSan memory checks active without LSan false positives across reset_profile_table().
+            run_env["ASAN_OPTIONS"] = "detect_leaks=0"
         run = subprocess.run([str(work / exe_name), str(botw_tsv), str(ff_tsv), str(work)],
-                             cwd=str(work), capture_output=True, text=True, encoding="utf-8", errors="replace")
+                             cwd=str(work), env=run_env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if run.stdout:
             print(run.stdout.strip())
         if run.stderr:

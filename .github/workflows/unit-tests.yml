@@ -74,7 +74,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest pillow coverage
+          python -m pip install pytest pillow coverage lz4
 
       - name: Run offline invariant guards (signal safety, 490-game dual-arch memory, NAPI/ArkTS, schemas, policy)
         run: python scripts/nxguards.py

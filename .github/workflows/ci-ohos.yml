@@ -190,7 +190,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/ohos-sdk
-          key: ohos-sdk-linux-native-v1-${{ hashFiles('.github/workflows/ci-ohos.yml') }}-${{ env.OHOS_SDK_URL }}
+          key: ohos-sdk-linux-native-v2-${{ hashFiles('.github/workflows/ci-ohos.yml') }}-${{ env.OHOS_SDK_URL }}
 
       - name: Download and extract OpenHarmony Linux native SDK (on cache miss)
         if: steps.sdk-cache.outputs.cache-hit != 'true'
@@ -201,12 +201,14 @@ jobs:
           ARCHIVE="${RUNNER_TEMP}/sdk-dl/ohos-sdk.archive"
           curl -fL --retry 3 --retry-delay 5 -o "${ARCHIVE}" "${OHOS_SDK_URL}"
           if tar -tzf "${ARCHIVE}" >/dev/null 2>&1; then
-            # Public ohos-sdk-windows_linux-public.tar.gz wraps linux/native-linux-x64-*.zip
-            tar -xzf "${ARCHIVE}" -C "${RUNNER_TEMP}/sdk-dl" --wildcards '*native-linux*.zip' || \
+            # Public ohos-sdk-windows_linux-public.tar.gz wraps ohos-sdk/linux/native-linux-x64-*.zip
+            NATIVE_ENTRY="$(tar -tzf "${ARCHIVE}" | grep -E 'native-linux.*\.zip$' | head -n 1 || true)"
+            if [ -n "${NATIVE_ENTRY}" ]; then
+              echo "Extracting ${NATIVE_ENTRY}"
+              tar -xzf "${ARCHIVE}" -C "${RUNNER_TEMP}/sdk-dl" "${NATIVE_ENTRY}"
+              unzip -q "${RUNNER_TEMP}/sdk-dl/${NATIVE_ENTRY}" -d "${SDK_DIR}"
+            else
               tar -xzf "${ARCHIVE}" -C "${SDK_DIR}"
-            NATIVE_ZIP="$(find "${RUNNER_TEMP}/sdk-dl" -name 'native-linux*.zip' | head -n 1 || true)"
-            if [ -n "${NATIVE_ZIP}" ]; then
-              unzip -q "${NATIVE_ZIP}" -d "${SDK_DIR}"
             fi
           else
             unzip -q "${ARCHIVE}" -d "${SDK_DIR}"
@@ -216,9 +218,11 @@ jobs:
       - name: Locate OHOS SDK clang and sysroot
         run: |
           set -euo pipefail
-          CLANG="$(find "${RUNNER_TEMP}/ohos-sdk" -path '*/native/llvm/bin/clang' -type f | head -n 1)"
+          # native/llvm/bin/clang in OpenHarmony SDK is a symlink to clang-15, so allow -type l too.
+          CLANG="$(find "${RUNNER_TEMP}/ohos-sdk" -path '*/native/llvm/bin/clang' \( -type f -o -type l \) | head -n 1)"
           if [ -z "${CLANG}" ]; then
-            echo "ERROR: no native/llvm/bin/clang found under ${RUNNER_TEMP}/ohos-sdk"
+            echo "ERROR: no native/llvm/bin/clang found under ${RUNNER_TEMP}/ohos-sdk; top-level listing:"
+            find "${RUNNER_TEMP}/ohos-sdk" -maxdepth 4
             exit 1
           fi
           SDK_ROOT="$(dirname "$(dirname "$(dirname "$(dirname "${CLANG}")")")")"
