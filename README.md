@@ -1,131 +1,263 @@
-# nx2ohos — Switch 游戏原生移植到 HarmonyOS NEXT
+<div align="center">
 
-[![兼容列表](https://img.shields.io/badge/兼容列表-在线查看-2f6fdb)](https://hashiqi12138.github.io/nxohos/list/)
-[![验证画廊](https://img.shields.io/badge/验证画廊-真机画面-1f7a4d)](https://hashiqi12138.github.io/nxohos/gallery/)
+# nx2ohos
 
-把任天堂 Switch 游戏以**原生执行**方式搬到鸿蒙（HarmonyOS NEXT / OpenHarmony）：
-不模拟 CPU，游戏 ARM64 机器码直跑，只 HLE 顶替 Horizon 系统调用，
-NVN 图形调用离线翻译成 SPIR-V 后经 Vulkan 重放上屏。
+### **Nintendo Switch & Switch 2 原生执行引擎 · 面向 HarmonyOS NEXT / OpenHarmony (ARM64)**
+*Zero CPU Emulation · Native ARM64 Execution · Horizon OS HLE · Vulkan SPIR-V · Single-Host Runtime*
 
-> **在线列表：https://hashiqi12138.github.io/nxohos/list/**
->
-> 338 个游戏 profile，其中**真机验证过 1 个**（Fast Fusion，62 fps）。
-> 列表区分两件事：引擎有这个游戏的配置，和它真的在这台机器上跑起来过——只有后者标 Verified，
-> 有画面、有帧率、有日志。其余标 Profile only，不当作能运行。
->
-> 真机画面与帧率：[https://hashiqi12138.github.io/nxohos/gallery/](https://hashiqi12138.github.io/nxohos/gallery/)
+<br />
 
-> 当前状态：**一个 HAP 跑所有游戏**（宿主 + 运行时 profile）。
-> 最新跑通的是 Switch 2 的 Fast Fusion（62 fps），早期基线是旷野之息 Shrine 场景 11 fps / 104.7 ms。
-> 验证记录见 `docs/verify/`（G0.1–G1.5 闸门 PASS + [BOTW 真机记录](ohos-port/docs/verify/G1.6-BOTW.md) + 真机截图）。
+[![CI Gate](https://github.com/hashiqi12138/nxohos/actions/workflows/ci-ohos.yml/badge.svg)](https://github.com/hashiqi12138/nxohos/actions/workflows/ci-ohos.yml)
+[![Unit Tests & Guards](https://github.com/hashiqi12138/nxohos/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/hashiqi12138/nxohos/actions/workflows/unit-tests.yml)
+[![OHOS Tools 90%+ Cov](https://github.com/hashiqi12138/nxohos/actions/workflows/ohos-unit-tests.yml/badge.svg)](https://github.com/hashiqi12138/nxohos/actions/workflows/ohos-unit-tests.yml)
+[![GitHub Pages](https://github.com/hashiqi12138/nxohos/actions/workflows/pages.yml/badge.svg)](https://hashiqi12138.github.io/nxohos/)
+<br />
+[![Platform](https://img.shields.io/badge/HarmonyOS_NEXT_%7C_OpenHarmony-ARM64-0A59F7?style=flat-square)](https://hashiqi12138.github.io/nxohos/)
+[![Dual Arch](https://img.shields.io/badge/Architecture-Switch_1_%2B_Switch_2_(Ounce)-7C3AED?style=flat-square)](https://hashiqi12138.github.io/nxohos/list/)
+[![Profiles](https://img.shields.io/badge/Game_Profiles-506_(474_S1_%2F_32_S2)-0D9488?style=flat-square)](https://hashiqi12138.github.io/nxohos/list/)
+[![Verified](https://img.shields.io/badge/Hardware_Verified-Fast_Fusion_62_fps-16A34A?style=flat-square)](https://hashiqi12138.github.io/nxohos/gallery/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)](LICENSE)
 
-## 仓库布局
+<br />
 
+**[项目主页](https://hashiqi12138.github.io/nxohos/)** &nbsp;·&nbsp;
+**[兼容列表 (506 款)](https://hashiqi12138.github.io/nxohos/list/)** &nbsp;·&nbsp;
+**[真机验证画廊](https://hashiqi12138.github.io/nxohos/gallery/)** &nbsp;·&nbsp;
+**[协作团队](https://hashiqi12138.github.io/nxohos/team/)** &nbsp;·&nbsp;
+**[下载 Releases](https://github.com/hashiqi12138/nxohos/releases)**
+
+</div>
+
+---
+
+## 为什么是原生执行，而不是传统模拟器？
+
+Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令**。传统模拟器在移动设备上仍需要复杂的 CPU JIT / 动态翻译链路，不仅带来额外性能与功耗开销，还会受限于移动端严苛的 W^X / 动态代码执行安全策略。
+
+**nx2ohos** 走了一条更直接的系统工程路径——**静态重写 + 原生执行 + HLE + Vulkan 直连重放**：
+
+| 维度 | 传统模拟器 | **nx2ohos 原生执行引擎** |
+|---|---|---|
+| **CPU 执行方式** | 动态重编译（JIT）或解释执行 | **零 CPU 模拟**：Switch NSO 离线静态重写后直接在鸿蒙 ARM64 SoC 上原生运行 |
+| **系统与服务层** | 完整内核/微内核模拟 | **纯 C Horizon OS HLE**（`dm/host/`）直接拦截线程、内存、文件系统、HID、OHAudio 与生命周期 |
+| **图形与着色器** | 运行时高开销 GPU 指令模拟 | **NVN / NVN2 → SPIR-V → Vulkan 直连**（`shaders.dmsv` + `OHNativeWindow` / `VkSurfaceOHOS`） |
+| **应用分发架构** | 打包臃肿或每次调参重装 | **P4.1 单宿主运行时**：通用 HAP 仅约 **3–5 MB**，每款游戏独立 `.nxpk` 局域网断点分发与增量更新 |
+| **主机代际覆盖** | 多数停留在 Switch 1 | **Switch 1 + Switch 2（Ounce / NVN2）双架构**，已在 HarmonyOS NEXT 真机率先跑通 Switch 2 独占 *Fast Fusion* |
+
+---
+
+## 核心指标与实机验证
+
+> **我们的透明原则**：列表严格区分两件事——**「引擎内置了该游戏的配置（Profile only）」** 与 **「在这台鸿蒙真机上真实跑通并留证（Verified）」**。只有具备真机截图、帧率采样与原始日志的条目才会标为 **Verified**，绝不夸大兼容率。
+
+| 指标 | 当前实况 |
+|---|---|
+| **已收录游戏 Profile** | **506 款**（Switch 1：**474** 款 · Switch 2：**32** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
+| **最新真机认证（Switch 2）** | **Fast Fusion**（`040041E0212AE000`）— 峰值 **62 fps** · 最佳帧时 **16.6 ms** · 均帧 **34.8 fps** |
+| **早期真机基线（Switch 1）** | **塞尔达传说：旷野之息**（`01007EF00011E000`）— Shrine 实机出图 **11 fps / 104.7 ms**，见 [G1.6 验证记录](ohos-port/docs/verify/G1.6-BOTW.md) |
+| **测试硬件平台** | **HUAWEI Pura 70 Pro+**（Kirin 9010 / Maleoon 910 GPU / HarmonyOS 7.0.0.111 / API 26） |
+| **通用宿主 HAP 体积** | 约 **3–5 MB**（一个 HAP 跑所有游戏，游戏参数由 `.nxpk` 中的 `profile.tsv` 运行时加载） |
+| **上游侵入面与门禁** | 仅 **27** 个补丁维护上游差异 + **4 道 GitHub Actions CI 门禁** + **6 项离线不变量守卫** |
+
+### 真机实拍画面
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://hashiqi12138.github.io/nxohos/gallery/#040041E0212AE000">
+        <img src="docs/gallery/fastfusion/shot_1.jpeg" alt="Fast Fusion · Switch 2 鸿蒙真机运行" />
+      </a>
+      <p align="center">
+        <strong>Fast Fusion（Switch 2 独占）</strong><br />
+        峰值 <code>62 fps</code> · 最佳帧时 <code>16.6 ms</code> · Pura 70 Pro+ / Maleoon 910<br />
+        <a href="https://hashiqi12138.github.io/nxohos/gallery/#040041E0212AE000">查看 4 张高清实拍与原始日志 ↗</a>
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="ohos-port/docs/verify/G1.6-BOTW.md">
+        <img src=".screenshots/release-0.2-botw.jpeg" alt="塞尔达传说：旷野之息 · Shrine of Resurrection" />
+      </a>
+      <p align="center">
+        <strong>塞尔达传说：旷野之息（Switch 1 早期基线）</strong><br />
+        Shrine of Resurrection 实机渲染 · <code>11 fps / 104.7 ms</code><br />
+        <a href="nx2ohos/BOTW鸿蒙性能优化经验.md">阅读完整性能优化与证伪复盘 ↗</a>
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src=".screenshots/release-0.2-library.jpeg" alt="nx2ohos ArkTS 游戏库与局域网 .nxpk 增量下载" width="76%" />
+      <p align="center">
+        <strong>单宿主 ArkTS 游戏库前端</strong> — 状态自检（可运行 / 不完整 / 已锁定）· 局域网 HTTP 断点续传与 <code>stamp</code> 增量更新
+      </p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 系统架构
+
+```mermaid
+flowchart TB
+    subgraph UI["ArkTS 前端壳 (dev.eden_emu.ohos · ~3-5 MB HAP)"]
+        LIB["游戏库 LibraryPage<br/>本地导入 · 局域网 HTTP 断点下载 · 存档管理 · 设置"]
+        GAME["全屏游玩页 Index<br/>XComponent Surface · 虚拟手柄 / 键盘叠加层 · 问题上报"]
+        LIB --> GAME
+    end
+
+    subgraph NAPI["鸿蒙平台适配层 (dm/ohos/)"]
+        BRIDGE["napi_bridge.c<br/>无锁原子手柄状态 · startGame / stopGame / setSurfaceId"]
+        FRONT["front_ohos.c<br/>8 MB 独立 Guest 线程 · DM_SAVE 按游戏隔离 · OHAudio"]
+        PRES["gfx_vk_present_ohos.c<br/>surfaceId → OHNativeWindow* → VkSurfaceOHOS"]
+        BRIDGE --> FRONT
+        BRIDGE --> PRES
+    end
+
+    subgraph CORE["核心原生宿主 (dm/host/ + dm/gfx/)"]
+        PROF["game_profile_rt.c<br/>运行时读取 .nxpk/profile.tsv（单宿主解耦）"]
+        LOADER["loader.c + Horizon HLE<br/>直跑 ARM64 重写模块 · S1(≥64GiB) / S2(Ounce) 内存模型"]
+        VK["dm/gfx/nvn/ → dm/gfx/vk/<br/>离线 SPIR-V (shaders.dmsv) → Vulkan Swapchain 重放"]
+        PROF --> LOADER --> VK
+    end
+
+    GAME -->|"surfaceId / setPad"| BRIDGE
+    FRONT --> PROF
+    VK -->|"Present"| PRES
 ```
-nx2ohos/                上游 nx2ohos（main@3d98ec0）工作区快照 + 鸿蒙改动
-├── nxnative/dm/ohos/       鸿蒙平台层（构建、HAP 壳、NAPI、present、音频、movie）
-├── porter/platform_ohos.py porter --platform hap 流水线
-└── nxnative/dm/            NSO 重写器 + dmhost 宿主运行时（复用上游，少量改动）
-ohos-port/                  M0 探针工程（libprobe.so + PC 单测 + 闸门验收）
-docs/                      两份技术方案报告（含全部里程碑与验收策略）
-.trae/skills/nxohos-port/   移植开发 skill（给 AI 协作的开发规程）
-```
 
-## 运行方式
+### 为什么采用 `.nxpk` 应用内导入？
+HarmonyOS NEXT 的 SELinux 策略严格隔离了 `shell` 域与普通应用沙箱（`debug_hap_data_file`），且应用无法读取 `/data/local/tmp`。为此 nx2ohos 设计了 **`.nxpk` 单文件容器**（80 字节固定小端头部 + GNU tar 流）与基于 SHA-1 `stamp` 的应用内流式解包机制：
+- **一次构建，全游戏通用**：HAP 仅含通用宿主 `libdmhost.so`，`-r` 覆盖升级不丢失已导入的游戏数据与存档。
+- **增量更新 & 断点续传**：缓存支持 HTTP `Range` 续传；增量 `.nxpk`（如仅更新 `shaders.dmsv`）只替换包内实际出现的顶层目录，绝不清空 `RomFS/`。
 
-运行环境与游戏数据分离：应用只含宿主（≈3 MB），每个游戏的常量、着色器、资源都以 `.nxpk` 数据包分发，新增或更新游戏都不需要重新打包应用。
+---
 
-实测设备：HUAWEI Pura 70 Pro+（Kirin 9010 / Maleoon 910）。
+## 快速开始
 
-### 安装应用
+### 1. 安装通用宿主 HAP（真机）
 
-可安装的 HAP 在 [Releases](../../releases) 页面附件中下载，然后：
+从 [GitHub Releases](https://github.com/hashiqi12138/nxohos/releases) 下载已签名的 HAP，通过 `hdc` 覆盖安装：
 
 ```bash
 hdc file send nxohos-signed.hap /data/local/tmp/nx2a-e/entry-default-signed.hap
 hdc shell 'bm install -p /data/local/tmp/nx2a-e -r -w 600'
+hdc shell 'aa start -b dev.eden_emu.ohos -a EntryAbility'
 ```
 
-`-r` 覆盖安装只替换运行环境，已安装的游戏数据不受影响。
+### 2. 制作并分发游戏数据包（`.nxpk`）
 
-### 游戏分发制作方式
-
-1. porter 产出数据包目录：`RomFS/`、`mods/main.patched.bin`、`shaders.dmsv`、`env.txt`、`nx2a-data.json`
-2. 打包成 `.nxpk`：
+> 用户需使用**自行合法备份**的游戏数据与 `prod.keys`（存放于本地 `.gamedump/`，已被 `.gitignore` 忽略）。
 
 ```bash
-python dm/tools/pack_game.py --pack <数据包目录> --title <标题ID> --out <标题ID>.nxpk
+# 1) 使用 porter 静态重写 NSO、翻译着色器并生成数据包目录
+cd nx2ohos
+python -m porter port <游戏目录> -k <prod.keys路径> --platform hap
+
+# 2) 打包为 .nxpk 单文件容器（自动写入 profile.tsv 与 SHA-1 stamp）
+python nxnative/dm/tools/pack_game.py --pack <数据包目录> --title <TITLE_ID> --out <TITLE_ID>.nxpk
+
+# 3) 启动局域网 HTTP 分发服务（在 App「游戏库 → 可下载」拉取）
+python nxnative/dm/tools/pack_server.py --games-dir <nxpk目录> --port 28899 --bind 0.0.0.0
 ```
 
-   - 自动写入 `profile.tsv`：该游戏的模块列表、内存布局、帧率目标等常量，宿主启动时读取（不再编进 `libdmhost.so`）
-   - `profile.tsv` 与全部文件一起参与 stamp；包格式为 GNU tar，支持超过 100 字节的文件名（《王国之泪》有 48 个）
-   - 旧包没有 `profile.tsv` 时，宿主回退到构建内置的默认配置，仍然可玩
-3. 把 `.nxpk` 放到任意 HTTP 静态目录，应用从库页的「可下载」拉取
+> 若通过 USB 线直连调试，可使用 `hdc rport tcp:28899 tcp:28899` 配合 `--bind 127.0.0.1` 反向代理拉取。
 
-### 游戏库启动
+### 3. 从源码构建与运行离线工程门禁
 
-- 打开应用即游戏库；点卡片**直接开始游戏**，不需要再点一次列表
-- 卡片状态按磁盘实况判定：**可运行** / **不完整**（缺 `RomFS/` 或 `mods/main.patched.bin`，点击提示重新导入）/ **已锁定**
-- 游戏内返回即结束进程，下次打开回到库页
+克隆仓库时需初始化嵌套子模块：
 
-### 连接下载
-
-- 库页底部「可下载」显示服务器地址（示例 `192.168.2.2:28899`），在设置中可修改
-- 「刷新」拉取清单 →「下载」解包到 `games/<标题ID>/`，同 stamp 显示「√ 已安装」
-- 服务端包变化（stamp 不同）时该游戏重新变为可下载
-- 增量包只替换包内实际包含的顶层目录，不会清空未包含的目录（只更新着色器不会删掉 `RomFS/`）
-
-### 实机画面
-
-最新跑通的游戏：**Fast Fusion**（Switch 2 独占），真机 **62 fps 峰值 / 16.6 ms 最佳帧时**。
-
-[![Fast Fusion · 真机运行](docs/gallery/fastfusion/shot_1.jpeg)](https://hashiqi12138.github.io/nxohos/gallery/)
-
-**完整画面与帧率：[https://hashiqi12138.github.io/nxohos/gallery/](https://hashiqi12138.github.io/nxohos/gallery/)**
-
-早期基线（塞尔达传说：旷野之息，Shrine 场景 11 fps / 104.7 ms）：
-
-![旷野之息 · Shrine of Resurrection](.screenshots/release-0.2-botw.jpeg)
-
-全部杠杆与证伪过程见 [BOTW 鸿蒙性能优化经验](nx2ohos/BOTW鸿蒙性能优化经验.md)。
-
-## 快速开始（当前基线）
-
-```sh
-# 1. T0 单测（PC 可跑，无真机）
-python ohos-port/tools/verify/run_unit_tests.py
-python ohos-port/probe/build_probe.py --host-check
-
-# 2. 构建通用宿主（需 OHOS_SDK 环境变量；不带 --game，游戏常量在数据包的 profile.tsv）
-cd nx2ohos/nxnative/dm/ohos
-python build_ohos.py --lib
-python mkhap.py --lib out/runtime/libdmhost.so --out <输出>
-
-# 3. porter 全流水线（重写 → shader → host → 数据包 → HAP → 安装）
-python -m porter port <游戏目录> -k prod.keys --platform hap [--install]
+```bash
+git clone --recursive https://github.com/hashiqi12138/nxohos.git
 ```
 
-## 里程碑
+Windows PowerShell 环境下构建通用宿主与验证全量门禁：
 
-| 阶段 | 内容 | 状态 |
+```powershell
+$env:PYTHONUTF8 = '1'
+$env:PYTHONIOENCODING = 'utf-8'
+
+# 1) 一键运行全部离线工程门禁（6 项不变量守卫 + 补丁队列 + 511 program profile 等价 + 单测）
+python scripts\nxeng.py check --all
+
+# 2) 交叉编译通用 runtime 宿主 libdmhost.so 并通过 mkhap.py 打包签名 HAP（需配置 OHOS_SDK / DevEco）
+cd nx2ohos\nxnative
+python dm\ohos\build_ohos.py --lib --check-patches
+python dm\ohos\mkhap.py --out '..\..\.tmp\hap_build'
+```
+
+---
+
+## 工程质量与自动化体系
+
+nx2ohos 将“可复现、可度量、低侵入”作为核心工程原则，所有 PR 均受四道机器门禁约束：
+
+- **补丁队列守卫（`ci-ohos.yml`）**：校验 `dm/ohos/patches/`（27 个补丁）可干净应用于固定上游 SHA 并精确复现工作树，并通过官方公开 OpenHarmony SDK 交叉编译 `libdmhost.so`。
+- **不变量守卫与 100% 脚本覆盖率（`unit-tests.yml`）**：`scripts/nxguards.py` 强制检验信号处理安全（`signal_safety`）、490+ 游戏双架构内存预演（`dual_arch_memory`）、NAPI 导出契约（`napi_contract`）、ArkTS watchdog 防护、路由/基线 Schema 及合规红线；工程化工具链（`nxeng` / `nxctl` / `nxreport` / `nxvision` / `shader_loop` 等 10 个脚本）维持 **100% 语句覆盖率**。
+- **OHOS 工具链单测（`ohos-unit-tests.yml`）**：304+ 用例，强制 **≥ 90% 行覆盖率**。
+- **帧级回放与问题一键复现（`nxreport`）**：支持导出存档 + 崩溃现场 + 日志 + 帧级输入时间线（`input.keys` → `replay.keys`），并在 PC 端用 `libdmhost.so` 反解崩溃符号与自动回归比对。
+
+---
+
+## 仓库地图与进阶文档
+
+```text
+nxohos/
+├── nx2ohos/
+│   ├── nxnative/                  # 核心移植子模块（上游 seedds/nxnative + 鸿蒙层）
+│   │   └── dm/
+│   │       ├── host/              # Horizon OS HLE、loader、运行时 profile
+│   │       ├── gfx/               # NVN/NVN2 模拟与 Vulkan SPIR-V 重放后端
+│   │       ├── compat/            # POSIX / Darwin 兼容层与信号安全崩溃处理
+│   │       ├── games/<title_id>/  # 506 款 Switch 1 & Switch 2 游戏配置
+│   │       └── ohos/              # 鸿蒙平台层（NAPI / Present / OHAudio / ArkTS HAP / 27 补丁）
+│   ├── porter/                    # python -m porter 一键静态重写与打包流水线
+│   └── docs/ohos/                 # 构建、设备调试、数据分发与已知问题手册
+├── ohos-port/                     # M0/M1 硬件探针、C 层宿主单测与 G0.1–G1.6 验收记录
+├── scripts/                       # 工程化自动化 CLI（nxeng / nxguards / nxctl / nxreport / gen_game_list）
+└── docs/                          # GitHub Pages 站点（首页 / 兼容列表 / 验证画廊 / 协作团队）
+```
+
+| 文档 | 内容说明 |
+|---|---|
+| [nx2ohos/docs/ohos/BUILDING.md](nx2ohos/docs/ohos/BUILDING.md) | Windows / DevEco / OpenHarmony SDK 从零编译指南 |
+| [nx2ohos/docs/ohos/DEVICE.md](nx2ohos/docs/ohos/DEVICE.md) | 真机 hdc 连接、签名、日志与常见设备特性说明 |
+| [nx2ohos/docs/ohos/GAMEDATA.md](nx2ohos/docs/ohos/GAMEDATA.md) | `.nxpk` 格式、沙箱路径与增量更新机制详解 |
+| [nx2ohos/docs/ohos/DESIGN-P4.1-SingleHostRuntimeProfile.md](nx2ohos/docs/ohos/DESIGN-P4.1-SingleHostRuntimeProfile.md) | 单宿主 + 运行时 `profile.tsv` 解耦架构设计 |
+| [nx2ohos/docs/ohos/KNOWN-ISSUES.md](nx2ohos/docs/ohos/KNOWN-ISSUES.md) | 真机已知问题与崩溃签名归档 |
+| [ROADMAP.md](ROADMAP.md) & [docs/ENGINEERING_PLAN.md](docs/ENGINEERING_PLAN.md) | P0–P3 里程碑路线图与工程化总设计 |
+| [docs/S2Arm对比分析.md](docs/S2Arm对比分析.md) | 同路线原生执行项目的架构对比与经验复盘 |
+| [docs/team/README.md](docs/team/README.md) | 10 角色 AI 协作团队与交叉评审流程 |
+
+---
+
+## 里程碑进展
+
+| 阶段 | 核心目标 | 状态 |
 |---|---|---|
-| M0 | 设备能力验证（Vulkan/BCn/mmap/寄存器语义） | ✅ 真机 PASS（Pura 70 系） |
-| M1 | 核心跑通（dmhost 构建 / NAPI 壳 / 上屏 / porter / 打包） | ✅ G1.3/G1.5 PASS，BOTW 真机出画面 |
-| M2 | 输入 / 音频 / 生命周期 / 存档 | ⏳ 进行中 |
-| M3 | 重型游戏与性能（多线程重放 / 帧率节奏 / 过场） | ⬜ |
-| M4 | 工程化（GUI / 设备检测 / 崩溃采集 / 上游同步） | ⬜ |
+| **M0 / P0** | Maleoon GPU / Vulkan / BCn / mmap / 线程槽探针；BOTW 真机跑通标题与实机画面 | ✅ 已完成 |
+| **M1 / P1** | 每日上游同步、4 道 CI 门禁、虚拟手柄与设置页、崩溃归档闭环 | ✅ 已完成 |
+| **P2.1–P2.2 / P4.1** | 单宿主通用 HAP（~3–5 MB）+ `.nxpk` 流式导入/局域网下载 + ArkTS 游戏库 | ✅ 已完成 |
+| **Switch 2 (Ounce)** | 双架构内存与 TSD 槽位适配，*Fast Fusion* 真机跑通 62 fps 峰值 | ✅ 首个真机验证 |
+| **P2.3–P2.7** | 存档导入/导出体验完善、蓝牙/USB 实体手柄、多游戏无缝切换、Top-5 真机验证 | ⏳ 进行中 |
+| **P3** | 60 fps 推进、Vulkan 管线缓存持久化、超分（NDSR / FSR）、过场视频解码 | ⬜ 规划中 |
 
-详细技术方案见 [docs/](docs/) 两份报告；每个闸门的验收命令与结论见 `docs/verify/`。
+---
 
-## 合规与数据
+## 参与贡献
 
-- **本仓库不含任何游戏文件、密钥、固件**（.gamedump/、tools/、prod.keys 等均在忽略列表）。
-- 游戏数据与密钥需用户自备，放在 `.gamedump/<Game>/`（git 忽略）。
-- 上游：nxnative / nx2ohos，MIT。本仓库为衍生工作，见 [LICENSE](LICENSE)。
+欢迎鸿蒙原生开发、Vulkan / 着色器图形开发、Switch HLE 研究者以及真机测试者加入：
 
-## 开发约定
+1. **贡献真机验证数据**：使用自己的合法游戏备份跑通后，通过 `nxreport` 收集画面、帧率与日志，提 PR 补充至 `docs/gallery/`，点亮更多 **Verified** 条目。
+2. **代码贡献准则**：
+   - 鸿蒙特有逻辑优先落在 `dm/ohos/` 等增量文件，保持上游补丁面最小化；
+   - 单游戏调校参数写入 `dm/games/<title_id>/`，不污染通用宿主；
+   - 提交前请运行 `python scripts/nxeng.py check --changed --fast` 确保所有不变量与单测全绿。
 
-- 闸门状态机：PASS / FAIL(#issue) / SKIP(依赖) / FLAKE，由 `archive_gate.py` 约束，
-  修复涉及某闸门代码后必须重跑该闸门全部用例。
-- 每款游戏的调校参数进 `dm/games/<title_id>/` 的 profile，不进通用代码。
-- 提交信息用英文；日志红色行 `[RED] ` 表示未实现或错误。
+---
+
+## 合规与开源许可
+
+- **严格零版权素材**：本仓库**不包含任何游戏镜像、解密模块、密钥（`prod.keys`）或任天堂固件**；所有敏感后缀已被 `.gitignore` 与 `nxguards.py` 合规门禁强制拦截。
+- **用户自备数据**：运行或打包需用户自行合法备份个人游戏与密钥。
+- **开源协议**：本仓库采用 **[MIT License](LICENSE)**。核心运行时与工具链衍生自上游 [seedds/nxnative](https://github.com/seedds/nxnative)（MIT）与 [shirai91/nx2ohos](https://github.com/shirai91/nx2ohos)（MIT）；HarmonyOS / OpenHarmony 平台移植层、探针工程与工程化工具链以同等 MIT 协议开源。

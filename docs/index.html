@@ -2,26 +2,916 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nx2ohos</title>
-<meta http-equiv="refresh" content="0; url=list/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>nx2ohos — Switch &amp; Switch 2 原生执行引擎 · HarmonyOS NEXT</title>
+<meta name="description" content="将 Nintendo Switch & Switch 2 游戏以原生 ARM64 方式移植到 HarmonyOS NEXT / OpenHarmony：零 CPU 模拟、Horizon OS HLE、Vulkan SPIR-V、3–5 MB 单宿主运行时。">
 <style>
-  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#121419; color:#e8eaef;
-         font:15px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
-  main { text-align:center; padding:24px; }
-  h1 { font-size:24px; margin:0 0 10px; font-weight:600; }
-  p { color:#9aa2b0; margin:0 0 20px; }
-  a { display:inline-block; margin:0 6px; padding:9px 18px; border-radius:9px; text-decoration:none;
-      border:1px solid #2c313b; color:#e8eaef; }
-  a.primary { background:#7ba7f5; border-color:#7ba7f5; color:#121419; font-weight:600; }
+:root {
+  --bg: #07090f;
+  --bg-2: #0c101b;
+  --surface: rgba(15, 20, 32, 0.78);
+  --surface-solid: #111624;
+  --surface-hover: rgba(24, 32, 52, 0.88);
+  --border: rgba(148, 163, 184, 0.14);
+  --border-hi: rgba(96, 165, 250, 0.42);
+  --fg: #f1f5f9;
+  --muted: #94a3b8;
+  --dim: #64748b;
+  --blue: #3b82f6;
+  --blue-l: #60a5fa;
+  --cyan: #22d3ee;
+  --violet: #a855f7;
+  --violet-l: #c084fc;
+  --emerald: #10b981;
+  --emerald-l: #34d399;
+  --teal: #14b8a6;
+  --amber: #f59e0b;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.65 var(--sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(60% 45% at 15% 5%, rgba(59, 130, 246, 0.16), transparent 65%),
+    radial-gradient(50% 40% at 85% 12%, rgba(168, 85, 247, 0.14), transparent 65%),
+    radial-gradient(45% 40% at 50% 95%, rgba(16, 185, 129, 0.08), transparent 60%);
+}
+a { color: var(--blue-l); text-decoration: none; }
+a:hover { color: #93c5fd; }
+
+/* ── Top Navigation ── */
+.nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(7, 9, 15, 0.76);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.brand:hover { color: var(--fg); }
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--blue), var(--violet));
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.35);
+}
+.brand-tag {
+  font: 600 10.5px/1 var(--mono);
+  padding: 3px 7px;
+  border-radius: 6px;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 12px;
+  flex-wrap: wrap;
+}
+.nav-links a {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 9px;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-links a:hover { color: var(--fg); background: rgba(255, 255, 255, 0.05); }
+.nav-links a.active {
+  color: var(--fg);
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+}
+.nav-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--fg);
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.nav-btn:hover { color: var(--fg); border-color: var(--border-hi); background: rgba(59, 130, 246, 0.12); transform: translateY(-1px); }
+.nav-btn.primary {
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  border-color: rgba(129, 140, 248, 0.5);
+  box-shadow: 0 4px 18px rgba(37, 99, 235, 0.35);
+}
+.nav-btn.primary:hover { filter: brightness(1.08); }
+
+/* ── Layout ── */
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+section { padding: 56px 0; }
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 11.5px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--blue-l);
+  margin-bottom: 10px;
+}
+.section-title {
+  margin: 0 0 12px;
+  font-size: clamp(24px, 3.2vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.section-desc {
+  margin: 0;
+  color: var(--muted);
+  max-width: 68ch;
+  font-size: 15px;
+}
+
+/* ── Hero ── */
+.hero {
+  padding: 64px 0 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 40px;
+  align-items: center;
+}
+.eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  margin-bottom: 20px;
+}
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald-l);
+  box-shadow: 0 0 10px var(--emerald);
+}
+.hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 4.6vw, 52px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+.grad-text {
+  background: linear-gradient(120deg, #ffffff 15%, #60a5fa 55%, #c084fc 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-en {
+  margin: 0 0 14px;
+  font: 500 13.5px/1.5 var(--mono);
+  color: var(--cyan);
+  letter-spacing: 0.01em;
+}
+.hero-lead {
+  margin: 0 0 28px;
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 54ch;
+}
+.hero-lead b { color: var(--fg); font-weight: 600; }
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s, background 0.16s;
+}
+.btn:hover {
+  color: var(--fg);
+  transform: translateY(-2px);
+  border-color: var(--border-hi);
+  background: var(--surface-hover);
+}
+.btn.cta-primary {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  border-color: rgba(167, 139, 250, 0.55);
+  box-shadow: 0 10px 30px rgba(59, 130, 246, 0.28);
+}
+.btn.cta-primary:hover { filter: brightness(1.08); box-shadow: 0 14px 36px rgba(99, 102, 241, 0.4); }
+
+/* ── Hero Visual Device Frame ── */
+.hero-visual {
+  position: relative;
+}
+.device-frame {
+  position: relative;
+  border-radius: 22px;
+  padding: 10px;
+  background: linear-gradient(145deg, rgba(96, 165, 250, 0.28), rgba(168, 85, 247, 0.22), rgba(15, 23, 42, 0.9));
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.65),
+    0 0 60px rgba(59, 130, 246, 0.15);
+}
+.device-inner {
+  position: relative;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #04060a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.device-inner img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 20 / 9;
+  object-fit: cover;
+}
+.device-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 13px 16px;
+  background: rgba(10, 14, 24, 0.94);
+  border-top: 1px solid var(--border);
+}
+.device-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge.s2 { color: #d8b4fe; background: rgba(168, 85, 247, 0.18); border: 1px solid rgba(192, 132, 252, 0.35); }
+.badge.ok { color: var(--emerald-l); background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.35); }
+.badge.s1 { color: #5eead4; background: rgba(20, 184, 166, 0.15); border: 1px solid rgba(45, 212, 191, 0.3); }
+.device-telemetry {
+  font: 600 12.5px/1 var(--mono);
+  color: var(--emerald-l);
+  font-variant-numeric: tabular-nums;
+}
+.device-sub {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+/* ── KPI Strip ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.kpi {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.kpi:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+.kpi .k {
+  font: 600 11px/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.kpi .v {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.kpi .v small { font-size: 13px; font-weight: 500; color: var(--muted); }
+.kpi .sub { font-size: 12px; color: var(--dim); margin-top: 6px; }
+.kpi.hi-emerald .v { color: var(--emerald-l); }
+.kpi.hi-violet .v { color: var(--violet-l); }
+.kpi.hi-blue .v { color: var(--blue-l); }
+
+/* ── Pillar Cards ── */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.card {
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  transition: border-color 0.2s, transform 0.2s, background 0.2s;
+}
+.card:hover { border-color: var(--border-hi); background: var(--surface-hover); transform: translateY(-2px); }
+.icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.icon-blue { background: rgba(59, 130, 246, 0.16); color: var(--blue-l); }
+.icon-violet { background: rgba(168, 85, 247, 0.16); color: var(--violet-l); }
+.icon-emerald { background: rgba(16, 185, 129, 0.16); color: var(--emerald-l); }
+.icon-cyan { background: rgba(34, 211, 238, 0.15); color: var(--cyan); }
+.card h3 { margin: 0 0 8px; font-size: 16.5px; font-weight: 700; }
+.card p { margin: 0; color: var(--muted); font-size: 13.8px; line-height: 1.6; }
+.card code {
+  font: 12px var(--mono);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: #cbd5e1;
+}
+
+/* ── Architecture Pipeline ── */
+.pipeline {
+  margin-top: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+}
+.pipe-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  position: relative;
+}
+.pipe-step {
+  background: rgba(8, 12, 22, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  position: relative;
+}
+.pipe-num {
+  font: 700 11px/1 var(--mono);
+  color: var(--cyan);
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+.pipe-step h4 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+.pipe-step p { margin: 0; font-size: 13px; color: var(--muted); }
+.pipe-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pipe-tags span {
+  font: 11px var(--mono);
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.09);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+/* ── Hardware Proof Gallery Strip ── */
+.proof-box {
+  margin-top: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.proof-head {
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.proof-shots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  background: var(--border);
+}
+.proof-shot {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #000;
+}
+.proof-shot img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.proof-shot:hover img { transform: scale(1.04); }
+.proof-shot span {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 18px 10px 8px;
+  font-size: 11.5px;
+  color: #f8fafc;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+}
+.proof-foot {
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ── Engineering Trust Grid ── */
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.trust-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+}
+.trust-item h3 { margin: 0 0 8px; font-size: 15.5px; }
+.trust-item p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.trust-meta {
+  margin-top: 12px;
+  font: 12px var(--mono);
+  color: var(--blue-l);
+}
+
+/* ── Footer ── */
+footer {
+  border-top: 1px solid var(--border);
+  margin-top: 32px;
+  padding: 32px 0 48px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.foot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.foot-links a { color: var(--muted); }
+.foot-links a:hover { color: var(--fg); }
+.compliance {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  font-size: 12px;
+  color: var(--dim);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; padding-top: 40px; }
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pillars, .pipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proof-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trust-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .nav-links { margin-left: 0; order: 3; width: 100%; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pillars, .pipe-grid, .proof-shots { grid-template-columns: 1fr; }
+  section { padding: 40px 0; }
+}
 </style>
 </head>
 <body>
-<main>
-  <h1>nx2ohos</h1>
-  <p>Switch 游戏以原生方式移植到 HarmonyOS</p>
-  <a class="primary" href="list/">兼容列表</a>
-  <a href="gallery/">验证画廊</a>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/>
+          <line x1="12" y1="22" x2="12" y2="12"/>
+          <line x1="22" y1="8.5" x2="12" y2="12"/>
+          <line x1="2" y1="8.5" x2="12" y2="12"/>
+        </svg>
+      </span>
+      <span>nx2ohos</span>
+      <span class="brand-tag">OHOS ARM64</span>
+    </a>
+
+    <div class="nav-links">
+      <a class="active" href="./">首页</a>
+      <a href="list/">兼容列表</a>
+      <a href="gallery/">验证画廊</a>
+      <a href="team/">协作团队</a>
+    </div>
+
+    <div class="nav-actions">
+      <a class="nav-btn" href="https://github.com/hashiqi12138/nxohos" target="_blank" rel="noopener">GitHub</a>
+      <a class="nav-btn primary" href="https://github.com/hashiqi12138/nxohos/releases" target="_blank" rel="noopener">下载 HAP</a>
+    </div>
+  </nav>
+</div>
+
+<main class="container">
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="eyebrow-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>HarmonyOS NEXT / OpenHarmony · Switch 1 &amp; Switch 2 双架构</span>
+      </div>
+      <h1><span class="grad-text">原生 ARM64 执行</span><br>让 Switch 游戏直跑鸿蒙</h1>
+      <p class="hero-en">Zero CPU Emulation · Horizon OS HLE · Vulkan SPIR-V · ~3–5 MB Single-Host HAP</p>
+      <p class="hero-lead">
+        <b>不模拟 CPU。</b>nx2ohos 将 Nintendo Switch 与 Switch 2 的 ARM64 可执行码离线静态重写后，
+        直接在鸿蒙设备 SoC 上原生运行；Horizon OS 系统调用由纯 C 宿主层 HLE 拦截，NVN / NVN2 着色器离线翻译为 SPIR-V，经 Vulkan 直连渲染上屏。
+      </p>
+      <div class="cta-row">
+        <a class="btn cta-primary" href="list/">
+          <span>探索兼容列表</span>
+          <span id="cta-count" style="opacity:.88;font-family:var(--mono);font-size:12.5px">(506)</span>
+        </a>
+        <a class="btn" href="gallery/">查看真机验证画廊</a>
+        <a class="btn" href="https://github.com/hashiqi12138/nxohos" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="device-frame">
+        <div class="device-inner">
+          <a href="gallery/#040041E0212AE000">
+            <img src="gallery/fastfusion/shot_1.jpeg" alt="Fast Fusion 在华为 Pura 70 Pro+ HarmonyOS NEXT 真机运行截图">
+          </a>
+          <div class="device-bar">
+            <div class="device-title">
+              <span>Fast Fusion</span>
+              <span class="badge s2">Switch 2</span>
+              <span class="badge ok">真机已验证</span>
+            </div>
+            <div class="device-telemetry" id="hero-fps">62 fps · 16.6 ms</div>
+          </div>
+        </div>
+      </div>
+      <div class="device-sub">
+        <span id="hero-device">实测平台：HUAWEI Pura 70 Pro+ · Maleoon 910</span>
+        <a href="gallery/#040041E0212AE000">查看完整帧率与原始日志 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI METRICS -->
+  <div class="kpi-grid" aria-label="核心指标">
+    <div class="kpi hi-blue">
+      <div class="k">游戏 Profile</div>
+      <div class="v" id="kpi-total">506</div>
+      <div class="sub" id="kpi-split">Switch 1: 474 · Switch 2: 32</div>
+    </div>
+    <div class="kpi hi-emerald">
+      <div class="k">真机实测验证</div>
+      <div class="v" id="kpi-verified">1 <small>款入档</small></div>
+      <div class="sub">仅凭实拍画面、帧率与日志认证</div>
+    </div>
+    <div class="kpi hi-violet">
+      <div class="k">实测峰值帧率</div>
+      <div class="v" id="kpi-fps">62 <small>fps</small></div>
+      <div class="sub" id="kpi-ms">最佳帧时 16.6 ms (Switch 2)</div>
+    </div>
+    <div class="kpi">
+      <div class="k">通用宿主 HAP</div>
+      <div class="v">3–5 <small>MB</small></div>
+      <div class="sub">单宿主解耦 · 游戏独立 .nxpk</div>
+    </div>
+    <div class="kpi">
+      <div class="k">上游补丁队列</div>
+      <div class="v">27 <small>patches</small></div>
+      <div class="sub">4 道 CI 门禁 + 6 项不变量守卫</div>
+    </div>
+  </div>
+
+  <!-- WHY NATIVE -->
+  <section id="why">
+    <div class="section-eyebrow">Architecture · 技术原理</div>
+    <h2 class="section-title">为什么选择原生执行，而不是传统模拟器？</h2>
+    <p class="section-desc">
+      Switch 与鸿蒙手机共享 ARM64 指令集架构。跳过 CPU 模拟层不仅释放硬件原生算力，也让纯静态编译产物天然契合 HarmonyOS NEXT 的安全与沙箱模型。
+    </p>
+
+    <div class="pillars">
+      <article class="card">
+        <div class="icon-box icon-blue" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+        </div>
+        <h3>零 CPU 模拟</h3>
+        <p>
+          通过 <code>patch_nso.py</code> 离线重写线程槽（<code>tpidr_el0 + TPOFF</code>）与系统调用，Switch / Switch 2 游戏机器码直接在鸿蒙 ARM64 CPU 上全速执行，无需 JIT。
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="icon-box icon-violet" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>Switch 1 + Switch 2 双架构</h3>
+        <p>
+          在 <code>DM_OHOS</code> 下按 <code>ounce</code> 区分 S1（≥64 GiB 保留区）与 S2（动态适配手机 VA 上限），并已于鸿蒙真机率先验证 Switch 2 独占 <em>Fast Fusion</em>。
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="icon-box icon-cyan" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>Vulkan SPIR-V 直连</h3>
+        <p>
+          NVN / NVN2 着色器离线翻译为 <code>shaders.dmsv</code>，由共享 Vulkan 重放后端经 <code>OHNativeWindow</code> 与 <code>VkSurfaceOHOS</code> 直接渲染上屏。
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="icon-box icon-emerald" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <h3>单宿主 + .nxpk 解耦</h3>
+        <p>
+          通用 HAP 仅约 3–5 MB，所有游戏参数由运行时 <code>profile.tsv</code> 驱动；应用内支持局域网 HTTP 断点续传与 <code>stamp</code> 增量更新，换新游戏无需重装应用。
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section id="pipeline">
+    <div class="section-eyebrow">Data Flow · 运行链路</div>
+    <h2 class="section-title">从游戏镜像到鸿蒙真机上屏的四段流水线</h2>
+    <p class="section-desc">
+      宿主与数据彻底分离，每一步均可离线验证、独立复现与按游戏隔离。
+    </p>
+
+    <div class="pipeline">
+      <div class="pipe-grid">
+        <div class="pipe-step">
+          <div class="pipe-num">01 / OFFLINE PORT</div>
+          <h4>静态重写与着色器翻译</h4>
+          <p>PC 端 <code>porter</code> 离线将 NSO 改写为鸿蒙可直跑模块，提取 <code>RomFS</code> 并预译 SPIR-V，封装为单个 <code>.nxpk</code>。</p>
+          <div class="pipe-tags"><span>patch_nso.py</span><span>shaders.dmsv</span><span>profile.tsv</span></div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">02 / IN-APP STREAM</div>
+          <h4>应用内流式导入与增量校验</h4>
+          <p>ArkTS 游戏库通过系统文件选择器或局域网 HTTP 流式写入应用沙箱，比对 80 字节 SHA-1 <code>stamp</code>，跳过未变更数据。</p>
+          <div class="pipe-tags"><span>.nxpk ustar</span><span>Range 续传</span><span>按游戏隔离</span></div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">03 / NATIVE HLE</div>
+          <h4>NAPI 桥接与 Horizon HLE</h4>
+          <p><code>front_ohos.c</code> 启动独立 8 MB 栈 guest 线程，加载 <code>profile.tsv</code>，HLE 接管线程、文件、虚拟手柄与 OHAudio。</p>
+          <div class="pipe-tags"><span>libdmhost.so</span><span>musl TSD</span><span>无锁 setPad</span></div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">04 / VULKAN PRESENT</div>
+          <h4>Vulkan 重放与真机上屏</h4>
+          <p>XComponent 传递 <code>surfaceId</code>，经 <code>OHNativeWindow*</code> 绑定 <code>VkSurfaceOHOS</code>，直接推送至 Maleoon GPU Swapchain。</p>
+          <div class="pipe-tags"><span>dm/gfx/vk</span><span>VkSurfaceOHOS</span><span>60 Hz Present</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HARDWARE PROOF -->
+  <section id="proof">
+    <div class="section-eyebrow">Hardware Proof · 真机实证</div>
+    <h2 class="section-title">真机实测画面，拒绝口头兼容率</h2>
+    <p class="section-desc">
+      所有 <b>Verified</b> 条目均附带鸿蒙真机实拍截图、逐帧采样统计与原始运行日志。未在真机测过的 505 个配置如实标为 <b>Profile only</b>。
+    </p>
+
+    <div class="proof-box">
+      <div class="proof-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <strong style="font-size:18px">Fast Fusion</strong>
+            <span class="badge s2">Switch 2 独占</span>
+            <span class="badge ok">已验证 · 62 fps 峰值</span>
+            <code style="font:12px var(--mono);color:var(--muted)">040041E0212AE000</code>
+          </div>
+          <div style="margin-top:4px;font-size:13px;color:var(--muted)">
+            NintendoSDK 20.5.13 (Ounce) · NVN2 · 均帧 34.8 fps · 最佳帧时 16.6 ms · 47 组采样
+          </div>
+        </div>
+        <a class="nav-btn primary" href="gallery/#040041E0212AE000">进入验证画廊 →</a>
+      </div>
+
+      <div class="proof-shots">
+        <a class="proof-shot" href="gallery/#040041E0212AE000">
+          <img src="gallery/fastfusion/shot_menu.jpeg" alt="Fast Fusion 菜单实拍" loading="lazy">
+          <span>菜单（24 fps · 43 ms）</span>
+        </a>
+        <a class="proof-shot" href="gallery/#040041E0212AE000">
+          <img src="gallery/fastfusion/shot_1.jpeg" alt="Fast Fusion 渲染画面" loading="lazy">
+          <span>菜单 · 渲染画面</span>
+        </a>
+        <a class="proof-shot" href="gallery/#040041E0212AE000">
+          <img src="gallery/fastfusion/shot_2.jpeg" alt="Fast Fusion 场景背景" loading="lazy">
+          <span>菜单 · 场景背景</span>
+        </a>
+        <a class="proof-shot" href="gallery/#040041E0212AE000">
+          <img src="gallery/fastfusion/shot_3.jpeg" alt="Fast Fusion 稳定输出" loading="lazy">
+          <span>菜单 · 稳定输出</span>
+        </a>
+      </div>
+
+      <div class="proof-foot">
+        <span>测试设备：HUAWEI Pura 70 Pro+ (HBN-AL80) · HarmonyOS 7.0.0.111 · Maleoon 910</span>
+        <a href="gallery/fastfusion/session.log">下载原始 session.log ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENGINEERING DISCIPLINE -->
+  <section id="engineering">
+    <div class="section-eyebrow">Engineering · 工程治理</div>
+    <h2 class="section-title">面向长期演进的开源工程门禁</h2>
+    <p class="section-desc">
+      将踩过的真机坑固化为机器不变量，与上游 <code>seedds/nxnative</code> 持续同步演进。
+    </p>
+
+    <div class="trust-grid">
+      <div class="trust-item">
+        <h3>4 道 GitHub Actions 门禁</h3>
+        <p>补丁队列守卫、公开 OpenHarmony SDK 宿主交叉编译、511 program 运行时 profile 等价测试、工程脚本 100% 语句覆盖率与 OHOS 工具链 ≥90% 覆盖率。</p>
+        <div class="trust-meta">ci-ohos · unit-tests · ohos-unit-tests · pages</div>
+      </div>
+      <div class="trust-item">
+        <h3>6 项离线不变量守卫</h3>
+        <p><code>nxguards.py</code> 静态校验异步信号安全、全量游戏双架构内存预演、NAPI 导出契约、ArkTS Watchdog 棘轮与零版权文件合规红线。</p>
+        <div class="trust-meta">python scripts/nxeng.py check --all</div>
+      </div>
+      <div class="trust-item">
+        <h3>10 角色 AI 协作与证据闸门</h3>
+        <p>从架构、反编译、鸿蒙开发到产品体验与测试，交付物均受机器预检与交叉评审矩阵约束，真机问题支持 <code>nxreport</code> 存档 + 帧级输入回放。</p>
+        <div class="trust-meta"><a href="team/">了解协作团队与流程 →</a></div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="container">
+    <div class="foot-row">
+      <div>
+        <strong style="color:var(--fg)">nx2ohos</strong> — Switch &amp; Switch 2 Native Execution on HarmonyOS NEXT
+        <div style="margin-top:4px">MIT License · 衍生自 <a href="https://github.com/seedds/nxnative" target="_blank" rel="noopener">seedds/nxnative</a></div>
+      </div>
+      <div class="foot-links">
+        <a href="./">首页</a>
+        <a href="list/">兼容列表</a>
+        <a href="gallery/">验证画廊</a>
+        <a href="team/">协作团队</a>
+        <a href="https://github.com/hashiqi12138/nxohos" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hashiqi12138/nxohos/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/hashiqi12138/nxohos/blob/main/LICENSE" target="_blank" rel="noopener">MIT 协议</a>
+      </div>
+    </div>
+    <div class="compliance">
+      合规声明：本项目仅提供原生运行宿主、工具链与游戏配置元数据，不包含任何受版权保护的游戏镜像、解密模块、密钥（prod.keys）或任天堂固件。运行前请使用个人合法备份的游戏数据。
+    </div>
+  </div>
+</footer>
+
+<script>
+(async function hydrate() {
+  try {
+    const [listRes, galRes] = await Promise.all([
+      fetch('list/games.json', { cache: 'no-store' }),
+      fetch('gallery/gallery.json', { cache: 'no-store' })
+    ]);
+    if (listRes.ok) {
+      const data = await listRes.json();
+      const entries = Array.isArray(data.entries) ? data.entries : [];
+      const total = entries.length;
+      const s2 = entries.filter(e => e.switch2).length;
+      const s1 = total - s2;
+      const ver = entries.filter(e => e.tier === 'Verified').length;
+      if (total > 0) {
+        document.getElementById('kpi-total').textContent = String(total);
+        document.getElementById('kpi-split').textContent = `Switch 1: ${s1} · Switch 2: ${s2}`;
+        document.getElementById('kpi-verified').innerHTML = `${ver} <small>款入档</small>`;
+        document.getElementById('cta-count').textContent = `(${total})`;
+      }
+    }
+    if (galRes.ok) {
+      const gal = await galRes.json();
+      if (gal.device && gal.device.model) {
+        document.getElementById('hero-device').textContent =
+          `实测平台：${gal.device.model} · ${gal.device.gpu || ''}`.trim();
+      }
+      const first = (gal.entries || [])[0];
+      if (first && first.fps) {
+        document.getElementById('hero-fps').textContent =
+          `${first.fps.peak} fps · ${first.fps.best_frame_ms} ms`;
+        document.getElementById('kpi-fps').innerHTML = `${first.fps.peak} <small>fps</small>`;
+        document.getElementById('kpi-ms').textContent =
+          `最佳帧时 ${first.fps.best_frame_ms} ms (${first.console || 'Switch'})`;
+      }
+    }
+  } catch (_) {
+    /* Static fallbacks already rendered for offline / file:// viewing */
+  }
+})();
+</script>
 </body>
 </html>
