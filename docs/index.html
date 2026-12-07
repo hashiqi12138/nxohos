@@ -821,6 +821,44 @@ footer {
     </div>
   </section>
 
+  <!-- ON-DEVICE EXPERIENCE (PHASE 2) -->
+  <section id="experience">
+    <div class="section-eyebrow">On-Device Experience · 端侧体验革新</div>
+    <h2 class="section-title">掌机级界面、多游戏无缝切换与免 PC 闭环诊断</h2>
+    <p class="section-desc">
+      专为 HarmonyOS NEXT 全面屏与 OLED 面板深度打磨，让日常游玩、切游与问题反馈全部在真机端一气呵成。
+    </p>
+
+    <div class="trust-grid">
+      <article class="trust-item">
+        <div class="icon-box icon-violet" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+        </div>
+        <h3>Obsidian Console Glass 与 Dual-Rim 手柄</h3>
+        <p>横屏 Hero Focus Stage、毛玻璃分栏详情卡与内置<strong>玩家媒体画廊</strong>；游戏内采用亮暗通吃的 Dual-Rim 虚拟按键、纯矢量十字键、20:9 零重叠布局与侧滑快捷抽屉。</p>
+        <div class="trust-meta">ArkUI API 20 · Dual-Rim 20:9 · Media Gallery</div>
+      </article>
+
+      <article class="trust-item">
+        <div class="icon-box icon-blue" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </div>
+        <h3>多游戏无缝切换（Game A → Game B）</h3>
+        <p>通过异步 <code>prepareExit</code> 在后台刷盘存档、管线缓存与输入录像，随后以 <code>restartApp</code> 暗色转场直返游戏库，告别退回桌面并确保每次启动独享干净的 S1 / S2 内存与 TLS。</p>
+        <div class="trust-meta">prepareExit · ApplicationContext.restartApp</div>
+      </article>
+
+      <article class="trust-item">
+        <div class="icon-box icon-emerald" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h3>端侧调试 HUD 与一键诊断上报</h3>
+        <p>内置 <code>host.log</code> 信号安全环形 Tee、崩溃后二次启动恢复卡与 3 模式实时 <code>DiagHud</code>；一键导出/分享 <code>.nxreport.zip</code>，支持局域网 <code>POST /report</code> 与可选 Cloudflare 中继生成 <code>D-XXXX</code> 短码。</p>
+        <div class="trust-meta">DiagHud · .nxreport.zip · nxreport fetch D-XXXX</div>
+      </article>
+    </div>
+  </section>
+
   <!-- ENGINEERING DISCIPLINE -->
   <section id="engineering">
     <div class="section-eyebrow">Engineering · 工程治理</div>
@@ -832,7 +870,7 @@ footer {
     <div class="trust-grid">
       <div class="trust-item">
         <h3>4 道 GitHub Actions 门禁</h3>
-        <p>补丁队列守卫、公开 OpenHarmony SDK 宿主交叉编译、511 program 运行时 profile 等价测试、工程脚本 100% 语句覆盖率与 OHOS 工具链 ≥90% 覆盖率。</p>
+        <p>补丁队列守卫、公开 OpenHarmony SDK 宿主交叉编译、530 program 运行时 profile 等价测试、工程脚本 100% 语句覆盖率与 OHOS 工具链 ≥90% 覆盖率。</p>
         <div class="trust-meta">ci-ohos · unit-tests · ohos-unit-tests · pages</div>
       </div>
       <div class="trust-item">

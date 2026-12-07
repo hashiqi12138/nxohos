@@ -45,6 +45,8 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -144,26 +146,40 @@ class Bundle:
         return out
 
 
+def _find_manifest(names: set[str]) -> tuple[str | None, str]:
+    """Locate manifest.json at root or inside a single top-level folder (OHOS zlib.compressFile)."""
+    if MANIFEST in names:
+        return MANIFEST, ""
+    for n in sorted(names):
+        if n.endswith("/" + MANIFEST) and n.count("/") == 1:
+            return n, n[:-len(MANIFEST)]
+    return None, ""
+
+
 def verify_bundle(path: Path) -> tuple[dict, dict]:
-    """Read a bundle and re-check every hash. Returns (manifest, report); raises ValueError with
-    the first reason it cannot be trusted."""
+    """Read a bundle and re-check every hash/length. Returns (manifest, report); raises ValueError
+    with the first reason it cannot be trusted."""
     if not path.is_file():
         raise ValueError(f"no bundle at {path}")
     with zipfile.ZipFile(path) as z:
         names = set(z.namelist())
-        if MANIFEST not in names:
+        man_name, prefix = _find_manifest(names)
+        if not man_name:
             raise ValueError("no manifest.json: not an .nxreport bundle")
-        manifest = json.loads(z.read(MANIFEST).decode("utf-8"))
+        manifest = json.loads(z.read(man_name).decode("utf-8"))
         if manifest.get("format") != FORMAT:
             raise ValueError(f"bundle format {manifest.get('format')!r} is not {FORMAT}")
         for member, meta in (manifest.get("files") or {}).items():
-            if member not in names:
+            full = prefix + member
+            if full not in names:
                 raise ValueError(f"{member}: listed in the manifest but missing from the zip")
-            data = z.read(member)
-            if len(data) != meta.get("bytes") or sha256_bytes(data) != meta.get("sha256"):
+            data = z.read(full)
+            want_sha = meta.get("sha256")
+            if len(data) != meta.get("bytes") or (want_sha and sha256_bytes(data) != want_sha):
                 raise ValueError(f"{member}: bytes do not match the manifest")
         report_member = manifest.get("report")
-        report = json.loads(z.read(report_member).decode("utf-8")) if report_member in names else {}
+        report_full = (prefix + report_member) if report_member else ""
+        report = json.loads(z.read(report_full).decode("utf-8")) if report_full in names else {}
     return manifest, report
 
 
@@ -920,7 +936,16 @@ def cmd_symbols(dev, args) -> int:
     try:
         verify_bundle(path)
         with zipfile.ZipFile(path) as z:
-            text = z.read("crash/crash.txt").decode("utf-8", "replace")
+            names = set(z.namelist())
+            _, prefix = _find_manifest(names)
+            crash_member = next(
+                (prefix + c for c in ("crash/crash.txt", "ingame/crash.txt", "ingame/crash_last.txt")
+                 if (prefix + c) in names),
+                None,
+            )
+            if not crash_member:
+                raise KeyError("crash/crash.txt")
+            text = z.read(crash_member).decode("utf-8", "replace")
     except (ValueError, KeyError, zipfile.BadZipFile) as e:
         print(f"rejected: {e}")
         return nxctl.EXIT_FAIL
@@ -1268,6 +1293,32 @@ def cmd_repro(dev, args) -> int:
     return nxctl.EXIT_OK if code in (nxctl.EXIT_OK, nxctl.EXIT_FAIL) else code
 
 
+def cmd_fetch(dev, args) -> int:
+    """Download a diagnostic bundle by short code (D-XXXX) from LAN pack_server or opt-in relay."""
+    code = str(args.code).strip().upper()
+    if not re.fullmatch(r"D-[A-Z0-9]{4}", code):
+        print(f"invalid diagnostic code {code!r} (expected D-XXXX)")
+        return nxctl.EXIT_USAGE
+    base = (args.relay or os.environ.get("NX_DIAG_RELAY") or "http://127.0.0.1:28899").rstrip("/")
+    url = f"{base}/report/{code}"
+    out = Path(args.out or (BUNDLES / f"{code}.nxreport.zip"))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with urllib.request.urlopen(url, timeout=30) as resp:
+            data = resp.read()
+    except (OSError, urllib.error.URLError) as e:
+        print(f"fetch {url} failed: {e}")
+        return nxctl.EXIT_UNREACHABLE
+    out.write_bytes(data)
+    try:
+        manifest, _ = verify_bundle(out)
+    except (ValueError, zipfile.BadZipFile) as e:
+        print(f"downloaded {out} ({len(data)} bytes) but rejected: {e}")
+        return nxctl.EXIT_FAIL
+    print(f"fetched  {code} -> {out} ({len(data)} bytes, title={manifest.get('title')})")
+    return nxctl.EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="nxreport", description=__doc__.split("\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
@@ -1332,6 +1383,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--export", action="store_true", help="write anomalous ring frames as PPM")
     p.add_argument("--out", default=None)
     p.set_defaults(fn=cmd_frames)
+
+    p = sub.add_parser("fetch", help="download a bundle by short code (D-XXXX) from LAN/relay")
+    p.add_argument("code", help="short diagnostic code, e.g. D-A7K2")
+    p.add_argument("--relay", default=None, help="base URL (default: NX_DIAG_RELAY or http://127.0.0.1:28899)")
+    p.add_argument("--out", default=None)
+    p.set_defaults(fn=cmd_fetch)
 
     args = ap.parse_args(argv)
     if getattr(args, "no_run", False):

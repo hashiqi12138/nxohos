@@ -96,6 +96,14 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 
 ---
 
+## 最新端侧体验与工程能力
+
+- **Obsidian Console Glass 主机级交互界面**：横屏 Hero Focus Stage + 毛玻璃分栏详情卡、S1/S2 平台徽章、内置**玩家媒体画廊**；游戏内采用 **Dual-Rim 通用高对比虚拟手柄**（亮/暗画面均清晰可见、纯矢量十字键、20:9 零重叠几何布局）与悬浮胶囊 / 侧滑快捷抽屉。
+- **多游戏无缝切换（Game A → 退出 → 游戏库 → Game B）**：通过异步 NAPI `prepareExit` 在后台线程刷盘存档、管线缓存与录像后调用 HarmonyOS NEXT `ApplicationContext.restartApp(want)` 暗色转场直返游戏库（含 `16000064` 冷却自愈与回退），告别退回桌面并确保每次切游拥有 100% 干净的 S1/S2 虚拟内存与 TLS。
+- **端侧一体化调试与故障上报**：无需电脑 `hdc` 即可完成完整诊断闭环——异步信号安全 `host.log` 环形 Tee、崩溃后二次启动自动弹出**崩溃恢复卡片**（`crash_last.txt` 轮转不丢失现场）、**3 模式实时 `DiagHud`**（关闭 / 精简 / 专业：FPS、着色器命中率、RSS、GPU 频率与 `[RED]` 计数）、一键导出/分享 `.nxreport.zip`（`DocumentViewPicker` / `ShareKit`）、局域网 `pack_server.py` `POST /report` 生成短码 `D-XXXX`、PC 端 `nxreport fetch D-XXXX` 拉取复现，以及完全可选的 Cloudflare Worker/R2 中继服务（[`tools/diag-relay/`](tools/diag-relay/README.md)，永不自动静默上传）。
+
+---
+
 ## 系统架构
 
 ```mermaid
@@ -193,9 +201,9 @@ python dm\ohos\mkhap.py --out '..\..\.tmp\hap_build'
 nx2ohos 将“可复现、可度量、低侵入”作为核心工程原则，所有 PR 均受四道机器门禁约束：
 
 - **补丁队列守卫（`ci-ohos.yml`）**：校验 `dm/ohos/patches/`（27 个补丁）可干净应用于固定上游 SHA 并精确复现工作树，并通过官方公开 OpenHarmony SDK 交叉编译 `libdmhost.so`。
-- **不变量守卫与 100% 脚本覆盖率（`unit-tests.yml`）**：`scripts/nxguards.py` 强制检验信号处理安全（`signal_safety`）、490+ 游戏双架构内存预演（`dual_arch_memory`）、NAPI 导出契约（`napi_contract`）、ArkTS watchdog 防护、路由/基线 Schema 及合规红线；工程化工具链（`nxeng` / `nxctl` / `nxreport` / `nxvision` / `shader_loop` 等 10 个脚本）维持 **100% 语句覆盖率**。
+- **不变量守卫与 100% 脚本覆盖率（`unit-tests.yml`）**：`scripts/nxguards.py` 强制检验信号处理安全（`signal_safety`）、全量游戏双架构内存预演（`dual_arch_memory`）、NAPI 导出契约（`napi_contract`）、ArkTS watchdog 防护、路由/基线 Schema 及合规红线；`test_game_profile.py` 覆盖 **530 program** 运行时 profile 等价校验；工程化工具链（`nxeng` / `nxctl` / `nxreport` / `nxvision` / `shader_loop` 等 10 个脚本）维持 **100% 语句覆盖率**。
 - **OHOS 工具链单测（`ohos-unit-tests.yml`）**：304+ 用例，强制 **≥ 90% 行覆盖率**。
-- **帧级回放与问题一键复现（`nxreport`）**：支持导出存档 + 崩溃现场 + 日志 + 帧级输入时间线（`input.keys` → `replay.keys`），并在 PC 端用 `libdmhost.so` 反解崩溃符号与自动回归比对。
+- **端侧 + PC 闭环诊断（`DiagReport` + `nxreport`）**：端侧一键导出/分享 `.nxreport.zip` 或局域网 `POST /report` 生成短码 `D-XXXX`（亦支持自托管 [`tools/diag-relay/`](tools/diag-relay/README.md)），打包存档、崩溃现场、`host.log` 与帧级输入时间线（`input.keys` → `replay.keys`），PC 端用 `nxreport fetch D-XXXX` 拉取并用 `libdmhost.so` 反解崩溃符号与自动回归比对。
 
 ---
 
@@ -228,6 +236,7 @@ nxohos/
 | [ROADMAP.md](ROADMAP.md) & [docs/ENGINEERING_PLAN.md](docs/ENGINEERING_PLAN.md) | P0–P3 里程碑路线图与工程化总设计 |
 | [docs/S2Arm对比分析.md](docs/S2Arm对比分析.md) | 同路线原生执行项目的架构对比与经验复盘 |
 | [docs/team/README.md](docs/team/README.md) | 10 角色 AI 协作团队与交叉评审流程 |
+| [tools/diag-relay/README.md](tools/diag-relay/README.md) | 可选 Cloudflare Worker + R2 社区诊断中继部署指南（`D-XXXX`） |
 
 ---
 
@@ -237,9 +246,10 @@ nxohos/
 |---|---|---|
 | **M0 / P0** | Maleoon GPU / Vulkan / BCn / mmap / 线程槽探针；BOTW 真机跑通标题与实机画面 | ✅ 已完成 |
 | **M1 / P1** | 每日上游同步、4 道 CI 门禁、虚拟手柄与设置页、崩溃归档闭环 | ✅ 已完成 |
-| **P2.1–P2.2 / P4.1** | 单宿主通用 HAP（~3–5 MB）+ `.nxpk` 流式导入/局域网下载 + ArkTS 游戏库 | ✅ 已完成 |
+| **P2.1–P2.2 / P4.1** | 单宿主通用 HAP（~3–5 MB）+ `.nxpk` 流式导入/局域网下载 + Obsidian Console Glass 游戏库与媒体画廊 | ✅ 已完成 |
+| **生命周期 & 端侧诊断** | 异步 `prepareExit` + `restartApp` 多游戏无缝切换；`host.log` 环形 Tee、崩溃恢复卡、3 模式 `DiagHud`、`.nxreport.zip` 与 `D-XXXX` 上报闭环 | ✅ 已完成 |
 | **Switch 2 (Ounce)** | 双架构内存与 TSD 槽位适配，*Fast Fusion* 真机跑通 62 fps 峰值 | ✅ 首个真机验证 |
-| **P2.3–P2.7** | 存档导入/导出体验完善、蓝牙/USB 实体手柄、多游戏无缝切换、Top-5 真机验证 | ⏳ 进行中 |
+| **P2.3–P2.7** | 存档导入/导出体验完善、蓝牙/USB 实体手柄、Top-5 真机验证 | ⏳ 进行中 |
 | **P3** | 60 fps 推进、Vulkan 管线缓存持久化、超分（NDSR / FSR）、过场视频解码 | ⬜ 规划中 |
 
 ---

@@ -1308,3 +1308,93 @@ def test_show_prints_the_frame_summary(tmp_path, capsys):
             dst.writestr(name, data)
     assert nxreport.cmd_show(None, argparse.Namespace(bundle=str(rewritten))) == 0
     assert "ring 2 frame(s)" in capsys.readouterr().out
+
+
+# ── on-device zip prefix, ingame crash fallback, and fetch D-XXXX ──────────────────────────────
+
+def test_verify_and_symbols_support_on_device_prefixed_zip_and_ingame_crash(tmp_path, monkeypatch, capsys):
+    zpath = tmp_path / "ondevice.nxreport.zip"
+    crash_bytes = b"pc=libdmhost.so+0x1234\n"
+    manifest = {
+        "format": nxreport.FORMAT,
+        "title": TID,
+        "files": {"ingame/crash_last.txt": {"bytes": len(crash_bytes)}},
+    }
+    with zipfile.ZipFile(zpath, "w") as z:
+        z.writestr("1796548900000/manifest.json", json.dumps(manifest))
+        z.writestr("1796548900000/ingame/crash_last.txt", crash_bytes)
+    man, rep = nxreport.verify_bundle(zpath)
+    assert man["title"] == TID and rep == {}
+
+    lib = tmp_path / "libdmhost.so"
+    lib.write_bytes(b"so")
+    monkeypatch.setattr(nxreport, "find_addr2line", lambda: "addr2line")
+    monkeypatch.setattr(nxreport, "host_lib", lambda: lib)
+    monkeypatch.setattr(nxreport.subprocess, "run",
+                        lambda cmd, **kw: subprocess.CompletedProcess([], 0, "fn\nf.c:1\n", ""))
+    assert nxreport.cmd_symbols(None, argparse.Namespace(bundle=str(zpath))) == 0
+    assert "libdmhost.so+0x1234" in capsys.readouterr().out
+
+    no_crash = _stage(tmp_path, {"a.txt": b"x"})
+    assert nxreport.cmd_symbols(None, argparse.Namespace(bundle=str(no_crash))) == 1
+    assert "rejected" in capsys.readouterr().out
+
+
+def test_fetch_downloads_and_verifies_bundle_by_short_code(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(nxreport, "BUNDLES", tmp_path / "bundles")
+    assert nxreport.cmd_fetch(None, argparse.Namespace(code="bad", relay=None, out=None)) == nxreport.nxctl.EXIT_USAGE
+    assert "invalid diagnostic code" in capsys.readouterr().out
+
+    def fail_open(url, timeout=30):
+        raise OSError("connection refused")
+
+    monkeypatch.setattr(nxreport.urllib.request, "urlopen", fail_open)
+    assert nxreport.cmd_fetch(None, argparse.Namespace(
+        code="D-A7K2", relay="http://127.0.0.1:9", out=str(tmp_path / "fail.zip"))) == nxreport.nxctl.EXIT_UNREACHABLE
+    assert "failed" in capsys.readouterr().out
+
+    class FakeResp:
+        def __init__(self, data):
+            self._data = data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return self._data
+
+    monkeypatch.setattr(nxreport.urllib.request, "urlopen", lambda url, timeout=30: FakeResp(b"not-a-zip"))
+    assert nxreport.cmd_fetch(None, argparse.Namespace(
+        code="D-A7K2", relay="http://relay.local", out=str(tmp_path / "bad.zip"))) == nxreport.nxctl.EXIT_FAIL
+    assert "rejected" in capsys.readouterr().out
+
+    good = _stage(tmp_path, {"a.txt": b"hello"})
+    monkeypatch.setattr(nxreport.urllib.request, "urlopen", lambda url, timeout=30: FakeResp(good.read_bytes()))
+    dest = tmp_path / "fetched.nxreport.zip"
+    assert nxreport.cmd_fetch(None, argparse.Namespace(
+        code="d-a7k2", relay="http://relay.local/", out=str(dest))) == nxreport.nxctl.EXIT_OK
+    assert dest.is_file() and "fetched  D-A7K2" in capsys.readouterr().out
+
+
+def test_create_and_crash_replace_existing_staging_dir_on_same_second(tmp_path, monkeypatch):
+    monkeypatch.setattr(nxreport, "BUNDLES", tmp_path / "bundles")
+    monkeypatch.setattr(nxreport.time, "strftime", lambda fmt, *a: "20261208-000000")
+    monkeypatch.setattr(nxreport, "latest_verify_report", lambda *a, **k: None)
+
+    existing = tmp_path / "bundles" / f"{TID}-20261208-000000"
+    existing.mkdir(parents=True)
+    (existing / "stale.txt").write_text("old", encoding="utf-8")
+    args = argparse.Namespace(title=TID, route=None, seconds=1, interval=0.01, run=False,
+                              out=str(tmp_path / "recreated.nxreport"))
+    assert nxreport.cmd_create(FakeDevice(), args) == 0
+    assert not (existing / "stale.txt").exists()
+
+    crash_existing = tmp_path / "bundles" / f"{TID}-crash-20261208-000000"
+    crash_existing.mkdir(parents=True)
+    (crash_existing / "stale.txt").write_text("old", encoding="utf-8")
+    assert nxreport.cmd_crash(FakeDevice(crash_text=CRASH_FULL),
+                              _crash_args(out=str(tmp_path / "recreated-crash.nxreport"))) == 0
+    assert not (crash_existing / "stale.txt").exists()

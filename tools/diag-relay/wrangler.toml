@@ -1,0 +1,7 @@
+name = "nx2ohos-diag-relay"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "DIAG_BUCKET"
+bucket_name = "nx2ohos-diag-reports"
