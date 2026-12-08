@@ -204,6 +204,31 @@
    }
   },
   {
+   "id": "04009570209F8000",
+   "name": "Hogwarts Legacy",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "04009570209F8000",
+    "name": "Hogwarts Legacy",
+    "switch2": true,
+    "modules": "main subsdk0",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Nintendo Switch 2 release (base `v0`, in-game Build Version `1484050`). Unreal Engine 4.27.2 (`SDK MW+EpicGames+UnrealEngine-4_27_2`), Nintendo SDK 20.5.7 (`nnSdk-Generic_20_5_7-Release`, `spec: Ounce`), NVN2 API 231.30, Wwise audio, Bink 2 movies and Oodle compression. Unlike most titles, `nnSdk` ships in `subsdk0` rather than `sdk` (no `sdk` NSO in ExeFS); `subsdk1` (`dlss.nss`) and `subsdk2` (`cuda.nss`) have no imports from `main` and are not loaded. **Plays on the Mac** at 60 fps from first-run setup through language/accessibility/EULA/DLC claims, character creation, saving and reloading, the opening carriage cutscene, healing, and the first playable cave scene (movement and camera). No final Mac `.app` or iOS `.ipa` has been built."
+   }
+  },
+  {
    "id": "040013C00E930000",
    "name": "Hollow Knight: Silksong – Nintendo Switch 2 Edition",
    "switch2": true,
@@ -303,6 +328,31 @@
      "iPad"
     ],
     "summary": "Version 1.1.0, SDK 19.3.7 (Ounce). HAL Laboratory's NintendoWare-based engine uses NVN2 and `nn::atk2`. The NUP supplies the Switch 2 executable and add-on `01004D300C5AF001`. The game mounts add-on index 1 as `aoc1:` for both the original adventure and Star-Crossed World. Its own RomFS is empty."
+   }
+  },
+  {
+   "id": "04000470212CE000",
+   "name": "Kunitsu-Gami: Path of the Goddess",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "04000470212CE000",
+    "name": "Kunitsu-Gami: Path of the Goddess",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 14898167808,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "A Switch 2 game: version 4.1.0 (`v0` NUP), SDK 20.5.1 built for the Switch 2 (`Ounce`), NVN2. Capcom's RE Engine, with Wwise. Modules `main` and `sdk`; `subsdk0` (C / libc) and `subsdk1` (DLSS / NGX) are not loaded. On an Apple M6 Mac (16 GB, macOS 27.2.1, Xcode 27.2), it boots cleanly to the title screen and loads into Mt. Kafuku Summit standing gameplay at a locked 60.0 fps with clean visuals (chain `a420e63915dd`)."
    }
   },
   {
@@ -668,6 +718,31 @@
      "Mac"
     ],
     "summary": "A Switch 2 program of an application that also holds the Switch 1 program ([`010015100B514000`](../010015100B514000/README.md)). Build 1.2.1 on its title screen, SDK 21.4.1 built for the Switch 2 (`Ounce`), NVN2 shaders (`*.Nin_Ounce_NVN2`). Nintendo EPD's engine (sead, agl, gsys, Havok). Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`."
+   }
+  },
+  {
+   "id": "04008C6024BB4000",
+   "name": "The Elder Scrolls V: Skyrim Anniversary Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "04008C6024BB4000",
+    "name": "The Elder Scrolls V: Skyrim Anniversary Edition",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 13555990528,
+    "mem_alias": 12884901888,
+    "app_pool": 9663676416,
+    "has_patches": true,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Version 1.7.86.0 from the supplied Switch 2 NUP. Bethesda's Creation Engine uses Havok, Bink and NVN2 with SDK 20.5.17 (Ounce). The NUP contains the game and a licence-only add-on. The host loads `main` and `sdk` and supplies the imports that would come from `subsdk0` and `subsdk1`."
    }
   },
   {
@@ -1598,6 +1673,31 @@
      "iPhone"
     ],
     "summary": "Update 1.2.0 (v65536; the title screen says \"Ver. 1.02\") over the base game, SDK 18.3.2. Gust's engine on Koei Tecmo's KTGL (`KtglFsThread_Host`, `KTSL2` sound) on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie: the opening movie) and `sdk`. The DLC NSP is a licence only. Plays on the Mac with a 60 fps target: the opening movie, the title, a new game through the opening story into the field on Kurken Island (walking, the menu, the map), and a load of that save. iOS is untested."
+   }
+  },
+  {
+   "id": "0100544020572000",
+   "name": "Atelier Yumia: The Alchemist of Memories & the Envisioned Land",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100544020572000",
+    "name": "Atelier Yumia: The Alchemist of Memories & the Envisioned Land",
+    "switch2": false,
+    "modules": "main subsdk1 sdk",
+    "build": "v327680",
+    "depth_mode": "zero",
+    "mem_reserve": 69390565376,
+    "mem_alias": 68719476736,
+    "app_pool": 3444572160,
+    "has_patches": true,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [game profile](game.tsv) registers Switch update 1.2.1 (`v327680`) over the base game. Gust's engine on Koei Tecmo's KTGL uses NVN and Nintendo SDK 18.3.2. The host loads `main`, `subsdk1` (NintendoSDK_movie) and `sdk`. The development build extracts DLC indices 301 and 600."
    }
   },
   {
@@ -2911,6 +3011,31 @@
    }
   },
   {
+   "id": "0100FA501AF90000",
+   "name": "Castlevania Dominus Collection",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100FA501AF90000",
+    "name": "Castlevania Dominus Collection",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v196608",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 1.3.1 (`v196608`) over the base NSP. M2's collection uses NVN and Nintendo SDK 17.5.4, including `NintendoSDK_movie`. [Game profile](game.tsv)"
+   }
+  },
+  {
    "id": "0100BA4026E94000",
    "name": "Castlevania: Belmont's Curse",
    "switch2": false,
@@ -3520,6 +3645,31 @@
      "iPhone"
     ],
     "summary": "Update 1.25.0 (v3014656; the title shows version 35, \"The End Is Near\") over the base game, SDK 13.3.5. Motion Twin's game on Heaps and HashLink, its Haxe code compiled to C (HL/C) in `main`, with its own NVN driver (`nx.nvn.NvnDriver`) on NVN 55.15. Modules `main`, `subsdk0` (GLSLC) and `sdk`. The five DLC NSPs are licences only. It runs on the Mac at 60 fps with sound and saves. An unsigned IPA has not been built; iOS is untested."
+   }
+  },
+  {
+   "id": "01003EC027CC8000",
+   "name": "Deep Rock Galactic: Survivor",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01003EC027CC8000",
+    "name": "Deep Rock Galactic: Survivor",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 1.0.3 (`v196608`) over the base game. It uses Unity 6000.4.12f1 IL2CPP with Addressables, FMOD, Nintendo SDK 21.4.11 and NVN 55.15. [Game profile](game.tsv)"
    }
   },
   {
@@ -4222,6 +4372,31 @@
      "iPad"
     ],
     "summary": "Update v1.11 (`v589824`) over the base game, SDK 17.5.8. Unity 2022.3.31f1 IL2CPP with FMOD (two AudioOuts) on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`, for the Campaign intro movie) and `sdk`. Plays on the Mac: the animated 3D main menu, the Campaign map select, the 1920x1080 opening movie with subtitles and audio, and Mission 1 (\"The Last Stand\") overworld 3D gameplay (unit selection, camera movement, and defeating the first squad of heroes). No game-specific rewriter cut and no host change of its own. iPhone and iPad validation remains open."
+   }
+  },
+  {
+   "id": "0100DC601B96E000",
+   "name": "Dungeons of Dreadrock - The Dead King's Secret",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100DC601B96E000",
+    "name": "Dungeons of Dreadrock - The Dead King's Secret",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 1.07 (`v196608`) over the base game. It uses Unity 6000.3.24f1 IL2CPP, FMOD, Nintendo SDK 22.2.10 and NVN. [Game profile](game.tsv)"
    }
   },
   {
@@ -5901,6 +6076,31 @@
    }
   },
   {
+   "id": "01005B901F8EE000",
+   "name": "LEGO® Voyagers",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01005B901F8EE000",
+    "name": "LEGO® Voyagers",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v262144",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 1.1.0 (`v262144`) over the base game, plus the licence-only DLC package (`01005B901F8EF001`, index 1). It uses Unity 2022.3.52f1 IL2CPP, FMOD, Nintendo SDK 18.3.2 and NVN 55.15. The host loads `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`, plus five registered NROs from RomFS (`EOSSDK`, `kitt_webkit`, `kitt_data_eos`, `kitt`, `kitt_support`). [Game profile](game.tsv)"
+   }
+  },
+  {
    "id": "0100E7A019246000",
    "name": "Library Of Ruina",
    "switch2": false,
@@ -6281,6 +6481,31 @@
      "iPhone"
     ],
     "summary": "Update 1.0.1 (v65536) over the cartridge base game (an .xci), SDK 15.3.0. Nintendo's sead / agl / gsys engine (`ainb` AI scripts, `bgyml` parameters) on NVN. Modules `main`, `subsdk0` (the SDK's movie library, NintendoSDK_movie 15.3.0: `movie::Extractor` and `movie::Decoder`) and `sdk`. Plays on the iPhone (IPA 1.6 GB); 60 fps."
+   }
+  },
+  {
+   "id": "010059D020C26000",
+   "name": "MARVEL Cosmic Invasion",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010059D020C26000",
+    "name": "MARVEL Cosmic Invasion",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v589824",
+    "depth_mode": "",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 1.10 (`v589824`, title screen `1.0.0.14793 - 10`), SDK 20.5.29. Tribute Games' ParisEngine uses FNA on .NET NativeAOT, Vulkan for graphics, and FMOD for audio."
    }
   },
   {
@@ -6897,6 +7122,31 @@
    }
   },
   {
+   "id": "0100B63016916000",
+   "name": "My Time at Sandrock",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100B63016916000",
+    "name": "My Time at Sandrock",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v851968",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Update 1.4.2.0 (`v851968`), Unity 2021.3.26f1 IL2CPP, Wwise, Nintendo SDK 16.2.0 and NVN. The rewritten modules are `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. The host reported all 27 supplied add-ons. Their content was outside the playtest."
+   }
+  },
+  {
    "id": "01003F800CF5C000",
    "name": "NARUTO SHIPPUDEN: ULTIMATE NINJA STORM 4 ROAD TO BORUTO",
    "switch2": false,
@@ -7510,6 +7760,31 @@
      "Mac"
     ],
     "summary": "Switch update 1.4.1 (`v327680`) over the base NSP, on Unity 6000.0.58f2 IL2CPP with FMOD, Nintendo SDK 20.5.19 and NVN 55.15. The [profile](game.tsv) loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk` through the shared rewriter and host."
+   }
+  },
+  {
+   "id": "010049C0075F0000",
+   "name": "OPUS: The Day We Found Earth",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010049C0075F0000",
+    "name": "OPUS: The Day We Found Earth",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 3.1.0 (`v196608`) over the base NSP. The game uses Unity 2017.4.27f1 IL2CPP with FMOD, Nintendo SDK 8.2.1 and NVN 53.312. [Game profile](game.tsv)"
    }
   },
   {
@@ -8227,14 +8502,14 @@
     "mem_reserve": 5368709120,
     "mem_alias": 4697620480,
     "app_pool": 3444572160,
-    "has_patches": false,
+    "has_patches": true,
     "has_readme": true,
     "platforms": [
      "Mac",
      "iPhone",
      "iPad"
     ],
-    "summary": "Base game 1.0.0 (v0), SDK 13.3.5, Game Freak's Trinity engine on NVN. Playable on the Mac: language and character selection, the academy opening, the native Bink movie, getting up in the bedroom, walking downstairs and through the living room and kitchen, camera control, dialogue and save/reload. The unsigned 1.0.0 IPA is built (~7.0 GB); iPhone testing is pending. Only 1.0.0 is registered, and the profile's shader tables come from v0. When the NSP folder also contains updates, build the supported version with `scripts/build_ipa_from_nsp.py <NSP folder> -k <prod.keys> -p v0` (add `--platform mac` for a Mac build). The builder otherwise selects the newest supplied version. The supplied 4.0.0 update is damaged and remains unsupported (see [Files and builds](#files-and-builds)). [Pokémon Violet](../01008F6008C5E000/README.md) is its twin: the same `sdk` and `subsdk0` builds and the same shader tables, with a `main` of its own."
+    "summary": "Base game 1.0.0 (v0), SDK 13.3.5, Game Freak's Trinity engine on NVN. Playable on the Mac: language and character selection, the academy opening, the native Bink movie, getting up in the bedroom, walking downstairs and through the living room and kitchen, camera control, dialogue and save/reload. The unsigned 1.0.0 IPA is built (~7.0 GB); iPhone testing is pending. Only 1.0.0 is registered. Build it with `scripts/build_ipa_from_nsp.py <NSP folder> -k <prod.keys> -p v0` (add `--platform mac` for a Mac build). The builder otherwise selects the newest supplied version and derives a profile for an unregistered update. A verified copy of 4.0.0 is available on S790 (see [Files and builds](#files-and-builds)). [Pokémon Violet](../01008F6008C5E000/README.md) is its twin: the same `sdk` and `subsdk0` builds and the same shader tables, with a `main` of its own."
    }
   },
   {
@@ -8469,6 +8744,31 @@
      "iPhone"
     ],
     "summary": "The base game, 1.0.0 (v0), SDK 15.3.2. Good-Feel's game on Unreal Engine 4.27 (project `PJ037`, one `PJ037-Switch.pak`) with Nintendo's NVN RHI and Wwise. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`."
+   }
+  },
+  {
+   "id": "01003A8019D74000",
+   "name": "R-Type Tactics I • II Cosmos",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01003A8019D74000",
+    "name": "R-Type Tactics I • II Cosmos",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v720896",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 1.0.11 (`v720896`) over the base cartridge, Unreal Engine 5.6.1 (`SDK MW+EpicGames+UnrealEngine-5_6_1` in `main`), Nintendo SDK 20.5.17 and NVN 55.15. The host loads `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`. The game mounts the five available add-on content images at startup. [Game profile](game.tsv)"
    }
   },
   {
@@ -11748,6 +12048,56 @@
      "Mac"
     ],
     "summary": "Original Switch release with update 1.0.2 (`v131072`) over the base cartridge dump. The game uses Nintendo SDK 20.5.3, Nintendo EPD's sead, agl and gsys components, and NintendoWare G3d2, Ui2d and Vfx2. The host loads `main` and `sdk`."
+   }
+  },
+  {
+   "id": "01000AD01F94A000",
+   "name": "Tony Hawk's™ Pro Skater™ 3 + 4",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01000AD01F94A000",
+    "name": "Tony Hawk's™ Pro Skater™ 3 + 4",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v393216",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.07 (`v393216`) over the base game. It uses Unreal Engine 4.27.2, Nintendo SDK 18.3.2, NVN 55.15, Wwise and Bink. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. It also rewrites and loads the registered `libPlayFabMultiplayer.nro` and `Party.nro`. The three supplied DLC packages are licenses, reported by the host as indices 1–3."
+   }
+  },
+  {
+   "id": "0100CC00102B4000",
+   "name": "Tony Hawk’s™ Pro Skater™ 1 + 2",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100CC00102B4000",
+    "name": "Tony Hawk’s™ Pro Skater™ 1 + 2",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.0.3 (`v196608`) over the base game. It uses Unreal Engine 4.24, Nintendo SDK 11.4.0, NVN 55.15, Wwise and Bink. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. The supplied DLC packages are licenses for indices 1, 3 and 4."
    }
   },
   {
