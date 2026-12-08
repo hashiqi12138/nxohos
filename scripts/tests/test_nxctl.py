@@ -763,6 +763,24 @@ def _game_page():
             "children": []}
 
 
+def test_plan_library_launch_matches_title_id_prefix():
+    tree = {"attributes": {"bundleName": nxctl.BUNDLE}, "children": [
+        {"attributes": {"text": "040041E0", "bounds": "[862,1178][1039,1218]"}, "children": []},
+    ]}
+    plan = nxctl.plan_library_launch(tree, ["Fast Fusion", "040041E0212AE000"])
+    assert plan[0]["x"] == 950 and plan[0]["y"] == 1198
+
+
+def test_plan_start_button_prefers_modal_over_background_hero():
+    tree = {"attributes": {"bundleName": nxctl.BUNDLE}, "children": [
+        {"attributes": {"text": "启动游戏", "bounds": "[2435,470][2787,592]"}, "children": []},
+        {"attributes": {"text": "游戏详情", "bounds": "[255,150][500,200]"}, "children": []},
+        {"attributes": {"text": "启动游戏", "bounds": "[255,590][1265,740]"}, "children": []},
+    ]}
+    plan = nxctl.plan_start_button(tree)
+    assert plan[0]["x"] == 760 and plan[0]["y"] == 665
+
+
 def test_navigation_taps_the_card_then_the_start_button(monkeypatch):
     monkeypatch.setattr(nxctl.time, "sleep", lambda s: None)
     dev = NavDev([_library("Celeste"), _library("启动游戏"), _game_page()])

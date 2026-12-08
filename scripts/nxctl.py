@@ -358,10 +358,11 @@ def _visible(node: dict) -> bool:
     return (node.get("attributes") or {}).get("visible", "true") != "false"
 
 
-def find_text_target(layout: dict, words) -> dict | None:
+def find_text_target(layout: dict, words, *, prefer_last: bool = False) -> dict | None:
     """The smallest visible node whose text matches one of `words`, as a tap point. Smallest wins
     because a card's title sits inside containers that repeat it, and tapping the outermost node
-    taps the whole list."""
+    taps the whole list. When `prefer_last` is True (e.g. a modal sheet rendered over a background
+    hero strip that has the same button text), pick the last matching leaf in tree order."""
     wanted = [w.casefold() for w in words if w]
     hits = []
     for node in iter_nodes(layout or {}):
@@ -378,7 +379,10 @@ def find_text_target(layout: dict, words) -> dict | None:
             hits.append((area, bounds))
     if not hits:
         return None
-    _, (l, t, r, b) = min(hits, key=lambda h: h[0])
+    if prefer_last:
+        _, (l, t, r, b) = hits[-1]
+    else:
+        _, (l, t, r, b) = min(hits, key=lambda h: h[0])
     return {"x": (l + r) // 2, "y": (t + b) // 2, "bounds": [l, t, r, b]}
 
 
@@ -390,7 +394,11 @@ def plan_library_launch(layout: dict, want) -> list[dict]:
     if bundle and bundle != BUNDLE:
         raise NavigationError(f"the focused window belongs to {bundle}, not {BUNDLE}: not tapping")
     wants = [want] if isinstance(want, str) else list(want)
-    target = next((t for t in (find_text_target(layout, [w]) for w in wants if w) if t), None)
+    expanded = [w for w in wants if w]
+    for w in list(expanded):
+        if re.fullmatch(r"[0-9A-Fa-f]{16}", w):
+            expanded.append(w[:8])
+    target = next((t for t in (find_text_target(layout, [w]) for w in expanded) if t), None)
     if not target:
         seen = []
         for node in iter_nodes(layout):
@@ -407,7 +415,8 @@ def plan_start_button(layout: dict) -> list[dict]:
     bundle = screen_bundle(layout)
     if bundle and bundle != BUNDLE:
         raise NavigationError(f"the focused window belongs to {bundle}, not {BUNDLE}: not tapping")
-    target = find_text_target(layout, START_WORDS)
+    in_detail = find_text_target(layout, ["游戏详情"]) is not None
+    target = find_text_target(layout, START_WORDS, prefer_last=in_detail)
     return [{"action": "tap", **target, "why": "start button"}] if target else []
 
 
@@ -1209,7 +1218,7 @@ def cmd_verify(dev: Device, args) -> int:
                 nav_ok = True                        # the route's before_launch starts the game itself
             else:
                 meta = game_meta(dev, tid)
-                wants = [meta.get("name"), meta.get("name_zh"), game_name(dev, tid)]
+                wants = [meta.get("name"), meta.get("name_zh"), game_name(dev, tid), tid]
                 nav_ok = navigate_to_game(dev, [w for w in wants if w])
                 if not nav_ok:
                     print("  (navigation failed; the readings below cover the library screen)")
