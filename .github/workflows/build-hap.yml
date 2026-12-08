@@ -1,0 +1,127 @@
+# build-hap.yml — On-demand HAP & Runtime Bundle CI workflow.
+#
+# Builds the stripped release libdmhost.so using the public OpenHarmony 6.0-Release (API 20) SDK,
+# and — when vars.OHOS_CLT_URL (HarmonyOS Command Line Tools Linux archive) is configured —
+# runs mkhap.py --unsigned --mode release to produce dmhost-unsigned.hap as a downloadable artifact.
+# When OHOS_CLT_URL is not set, the HAP assembly step skips cleanly (never a fake green) and still
+# uploads the ready-to-pack libdmhost.so + ArkTS project bundle.
+
+name: build-hap
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_mode:
+        description: "hvigor buildMode (release or debug)"
+        required: false
+        default: "release"
+        type: choice
+        options:
+          - release
+          - debug
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  OHOS_SDK_URL: ${{ vars.OHOS_SDK_URL || 'https://repo.huaweicloud.com/openharmony/os/6.0-Release/ohos-sdk-windows_linux-public.tar.gz' }}
+  OHOS_CLT_URL: ${{ vars.OHOS_CLT_URL || '' }}
+
+jobs:
+  build-hap:
+    name: Build libdmhost.so + HAP (${{ inputs.build_mode || 'release' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Cache OpenHarmony Linux native SDK
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ohos-sdk
+          key: ohos-sdk-linux-native-v3-${{ env.OHOS_SDK_URL }}
+
+      - name: Download OpenHarmony Linux native SDK (on cache miss)
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          SDK_DIR="${RUNNER_TEMP}/ohos-sdk"
+          mkdir -p "${SDK_DIR}" "${RUNNER_TEMP}/sdk-dl"
+          ARCHIVE="${RUNNER_TEMP}/sdk-dl/ohos-sdk.archive"
+          curl -fL --retry 3 --retry-delay 5 -o "${ARCHIVE}" "${OHOS_SDK_URL}"
+          if tar -tzf "${ARCHIVE}" >/dev/null 2>&1; then
+            NATIVE_ENTRY="$(tar -tzf "${ARCHIVE}" | grep -E 'native-linux.*\.zip$' | head -n 1 || true)"
+            if [ -n "${NATIVE_ENTRY}" ]; then
+              tar -xzf "${ARCHIVE}" -C "${RUNNER_TEMP}/sdk-dl" "${NATIVE_ENTRY}"
+              unzip -q "${RUNNER_TEMP}/sdk-dl/${NATIVE_ENTRY}" -d "${SDK_DIR}"
+            else
+              tar -xzf "${ARCHIVE}" -C "${SDK_DIR}"
+            fi
+          else
+            unzip -q "${ARCHIVE}" -d "${SDK_DIR}"
+          fi
+          rm -rf "${RUNNER_TEMP}/sdk-dl"
+
+      - name: Locate OHOS SDK clang and install glslc
+        run: |
+          set -euo pipefail
+          CLANG="$(find "${RUNNER_TEMP}/ohos-sdk" -path '*/native/llvm/bin/clang' \( -type f -o -type l \) | head -n 1)"
+          if [ -z "${CLANG}" ]; then
+            echo "ERROR: clang not found under ${RUNNER_TEMP}/ohos-sdk"
+            exit 1
+          fi
+          SDK_ROOT="$(dirname "$(dirname "$(dirname "$(dirname "${CLANG}")")")")"
+          chmod +x "${SDK_ROOT}/native/llvm/bin/"* || true
+          echo "OHOS_SDK=${SDK_ROOT}" >> "${GITHUB_ENV}"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends glslc
+          echo "GLSLC=$(command -v glslc)" >> "${GITHUB_ENV}"
+
+      - name: Build libdmhost.so (--lib --release)
+        run: python3 nx2ohos/nxnative/dm/ohos/build_ohos.py --lib --release
+
+      - name: Upload libdmhost.so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libdmhost-release
+          path: nx2ohos/nxnative/dm/ohos/out/runtime/libdmhost.so
+
+      - name: Build unsigned HAP (when OHOS_CLT_URL is configured)
+        if: env.OHOS_CLT_URL != ''
+        run: |
+          set -euo pipefail
+          CLT_DIR="${RUNNER_TEMP}/ohos-clt"
+          mkdir -p "${CLT_DIR}" "${RUNNER_TEMP}/hap-out"
+          curl -fL --retry 3 --retry-delay 5 -o "${RUNNER_TEMP}/clt.archive" "${OHOS_CLT_URL}"
+          if tar -tzf "${RUNNER_TEMP}/clt.archive" >/dev/null 2>&1; then
+            tar -xzf "${RUNNER_TEMP}/clt.archive" -C "${CLT_DIR}"
+          else
+            unzip -q "${RUNNER_TEMP}/clt.archive" -d "${CLT_DIR}"
+          fi
+          HVIGOR="$(find "${CLT_DIR}" -name 'hvigorw' -type f | head -n 1)"
+          if [ -z "${HVIGOR}" ]; then
+            echo "ERROR: hvigorw not found in OHOS_CLT_URL archive"
+            exit 1
+          fi
+          chmod +x "${HVIGOR}"
+          CLT_ROOT="$(dirname "$(dirname "${HVIGOR}")")"
+          export COMMANDLINE_TOOL_HOME="${CLT_ROOT}"
+          export DM_HAP_BUILD_DIR="${RUNNER_TEMP}/ohos_build_ci"
+          python3 nx2ohos/nxnative/dm/ohos/mkhap.py --unsigned --mode "${{ inputs.build_mode || 'release' }}" --out "${RUNNER_TEMP}/hap-out"
+
+      - name: Upload unsigned HAP artifact
+        if: env.OHOS_CLT_URL != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dmhost-unsigned-hap
+          path: ${{ runner.temp }}/hap-out/dmhost-unsigned.hap

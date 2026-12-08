@@ -1,0 +1,157 @@
+# release.yml — Automated release pipeline on v* tags (or manual workflow_dispatch).
+#
+# 1. Runs all offline engineering gates (nxguards, profile parity, porter tests, scripts 100% coverage)
+# 2. Builds stripped Release libdmhost.so (aarch64-linux-ohos)
+# 3. Optionally builds dmhost-unsigned.hap when vars.OHOS_CLT_URL is configured
+# 4. Packages nxohos-runtime-<tag>.tar.gz (libdmhost.so + ArkTS hap/ template + porter + pack tools + scripts)
+#    with SHA256SUMS.txt and attaches everything to a GitHub Release.
+
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag name (e.g. v0.3.0) when triggered manually"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUTF8: "1"
+  OHOS_SDK_URL: ${{ vars.OHOS_SDK_URL || 'https://repo.huaweicloud.com/openharmony/os/6.0-Release/ohos-sdk-windows_linux-public.tar.gz' }}
+  OHOS_CLT_URL: ${{ vars.OHOS_CLT_URL || '' }}
+
+jobs:
+  gates:
+    name: Offline gates & invariants
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check --no-input pytest pytest-cov lz4
+
+      - name: Run nxguards + profile parity + porter + scripts tests
+        run: |
+          python scripts/nxguards.py
+          python nx2ohos/nxnative/dm/tools/test_game_profile.py
+          python -m pytest nx2ohos/porter/tests -q
+          python -m pytest scripts/tests --cov=scripts --cov-fail-under=100 -q
+
+  package:
+    name: Build release bundle & publish
+    needs: gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Cache OpenHarmony Linux native SDK
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ohos-sdk
+          key: ohos-sdk-linux-native-v3-${{ env.OHOS_SDK_URL }}
+
+      - name: Download OpenHarmony Linux native SDK (on cache miss)
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          SDK_DIR="${RUNNER_TEMP}/ohos-sdk"
+          mkdir -p "${SDK_DIR}" "${RUNNER_TEMP}/sdk-dl"
+          ARCHIVE="${RUNNER_TEMP}/sdk-dl/ohos-sdk.archive"
+          curl -fL --retry 3 --retry-delay 5 -o "${ARCHIVE}" "${OHOS_SDK_URL}"
+          if tar -tzf "${ARCHIVE}" >/dev/null 2>&1; then
+            NATIVE_ENTRY="$(tar -tzf "${ARCHIVE}" | grep -E 'native-linux.*\.zip$' | head -n 1 || true)"
+            if [ -n "${NATIVE_ENTRY}" ]; then
+              tar -xzf "${ARCHIVE}" -C "${RUNNER_TEMP}/sdk-dl" "${NATIVE_ENTRY}"
+              unzip -q "${RUNNER_TEMP}/sdk-dl/${NATIVE_ENTRY}" -d "${SDK_DIR}"
+            else
+              tar -xzf "${ARCHIVE}" -C "${SDK_DIR}"
+            fi
+          else
+            unzip -q "${ARCHIVE}" -d "${SDK_DIR}"
+          fi
+          rm -rf "${RUNNER_TEMP}/sdk-dl"
+
+      - name: Locate OHOS SDK clang and install glslc
+        run: |
+          set -euo pipefail
+          CLANG="$(find "${RUNNER_TEMP}/ohos-sdk" -path '*/native/llvm/bin/clang' \( -type f -o -type l \) | head -n 1)"
+          SDK_ROOT="$(dirname "$(dirname "$(dirname "$(dirname "${CLANG}")")")")"
+          chmod +x "${SDK_ROOT}/native/llvm/bin/"* || true
+          echo "OHOS_SDK=${SDK_ROOT}" >> "${GITHUB_ENV}"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends glslc
+          echo "GLSLC=$(command -v glslc)" >> "${GITHUB_ENV}"
+
+      - name: Build stripped release libdmhost.so
+        run: python3 nx2ohos/nxnative/dm/ohos/build_ohos.py --lib --release
+
+      - name: Build unsigned HAP (when OHOS_CLT_URL is configured)
+        if: env.OHOS_CLT_URL != ''
+        run: |
+          set -euo pipefail
+          CLT_DIR="${RUNNER_TEMP}/ohos-clt"
+          mkdir -p "${CLT_DIR}" "${RUNNER_TEMP}/dist"
+          curl -fL --retry 3 --retry-delay 5 -o "${RUNNER_TEMP}/clt.archive" "${OHOS_CLT_URL}"
+          if tar -tzf "${RUNNER_TEMP}/clt.archive" >/dev/null 2>&1; then
+            tar -xzf "${RUNNER_TEMP}/clt.archive" -C "${CLT_DIR}"
+          else
+            unzip -q "${RUNNER_TEMP}/clt.archive" -d "${CLT_DIR}"
+          fi
+          HVIGOR="$(find "${CLT_DIR}" -name 'hvigorw' -type f | head -n 1)"
+          chmod +x "${HVIGOR}"
+          export COMMANDLINE_TOOL_HOME="$(dirname "$(dirname "${HVIGOR}")")"
+          export DM_HAP_BUILD_DIR="${RUNNER_TEMP}/ohos_build_rel"
+          python3 nx2ohos/nxnative/dm/ohos/mkhap.py --unsigned --mode release --out "${RUNNER_TEMP}/dist"
+
+      - name: Package runtime bundle and SHA256SUMS
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag || github.ref_name }}"
+          DIST="${RUNNER_TEMP}/dist"
+          STAGE="${RUNNER_TEMP}/stage/nxohos-runtime-${TAG}"
+          mkdir -p "${DIST}" "${STAGE}/lib"
+          cp nx2ohos/nxnative/dm/ohos/out/runtime/libdmhost.so "${STAGE}/lib/libdmhost.so"
+          cp -r nx2ohos/nxnative/dm/ohos/hap "${STAGE}/hap"
+          cp nx2ohos/nxnative/dm/ohos/mkhap.py "${STAGE}/mkhap.py"
+          cp -r nx2ohos/porter "${STAGE}/porter"
+          cp nx2ohos/nxnative/dm/tools/pack_game.py "${STAGE}/pack_game.py"
+          cp nx2ohos/nxnative/dm/tools/pack_server.py "${STAGE}/pack_server.py"
+          cp -r scripts "${STAGE}/scripts"
+          tar -czf "${DIST}/nxohos-runtime-${TAG}.tar.gz" -C "${RUNNER_TEMP}/stage" "nxohos-runtime-${TAG}"
+          cp nx2ohos/nxnative/dm/ohos/out/runtime/libdmhost.so "${DIST}/libdmhost.so"
+          (cd "${DIST}" && sha256sum * > SHA256SUMS.txt)
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nxohos-release
+          path: ${{ runner.temp }}/dist/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ runner.temp }}/dist/*
+          generate_release_notes: true

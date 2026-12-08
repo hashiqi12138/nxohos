@@ -405,7 +405,17 @@ def check_arkts_watchdog(nested: Path = NESTED) -> dict:
                     f"{rel}:{lineno}: setTimeout(..., 0) does not yield to OHOS watchdog (use >= 1 ms)"
                 )
 
-    scope = f"{len(ets_files)} .ets file(s) scanned ({len(warnings)} known debt)"
+    ohos_test_dir = nested / "dm" / "ohos" / "hap" / "entry" / "src" / "ohosTest" / "ets" / "test"
+    ohos_tests = sorted(p for p in ohos_test_dir.glob("*.test.ets") if p.name != "List.test.ets") if ohos_test_dir.is_dir() else []
+    if ohos_tests:
+        list_file = ohos_test_dir / "List.test.ets"
+        list_text = list_file.read_text(encoding="utf-8", errors="replace") if list_file.is_file() else ""
+        for tf in ohos_tests:
+            stem = tf.name[:-4]  # e.g. DiagReport.test
+            if stem not in list_text:
+                violations.append(f"ohosTest: {tf.name} is not registered in List.test.ets")
+
+    scope = f"{len(ets_files)} .ets file(s) scanned, {len(ohos_tests)} ohosTest(s) ({len(warnings)} known debt)"
     return _result(
         "arkts_watchdog",
         not violations,

@@ -156,6 +156,81 @@ static void test_linux_fault_safe_primitives(void) {
 }
 #endif
 
+static const char *test_nvn_unimpl_severity(const char *name) {
+    if (!name) return "P1";
+    if (!strncmp(name, "nvnCommandBufferDraw", 20) || !strncmp(name, "nvnCommandBufferDispatch", 24) ||
+        !strncmp(name, "nvnCommandBufferBind", 20) || !strncmp(name, "nvnCommandBufferSet", 19) ||
+        !strncmp(name, "nvnCommandBufferCopy", 20) || !strncmp(name, "nvnCommandBufferClear", 21) ||
+        !strncmp(name, "nvnQueueSubmit", 14) || !strncmp(name, "nvnQueuePresent", 15) ||
+        !strncmp(name, "nvnDeviceInitialize", 19) || !strncmp(name, "nvnWindow", 9))
+        return "P0";
+    if (!strncmp(name, "nvnDlss", 7) || strstr(name, "DebugLabel") ||
+        strstr(name, "DebugGroup") || strstr(name, "DebugMarker"))
+        return "P2";
+    return "P1";
+}
+
+typedef struct __attribute__((packed)) {
+    uint64_t key;
+    uint32_t stage, spv_off, spv_len, refl_off, refl_len, pad;
+} test_bent_t;
+
+static const test_bent_t *test_find_in(const test_bent_t *ent, uint32_t nent, uint64_t key) {
+    uint32_t lo = 0, hi = nent;
+    while (lo < hi) {
+        uint32_t m = (lo + hi) / 2;
+        uint64_t k;
+        memcpy(&k, &ent[m].key, 8);
+        if (k < key) lo = m + 1;
+        else hi = m;
+    }
+    if (lo < nent) {
+        uint64_t k;
+        memcpy(&k, &ent[lo].key, 8);
+        if (k == key) return &ent[lo];
+    }
+    return NULL;
+}
+
+static const test_bent_t *test_find_with_overlay(
+    const test_bent_t *pri, uint32_t npri,
+    const test_bent_t *ov, uint32_t nov,
+    uint64_t key, int *from_overlay) {
+    const test_bent_t *e = pri ? test_find_in(pri, npri, key) : NULL;
+    if (e) { if (from_overlay) *from_overlay = 0; return e; }
+    e = ov ? test_find_in(ov, nov, key) : NULL;
+    if (e && from_overlay) *from_overlay = 1;
+    return e;
+}
+
+static void test_nvn_severity_and_shader_overlay(void) {
+    CHECK(strcmp(test_nvn_unimpl_severity("nvnCommandBufferDrawArrays"), "P0") == 0, "NVN draw is P0");
+    CHECK(strcmp(test_nvn_unimpl_severity("nvnQueueSubmitCommands"), "P0") == 0, "NVN queue submit is P0");
+    CHECK(strcmp(test_nvn_unimpl_severity("nvnWindowAcquireTexture"), "P0") == 0, "NVN window is P0");
+    CHECK(strcmp(test_nvn_unimpl_severity("nvnDlssParametersSetOverlayFullScreen"), "P2") == 0, "NVN DLSS is P2");
+    CHECK(strcmp(test_nvn_unimpl_severity("nvnDeviceSetDebugLabel"), "P2") == 0, "NVN DebugLabel is P2");
+    CHECK(strcmp(test_nvn_unimpl_severity("nvnTextureGetWidth"), "P1") == 0, "NVN other is P1");
+
+    const test_bent_t pri[] = {
+        {.key = 0x1000, .stage = 0},
+        {.key = 0x3000, .stage = 1},
+    };
+    const test_bent_t ov[] = {
+        {.key = 0x2000, .stage = 1},
+        {.key = 0x3000, .stage = 4},
+    };
+    int from_ov = -1;
+    const test_bent_t *h1 = test_find_with_overlay(pri, 2, ov, 2, 0x3000, &from_ov);
+    CHECK(h1 != NULL && from_ov == 0 && h1->stage == 1, "primary shader bundle takes precedence");
+
+    from_ov = -1;
+    const test_bent_t *h2 = test_find_with_overlay(pri, 2, ov, 2, 0x2000, &from_ov);
+    CHECK(h2 != NULL && from_ov == 1 && h2->stage == 1, "overlay shader bundle catches primary miss");
+
+    const test_bent_t *h3 = test_find_with_overlay(pri, 2, ov, 2, 0x9999, &from_ov);
+    CHECK(h3 == NULL, "missing in both primary and overlay returns NULL");
+}
+
 int main(int argc, char **argv) {
     if (argc < 4) {
         fprintf(stderr, "usage: %s <botw.tsv> <fastfusion.tsv> <tmp_dir>\n", argv[0]);
@@ -164,6 +239,7 @@ int main(int argc, char **argv) {
     test_s1_botw_profile_and_alias(argv[1]);
     test_s2_fastfusion_profile_and_alias(argv[2]);
     test_negative_profile_rejection(argv[3]);
+    test_nvn_severity_and_shader_overlay();
 #ifdef __linux__
     test_linux_fault_safe_primitives();
 #endif

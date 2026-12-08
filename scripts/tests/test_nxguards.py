@@ -324,6 +324,17 @@ def test_arkts_watchdog_and_negative_control(tmp_path: Path):
     assert res_fail["ok"] is False
     assert any("Index.ets:1" in v for v in res_fail["violations"])
 
+    # ohosTest registration check + negative control
+    test_dir = nested / "dm" / "ohos" / "hap" / "entry" / "src" / "ohosTest" / "ets" / "test"
+    test_dir.mkdir(parents=True, exist_ok=True)
+    (test_dir / "Sample.test.ets").write_text("export default function s() {}\n", encoding="utf-8")
+    (test_dir / "List.test.ets").write_text("export default function testsuite() {}\n", encoding="utf-8")
+    res_unreg = nxguards.check_arkts_watchdog(nested)
+    assert any("Sample.test.ets" in v for v in res_unreg["violations"])
+    (test_dir / "List.test.ets").write_text("import './Sample.test';\n", encoding="utf-8")
+    (pages / "Index.ets").write_text("setTimeout(work, 1);\n", encoding="utf-8")
+    assert nxguards.check_arkts_watchdog(nested)["ok"] is True
+
 
 # ── Guard 5: routes & baselines schema ──────────────────────────────────────────────────────────
 

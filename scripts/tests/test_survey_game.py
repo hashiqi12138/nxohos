@@ -234,3 +234,31 @@ def test_classify_nvn_missing_and_host_service_commands(tmp_path):
     assert cmds == {"hle_demo": [1, 42]}
 
 
+def test_sdk_symbol_survey_and_truncation(tmp_path, capsys):
+    host_dir = tmp_path / "host"
+    host_dir.mkdir()
+    (host_dir / "hle_acc.c").write_text('HLE_FORCE("_ZN2nn7account10InitializeEv", "init", void, f, void) {}\n', encoding="utf-8")
+    assert "_ZN2nn7account10InitializeEv" in survey_game.host_hle_symbols(host_dir)
+
+    mod_dir = tmp_path / "exefs"
+    mod_dir.mkdir()
+    missing_syms = [f"_ZN2nn3hid10MissingFn{i:02d}Ev".encode() for i in range(45)]
+    (mod_dir / "main.nso").write_bytes(b"\x00_ZN2nn7account10InitializeEv\x00" + b"\x00".join(missing_syms))
+    res = survey_game.sdk_survey([mod_dir / "main.nso"], host_dir=host_dir)
+    assert res["wanted"] == 46
+    assert "_ZN2nn7account10InitializeEv" not in res["missing"]
+    assert len(res["missing"]) == 45
+
+    # Missing file returns empty set
+    assert survey_game.module_sdk_symbols(tmp_path / "missing.nso") == set()
+
+    # CLI truncation vs --all for SDK symbols
+    (mod_dir / "sdk_only.nso").write_bytes(b"\x00".join(missing_syms))
+    assert survey_game.main([str(mod_dir)]) == 0
+    out_short = capsys.readouterr().out
+    assert "SDK (nn::*):" in out_short and "more (--all)" in out_short
+    assert survey_game.main([str(mod_dir), "--all"]) == 0
+    out_all = capsys.readouterr().out
+    assert missing_syms[-1].decode() in out_all
+
+

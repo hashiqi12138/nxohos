@@ -186,6 +186,42 @@ def host_service_commands(host_dir: Path | None = None) -> dict[str, list[int]]:
     return out
 
 
+SDK_SYM_RE = re.compile(rb"\b(_ZNK?2nn[A-Za-z0-9_]{6,})")
+
+
+def host_hle_symbols(host_dir: Path | None = None) -> set[str]:
+    """Extract all HLE-hooked SDK/libc symbol names from dm/host/*.c."""
+    d = Path(host_dir or HOST)
+    found: set[str] = set()
+    for src in sorted(d.glob("*.c")):
+        text = src.read_text(encoding="utf-8", errors="replace")
+        found |= set(re.findall(r'\bHLE(?:_FORCE|_WARN|_HOOK)?\(\s*"([^"]+)"', text))
+    return found
+
+
+def module_sdk_symbols(path: Path) -> set[str]:
+    """Extract Nintendo SDK mangled C++ symbols (_ZN2nn... / _ZNK2nn...) from a module."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return set()
+    return {m.group(1).decode("ascii", "ignore") for m in SDK_SYM_RE.finditer(data)}
+
+
+def sdk_survey(files: list[Path], host_dir: Path | None = None) -> dict:
+    """Compare Nintendo SDK symbols in modules against host HLE exports."""
+    implemented = host_hle_symbols(host_dir)
+    wanted: set[str] = set()
+    for f in files:
+        wanted |= module_sdk_symbols(f)
+    missing = sorted(wanted - implemented)
+    return {
+        "implemented": len(implemented),
+        "wanted": len(wanted),
+        "missing": missing,
+    }
+
+
 def nvn_survey(files: list[Path]) -> dict:
     universe = nvn_universe()
     implemented = host_nvn_implemented()
@@ -231,6 +267,7 @@ def survey(target: str) -> dict:
         "answered": answered,
         "missing": missing,
         "nvn": nvn_survey(files),
+        "sdk": sdk_survey(files),
         "host_commands": {"modules": len(cmds), "total": sum(len(v) for v in cmds.values())},
         "per_module": per_module,
     }
@@ -267,6 +304,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {s}")
         if not args.all and len(nvn["missing"]) > 40:
             print(f"  … {len(nvn['missing']) - 40} more (--all)")
+    sdk = r["sdk"]
+    print(f"\nSDK (nn::*): {sdk['wanted']} symbol(s) named, {sdk['wanted'] - len(sdk['missing'])} HLE'd, "
+          f"{len(sdk['missing'])} not directly HLE'd ({sdk['implemented']} host HLE exports)")
+    if sdk["missing"]:
+        for s in (sdk["missing"] if args.all else sdk["missing"][:40]):
+            print(f"  {s}")
+        if not args.all and len(sdk["missing"]) > 40:
+            print(f"  … {len(sdk['missing']) - 40} more (--all)")
     print("\nNote: a name here is a service or an entry point the code can ask for, not proof it does.")
     print("Command-level gaps do not appear at all - those still show up as [RED] lines during a run.")
     return 0
