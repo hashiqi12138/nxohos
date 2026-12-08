@@ -7,8 +7,35 @@
     "resolution": "2844 x 1260",
     "hdc": "192.168.2.158:42213"
   },
-  "generated": "2026-12-01",
+  "generated": "2026-12-09",
   "entries": [
+    {
+      "id": "celeste",
+      "title": "Celeste",
+      "title_id": "01002B30028F6000",
+      "console": "Switch 1",
+      "status": "verified",
+      "verified_on": "2026-12-09 01:14",
+      "sdk": "NintendoSDK nnSdk-15_3_2-Release (major 15)",
+      "modules": "main, sdk (1 program, 2 modules)",
+      "shader_chain": "d593a9e54a01",
+      "guest_as": "0x5ec6408000 +0x1160000000 (heap 3.25 GiB + alias 64.00 GiB)",
+      "depth_mode": "near=-w (GL default)",
+      "present": "60 Hz, interval mode game",
+      "fps": {
+        "peak": 61,
+        "mean": 44.0,
+        "best_frame_ms": 16.8,
+        "samples": 70,
+        "note": "标题与菜单 60-61 fps，第一章实机游玩稳定 35-37 fps；连续 200 帧 ring 捕获 198 rich + 2 static（0 黑帧、0 闪帧），现场 8 连拍 0/8 黑帧"
+      },
+      "shots": [
+        { "file": "shot_gameplay.jpeg", "caption": "第一章中台实机画面（36 fps · 28.6 ms，零闪烁）" },
+        { "file": "shot_gameplay_2.jpeg", "caption": "第二轮 70s 自动化复现验证（34-37 fps · 200/200 稳定帧）" }
+      ],
+      "log": "session.log",
+      "notes": "Switch 1 实机通关级验证（标题→3D 选关→明信片→第一章跳跃游玩，含 FMOD 音频与存档）。修复了 OHOS 独占桩函数 nvn_dirty_release() 裸调 mprotect(RW) 绕过 nvn_dirty 状态机导致拷贝池脏页失步、第一章高频黑屏/花屏闪烁的问题，并固化了 70s 自动化回归包与闪烁门禁。"
+    },
     {
       "id": "fastfusion",
       "title": "Fast Fusion",

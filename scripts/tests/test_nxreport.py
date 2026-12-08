@@ -1398,3 +1398,48 @@ def test_create_and_crash_replace_existing_staging_dir_on_same_second(tmp_path, 
     assert nxreport.cmd_crash(FakeDevice(crash_text=CRASH_FULL),
                               _crash_args(out=str(tmp_path / "recreated-crash.nxreport"))) == 0
     assert not (crash_existing / "stale.txt").exists()
+
+
+def test_repro_fails_when_flicker_detected_after_rich_scene(tmp_path, monkeypatch, capsys):
+    assert nxreport.frame_flicker_issues(None) == []
+    assert nxreport.frame_flicker_issues({
+        "timeline": {"frames": [{"state": "black"}, {"state": "rich"}, {"state": "flash"}, {"state": "rich"}]},
+        "ring": {"frames": [{"state": "rich"}, {"state": "rich"}]},
+    }) == []
+    assert nxreport.frame_flicker_issues({
+        "timeline": {"frames": [{"state": "rich"}, {"state": "flash"}, {"state": "flash"}, {"state": "flash"}]},
+        "ring": {"frames": [{"state": "rich"}, {"state": "black"}, {"state": "flash"}, {"state": "rich"}]},
+    }) == ["ring: 1 flash frame(s)", "ring: 1 black frame(s) after rich scene", "timeline: 3 flash frame(s)"]
+    assert nxreport.frame_flicker_issues({
+        "ring": {"frames": [{"state": "black"}, {"state": "black"}]},
+    }) == ["ring: all 2 frame(s) black"]
+
+    monkeypatch.setattr(nxreport, "BUNDLES", tmp_path / "bundles")
+    monkeypatch.setattr(nxreport.nxctl, "cmd_verify", _write_fake_verify(_report_json()))
+    monkeypatch.setattr(nxreport, "capture_frames", lambda *a, **k: (
+        {"summary": "ring 3 frame(s): black 1, rich 2",
+         "ring": {"count": 3, "frames": [{"state": "rich"}, {"state": "black"}, {"state": "rich"}],
+                  "anomalies": [{"index": 1, "state": "black"}]},
+         "timeline": {"count": 4, "frames": [{"state": "rich"}, {"state": "black"}, {"state": "black"}, {"state": "rich"}]}}, ""))
+    out = _repro_with_state(tmp_path, b"f100:A~f10,\n", {"frame": 0}, name="flicker.nxreport")
+    code = nxreport.cmd_repro(FakeDevice(alive_value=True),
+                              argparse.Namespace(bundle=str(out), route=None, seconds=1,
+                                                 interval=0.01, out=str(tmp_path / "run-flicker")))
+    assert code == nxreport.nxctl.EXIT_FAIL
+    text = capsys.readouterr().out
+    assert "flicker  ring: 1 black frame(s) after rich scene" in text
+    assert "fail     flicker/dropout detected during replay" in text
+    result = json.loads((tmp_path / "run-flicker" / "repro.json").read_text(encoding="utf-8"))
+    assert len(result["flicker_issues"]) == 2
+
+    # Fallback lookup for ingame/input.keys when manifest.json lacks "input"
+    b2 = nxreport.Bundle(tmp_path / "stage-fallback", TID)
+    b2.add("ingame/input.keys", b"f10:A~f5,\n")
+    b2.manifest = {"format": nxreport.FORMAT, "created": "2026-12-06T10:00:00", "title": TID}
+    fallback_zip = b2.finish(tmp_path / "fallback.nxreport")
+    monkeypatch.setattr(nxreport, "capture_frames", lambda *a, **k: (
+        {"summary": "ring 2 frame(s): rich 2", "ring": {"count": 2, "frames": [{"state": "rich"}, {"state": "rich"}]}}, ""))
+    assert nxreport.cmd_repro(FakeDevice(alive_value=True),
+                              argparse.Namespace(bundle=str(fallback_zip), route=None, seconds=1,
+                                                 interval=0.01, out=str(tmp_path / "run-fallback"))) == 0
+

@@ -195,21 +195,21 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <p class="lede">
     这个项目把 Switch 游戏以原生方式移植到 HarmonyOS。列表区分两件事：
     <b>引擎有它的配置</b>，和<b>它真的在这台设备上跑起来过</b>——只有后者算 Verified，有画面、有帧率、有日志。
-    其余 519 个 profile 是「有配置但还没跑过」，不当作能运行。
+    其余 518 个 profile 是「有配置但还没跑过」，不当作能运行。
   </p>
 
   <div class="stats">
-    <div class="stat hi"><div class="k">已验证</div><div class="v">1</div></div>
+    <div class="stat hi"><div class="k">已验证</div><div class="v">2</div></div>
     <div class="stat"><div class="k">总条目</div><div class="v">520</div></div>
     <div class="stat s2stat"><div class="k">Switch 2</div><div class="v">35 <small>/ 1 已验证</small></div></div>
     <div class="stat"><div class="k">Switch 1</div><div class="v">485</div></div>
     <div class="stat hi"><div class="k">最高帧率</div><div class="v">62 <small>fps</small></div></div>
-    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-01 01:02</div></div>
+    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-09 01:14</div></div>
   </div>
 
   <div class="filters">
     <div class="field"><input id="q" type="search" placeholder="搜索游戏名或 Title ID" autocomplete="off"></div>
-    <button type="button" class="chip" data-fv="Verified">Verified<b>1</b></button><button type="button" class="chip" data-fv="Profile only">Profile only<b>519</b></button>
+    <button type="button" class="chip" data-fv="Verified">Verified<b>2</b></button><button type="button" class="chip" data-fv="Profile only">Profile only<b>518</b></button>
     <button type="button" class="chip cons-chip" data-fc="Switch 2">Switch 2<b>35</b></button>
     <button type="button" class="chip cons-chip" data-fc="Switch 1">Switch 1<b>485</b></button>
     <button class="reset" id="reset" type="button">清除筛选</button>
@@ -252,6 +252,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK nnSdk-Generic_20_5_13-Rele (major 20)</span><span class="kv"><b>链</b>e885e184f677</span><span class="kv"><b>AS</b>0x5ebd601000 +0x270000000 (9.75 GiB)</span><span class="kv"><b>深度</b>near=0 (as D3D / Metal)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span></div>
     <p class="note">Switch 2 独占。首次跑通需修 guest_thread_set_handle 的 TSD 槽位错误（OHOS 上 g_keytlr 是槽位号而非 pthread_key_t），以及 dm_alias_size_for 给 S2 分了手机给不了的 128 GB。; Peak 62 fps at the title transition; the steady 24-26 fps stretch is the menu scene, which is heavier than a race</p>
+  </td>
+</tr>
+<tr data-tier="Verified" data-cons="Switch 1" data-name="celeste" data-id="01002B30028F6000" data-plat="Mac iPhone">
+  <td class="c-game">
+    <div class="gname">Celeste</div>
+    <code class="gid">01002B30028F6000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Verified">Verified</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">61 fps · 16.8 ms<br><span class="sub">均 44.0 fps</span></td>
+  <td class="c-when">2026-12-09 01:14</td>
+  <td class="c-shot"><a class="thumb" href="../gallery/celeste/shot_gameplay.jpeg" target="_blank" rel="noopener" title="第一章中台实机画面（36 fps · 28.6 ms，零闪烁）"><img src="../gallery/celeste/shot_gameplay.jpeg" alt="" loading="lazy"><span class="shot-n">2</span></a></td>
+  <td class="c-gal"><a class="gal" href="../gallery/#01002B30028F6000" target="_blank" rel="noopener">查看 <span class="gal-n">2</span> 张</a></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK nnSdk-15_3_2-Release (major 15)</span><span class="kv"><b>链</b>d593a9e54a01</span><span class="kv"><b>AS</b>0x5ec6408000 +0x1160000000 (heap 3.25 GiB + alias 64.00 GiB)</span><span class="kv"><b>深度</b>near=-w (GL default)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game</span><span class="kv"><b>笔记提及</b>Mac / iPhone</span></div>
+    <p class="note">Switch 1 实机通关级验证（标题→3D 选关→明信片→第一章跳跃游玩，含 FMOD 音频与存档）。修复了 OHOS 独占桩函数 nvn_dirty_release() 裸调 mprotect(RW) 绕过 nvn_dirty 状态机导致拷贝池脏页失步、第一章高频黑屏/花屏闪烁的问题，并固化了 70s 自动化回归包与闪烁门禁。; 标题与菜单 60-61 fps，第一章实机游玩稳定 35-37 fps；连续 200 帧 ring 捕获 198 rich + 2 static（0 黑帧、0 闪帧），现场 8 连拍 0/8 黑帧</p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 2" data-name="cyberpunk 2077" data-id="0400DDB020648000" data-plat="Mac iPhone iPad">
@@ -2124,22 +2140,6 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 subsdk1 sdk</span><span class="kv"><b>构建</b>v131072</span><span class="kv"><b>内存</b>4.00 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone</span><span class="kv"><b>补丁</b>rewriter</span></div>
     <p class="note"><span class="quote">Update 1.0.1a (v131072) over the base game, SDK 8.2.1. Atlus&#x27;s GFD engine (the game&#x27;s code name xrd758) on NVN, with CRI middleware. Modules `main`, `subsdk0` (GLSLC, the run-time shader compiler; the same build as Link&#x27;s Awakening&#x27;s, [01006BB00C6F0000](../010</span></p>
-  </td>
-</tr>
-<tr data-tier="Profile only" data-cons="Switch 1" data-name="celeste" data-id="01002B30028F6000" data-plat="Mac iPhone">
-  <td class="c-game">
-    <div class="gname">Celeste</div>
-    <code class="gid">01002B30028F6000</code>
-  </td>
-  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
-  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
-  <td class="c-fps">—</td>
-  <td class="c-when">—</td>
-  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">C</span></td>
-  <td class="c-gal"><span class="gal-none">—</span></td>
-  <td class="c-notes">
-    <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v589824</span><span class="kv"><b>内存</b>4.00 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone</span></div>
-    <p class="note"><span class="quote">Update 1.4.1.1 (v589824; the title shows v.1.4.1.0), SDK 15.3.2. MonoGame for the Switch: MonoGame&#x27;s and the game&#x27;s C# compiled to C++ by Sickhead&#x27;s BRUTE into `main` (78 MB with its bss), FMOD Studio sound (its banks in `Content/FMOD/Desktop`) through AudioOu</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="chained echoes" data-id="0100C510166F0000" data-plat="Mac">

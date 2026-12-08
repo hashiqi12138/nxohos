@@ -522,6 +522,33 @@ def analyze_frames(folder: Path, export_anomalies: bool = False) -> dict:
     return result
 
 
+def frame_flicker_issues(analysis: dict | None) -> list[str]:
+    """Return human-readable flicker/dropout issues from captured frame histories.
+    Startup black frames before the first rich frame are normal loading; any black frame
+    after a rich frame, any flash frame in the dense gameplay ring, repeated flashes (>=3)
+    in the long timeline, or an all-black capture is a rendering dropout/flicker."""
+    if not analysis:
+        return []
+    issues: list[str] = []
+    for key in ("ring", "timeline"):
+        frames = (analysis.get(key) or {}).get("frames") or []
+        if not frames:
+            continue
+        flashes = sum(1 for f in frames if f.get("state") == "flash")
+        flash_limit = 1 if key == "ring" else 3
+        if flashes >= flash_limit:
+            issues.append(f"{key}: {flashes} flash frame(s)")
+        first_rich = next((i for i, f in enumerate(frames) if f.get("state") == "rich"), None)
+        if first_rich is not None:
+            post_black = sum(1 for f in frames[first_rich + 1:] if f.get("state") == "black")
+            black_limit = 1 if key == "ring" else 2
+            if post_black >= black_limit:
+                issues.append(f"{key}: {post_black} black frame(s) after rich scene")
+        elif all(f.get("state") == "black" for f in frames):
+            issues.append(f"{key}: all {len(frames)} frame(s) black")
+    return issues
+
+
 def shell_games_path(path: str) -> str:
     """The app names its sandbox folder /data/storage/el2/base/haps/entry/files/...; the shell reads
     the same files as /data/app/el2/100/base/<bundle>/haps/entry/files/... (nxctl.GAMES_DIR). A marker
@@ -1177,6 +1204,13 @@ def cmd_repro(dev, args) -> int:
         print("no save in the bundle: running without restoring")
 
     input_member = (manifest.get("input") or {}).get("path")
+    if not input_member:
+        with zipfile.ZipFile(path) as z:
+            names = set(z.namelist())
+        for candidate in ("ingame/input.keys", "input/input.keys", "input.keys"):
+            if candidate in names:
+                input_member = candidate
+                break
     if input_member:
         with zipfile.ZipFile(path) as z:
             payload = z.read(input_member)
@@ -1219,22 +1253,25 @@ def cmd_repro(dev, args) -> int:
         for a, b in info["gaps"][:5]:
             print(f"  gap      no input from frame {a} to {b} ({b - a} frames): the recording says the screen sat still")
         payload = rebased.encode("utf-8")
-        server = serve_bytes(payload, "replay.keys", port=28899)
-        try:
-            ip = local_ip_for(device_host(dev))
-            url = f"http://{ip}:{server.server_address[1]}/replay.keys"
-            seq = next_seq()
-            if not trigger(dev, "import-replay", tid, seq, url):
-                print("  the app did not accept the replay command")
-                return nxctl.EXIT_FAIL
-            marker = wait_marker(dev, tid, seq, timeout=120)
-            if marker is None or not marker.get("ok"):
-                print(f"  replay file not placed: {(marker or {}).get('error') or 'no marker'}")
-                return nxctl.EXIT_FAIL
-            print("  the next launch replays it once, then renames it")
-        finally:
-            server.shutdown()
-            server.server_close()
+        if not payload:
+            print("  no recorded steps after the save: skipping replay.keys")
+        else:
+            server = serve_bytes(payload, "replay.keys", port=28899)
+            try:
+                ip = local_ip_for(device_host(dev))
+                url = f"http://{ip}:{server.server_address[1]}/replay.keys"
+                seq = next_seq()
+                if not trigger(dev, "import-replay", tid, seq, url):
+                    print("  the app did not accept the replay command")
+                    return nxctl.EXIT_FAIL
+                marker = wait_marker(dev, tid, seq, timeout=120)
+                if marker is None or not marker.get("ok"):
+                    print(f"  replay file not placed: {(marker or {}).get('error') or 'no marker'}")
+                    return nxctl.EXIT_FAIL
+                print("  the next launch replays it once, then renames it")
+            finally:
+                server.shutdown()
+                server.server_close()
 
     route = choose_route(args.route, bool(input_member),
                          (HERE / "routes" / f"{tid}.json").is_file())
@@ -1254,6 +1291,7 @@ def cmd_repro(dev, args) -> int:
         print("the replay wrote no readable report")
         return nxctl.EXIT_FAIL
     frames_result = None
+    flicker_issues: list[str] = []
     if input_member and not getattr(args, "no_capture", False):
         # The replay is still on screen: export what it showed. The 1 fps timeline covers the whole
         # run; the ring covers the moment the run ended at 10 fps (a flash needs the denser one).
@@ -1265,6 +1303,9 @@ def cmd_repro(dev, args) -> int:
             print(f"frames   {err}")
         else:
             print(f"frames   {analysis['summary']}")
+            flicker_issues = frame_flicker_issues(analysis)
+            for issue in flicker_issues:
+                print(f"flicker  {issue}")
             frames_result = {"dir": str(fdir), "summary": analysis["summary"],
                              "ring": (analysis.get("ring") or {}).get("count", 0),
                              "timeline": (analysis.get("timeline") or {}).get("count", 0),
@@ -1275,6 +1316,8 @@ def cmd_repro(dev, args) -> int:
               "reproduced": (cmp or {}).get("reproduced"),
               "verdict": new.get("verdict"), "why": new.get("why"),
               "frames": frames_result}
+    if flicker_issues:
+        result["flicker_issues"] = flicker_issues
     if cmp:
         result["fields"] = cmp["fields"]
     (out / "repro.json").write_text(json.dumps(result, ensure_ascii=False, indent=2),
@@ -1290,6 +1333,9 @@ def cmd_repro(dev, args) -> int:
         # save restores and the game runs.
         print(f"replayed: {new.get('verdict')}: {new.get('why')}")
     print(f"result   {out / 'repro.json'}")
+    if not old and new.get("verdict") == "played" and flicker_issues:
+        print("fail     flicker/dropout detected during replay")
+        return nxctl.EXIT_FAIL
     return nxctl.EXIT_OK if code in (nxctl.EXIT_OK, nxctl.EXIT_FAIL) else code
 
 

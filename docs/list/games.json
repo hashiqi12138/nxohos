@@ -72,6 +72,64 @@
    }
   },
   {
+   "id": "01002B30028F6000",
+   "name": "Celeste",
+   "switch2": false,
+   "tier": "Verified",
+   "verified_on": "2026-12-09 01:14",
+   "run": {
+    "id": "celeste",
+    "title": "Celeste",
+    "title_id": "01002B30028F6000",
+    "console": "Switch 1",
+    "status": "verified",
+    "verified_on": "2026-12-09 01:14",
+    "sdk": "NintendoSDK nnSdk-15_3_2-Release (major 15)",
+    "modules": "main, sdk (1 program, 2 modules)",
+    "shader_chain": "d593a9e54a01",
+    "guest_as": "0x5ec6408000 +0x1160000000 (heap 3.25 GiB + alias 64.00 GiB)",
+    "depth_mode": "near=-w (GL default)",
+    "present": "60 Hz, interval mode game",
+    "fps": {
+     "peak": 61,
+     "mean": 44.0,
+     "best_frame_ms": 16.8,
+     "samples": 70,
+     "note": "标题与菜单 60-61 fps，第一章实机游玩稳定 35-37 fps；连续 200 帧 ring 捕获 198 rich + 2 static（0 黑帧、0 闪帧），现场 8 连拍 0/8 黑帧"
+    },
+    "shots": [
+     {
+      "file": "shot_gameplay.jpeg",
+      "caption": "第一章中台实机画面（36 fps · 28.6 ms，零闪烁）"
+     },
+     {
+      "file": "shot_gameplay_2.jpeg",
+      "caption": "第二轮 70s 自动化复现验证（34-37 fps · 200/200 稳定帧）"
+     }
+    ],
+    "log": "session.log",
+    "notes": "Switch 1 实机通关级验证（标题→3D 选关→明信片→第一章跳跃游玩，含 FMOD 音频与存档）。修复了 OHOS 独占桩函数 nvn_dirty_release() 裸调 mprotect(RW) 绕过 nvn_dirty 状态机导致拷贝池脏页失步、第一章高频黑屏/花屏闪烁的问题，并固化了 70s 自动化回归包与闪烁门禁。"
+   },
+   "profile": {
+    "id": "01002B30028F6000",
+    "name": "Celeste",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v589824",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update 1.4.1.1 (v589824; the title shows v.1.4.1.0), SDK 15.3.2. MonoGame for the Switch: MonoGame's and the game's C# compiled to C++ by Sickhead's BRUTE into `main` (78 MB with its bss), FMOD Studio sound (its banks in `Content/FMOD/Desktop`) through AudioOut, on NVN. Modules `main` and `sdk` only; `sdk` is the same build as Paper Mario: The Thousand-Year Door 1.0.1's ([0100ECD018EBE000](../0100ECD018EBE000/README.md)). Brought up with no host change; plays on the iPhone."
+   }
+  },
+  {
    "id": "0400DDB020648000",
    "name": "Cyberpunk 2077",
    "switch2": true,
@@ -3086,32 +3144,6 @@
      "iPhone"
     ],
     "summary": "Update 1.0.1a (v131072) over the base game, SDK 8.2.1. Atlus's GFD engine (the game's code name xrd758) on NVN, with CRI middleware. Modules `main`, `subsdk0` (GLSLC, the run-time shader compiler; the same build as Link's Awakening's, [01006BB00C6F0000](../01006BB00C6F0000/README.md)), `subsdk1` (the SDK's movie library) and `sdk`; `sdk` and the movie module are the builds Super Smash Bros. Ultimate runs ([01006A800016E000](../01006A800016E000/README.md)). The Mac build runs at 60 fps. The earlier iPhone build was tested at the Switch's 30 fps. The README lists its IPA at about 14 GB."
-   }
-  },
-  {
-   "id": "01002B30028F6000",
-   "name": "Celeste",
-   "switch2": false,
-   "tier": "Profile only",
-   "verified_on": "",
-   "run": null,
-   "profile": {
-    "id": "01002B30028F6000",
-    "name": "Celeste",
-    "switch2": false,
-    "modules": "main sdk",
-    "build": "v589824",
-    "depth_mode": "",
-    "mem_reserve": 4294967296,
-    "mem_alias": 268435456,
-    "app_pool": 3444572160,
-    "has_patches": false,
-    "has_readme": true,
-    "platforms": [
-     "Mac",
-     "iPhone"
-    ],
-    "summary": "Update 1.4.1.1 (v589824; the title shows v.1.4.1.0), SDK 15.3.2. MonoGame for the Switch: MonoGame's and the game's C# compiled to C++ by Sickhead's BRUTE into `main` (78 MB with its bss), FMOD Studio sound (its banks in `Content/FMOD/Desktop`) through AudioOut, on NVN. Modules `main` and `sdk` only; `sdk` is the same build as Paper Mario: The Thousand-Year Door 1.0.1's ([0100ECD018EBE000](../0100ECD018EBE000/README.md)). Brought up with no host change; plays on the iPhone."
    }
   },
   {

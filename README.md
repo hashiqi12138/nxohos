@@ -53,6 +53,7 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 | 指标 | 当前实况 |
 |---|---|
 | **已收录游戏 Profile** | **506 款**（Switch 1：**474** 款 · Switch 2：**32** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
+| **最新真机认证（Switch 1）** | **Celeste（蔚蓝）**（`01002B30028F6000`）— 峰值 **61 fps** · 均帧 **44.0 fps** · 最佳帧时 **16.8 ms** · 第一章实机 **36 fps** 零闪烁（`200/200` 稳定帧），见 [复盘与验证记录](nx2ohos/docs/ohos/POSTMORTEM-2026-12-09-CelesteFlickerDirtyRelease.md) |
 | **最新真机认证（Switch 2）** | **Fast Fusion**（`040041E0212AE000`）— 峰值 **62 fps** · 最佳帧时 **16.6 ms** · 均帧 **34.8 fps** |
 | **早期真机基线（Switch 1）** | **塞尔达传说：旷野之息**（`01007EF00011E000`）— Shrine 实机出图 **11 fps / 104.7 ms**，见 [G1.6 验证记录](ohos-port/docs/verify/G1.6-BOTW.md) |
 | **测试硬件平台** | **HUAWEI Pura 70 Pro+**（Kirin 9010 / Maleoon 910 GPU / HarmonyOS 7.0.0.111 / API 26） |
@@ -85,10 +86,21 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
     </td>
   </tr>
   <tr>
-    <td colspan="2" align="center">
-      <img src=".screenshots/release-0.2-library.jpeg" alt="nx2ohos ArkTS 游戏库与局域网 .nxpk 增量下载" width="76%" />
+    <td width="50%" valign="top">
+      <a href="https://hashiqi12138.github.io/nxohos/gallery/#01002B30028F6000">
+        <img src="docs/gallery/celeste/shot_gameplay.jpeg" alt="Celeste · Switch 1 第一章鸿蒙真机实拍" />
+      </a>
       <p align="center">
-        <strong>单宿主 ArkTS 游戏库前端</strong> — 状态自检（可运行 / 不完整 / 已锁定）· 局域网 HTTP 断点续传与 <code>stamp</code> 增量更新
+        <strong>Celeste（Switch 1 实机认证）</strong><br />
+        峰值 <code>61 fps</code> · 均帧 <code>44.0 fps</code> · 第一章实机 <code>36 fps</code> 零闪烁<br />
+        <a href="nx2ohos/docs/ohos/POSTMORTEM-2026-12-09-CelesteFlickerDirtyRelease.md">阅读闪烁根因排查与修复复盘 ↗</a>
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <img src=".screenshots/release-0.2-library.jpeg" alt="nx2ohos ArkTS 游戏库与局域网 .nxpk 增量下载" />
+      <p align="center">
+        <strong>单宿主 ArkTS 游戏库前端</strong><br />
+        状态自检（可运行 / 不完整 / 已锁定）· 局域网 HTTP 断点续传与 <code>stamp</code> 增量更新
       </p>
     </td>
   </tr>
