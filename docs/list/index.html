@@ -204,7 +204,7 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <div class="stat s2stat"><div class="k">Switch 2</div><div class="v">35 <small>/ 1 已验证</small></div></div>
     <div class="stat"><div class="k">Switch 1</div><div class="v">485</div></div>
     <div class="stat hi"><div class="k">最高帧率</div><div class="v">62 <small>fps</small></div></div>
-    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-09 01:14</div></div>
+    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-09 22:25</div></div>
   </div>
 
   <div class="filters">
@@ -246,12 +246,12 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-tier"><span class="pill t-Verified">Verified</span></td>
   <td class="c-cons"><span class="cons s2">Switch 2</span></td>
   <td class="c-fps">62 fps · 16.6 ms<br><span class="sub">均 34.8 fps</span></td>
-  <td class="c-when">2026-12-01 01:02</td>
+  <td class="c-when">2026-12-09 22:25</td>
   <td class="c-shot"><a class="thumb" href="../gallery/fastfusion/shot_menu.jpeg" target="_blank" rel="noopener" title="菜单（24 fps · 43 ms）"><img src="../gallery/fastfusion/shot_menu.jpeg" alt="" loading="lazy"><span class="shot-n">4</span></a></td>
   <td class="c-gal"><a class="gal" href="../gallery/#040041E0212AE000" target="_blank" rel="noopener">查看 <span class="gal-n">4</span> 张</a></td>
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK nnSdk-Generic_20_5_13-Rele (major 20)</span><span class="kv"><b>链</b>e885e184f677</span><span class="kv"><b>AS</b>0x5ebd601000 +0x270000000 (9.75 GiB)</span><span class="kv"><b>深度</b>near=0 (as D3D / Metal)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span></div>
-    <p class="note">Switch 2 独占。首次跑通需修 guest_thread_set_handle 的 TSD 槽位错误（OHOS 上 g_keytlr 是槽位号而非 pthread_key_t），以及 dm_alias_size_for 给 S2 分了手机给不了的 128 GB。; Peak 62 fps at the title transition; the steady 24-26 fps stretch is the menu scene, which is heavier than a race</p>
+    <p class="note">Switch 2 独占。2026-12-09 完成全流程自动化进赛道验证（L+R + 4×A 进赛道稳态 9–12 fps 跑满 120s）：先后修复 cmd_alloc_slow SEGV_ACCERR、Switch 2 9GB 池按需 64MB 延迟提交、8MB 同步纹理上传与大尺寸 BC 贴图 mip-0 降级（解决 5.46 GB GPU_OVER_LIMIT 强杀）、OHOS 关闭 compute_warm 防 BiSheng 编译器锁死 V.pcache、以及 nvn_piece_record 拦截覆写 OP_END 强退。; Peak 62 fps at the title transition (61 fps / 16.7 ms on 2026-12-09 route verify); steady 24-26 fps in menu and 9-12 fps in race (206 samples, 120s stable)</p>
   </td>
 </tr>
 <tr data-tier="Verified" data-cons="Switch 1" data-name="celeste" data-id="01002B30028F6000" data-plat="Mac iPhone">
