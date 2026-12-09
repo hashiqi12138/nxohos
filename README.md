@@ -54,7 +54,7 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 |---|---|
 | **已收录游戏 Profile** | **506 款**（Switch 1：**474** 款 · Switch 2：**32** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
 | **最新真机认证（Switch 1）** | **Celeste（蔚蓝）**（`01002B30028F6000`）— 峰值 **61 fps** · 均帧 **44.0 fps** · 最佳帧时 **16.8 ms** · 第一章实机 **36 fps** 零闪烁（`200/200` 稳定帧），见 [复盘与验证记录](nx2ohos/docs/ohos/POSTMORTEM-2026-12-09-CelesteFlickerDirtyRelease.md) |
-| **最新真机认证（Switch 2）** | **Fast Fusion**（`040041E0212AE000`）— 峰值 **62 fps** · 最佳帧时 **16.6 ms** · 均帧 **34.8 fps** |
+| **最新真机认证（Switch 2）** | **Fast Fusion**（`040041E0212AE000`）— 峰值 **62 fps** · 最佳帧时 **16.6 ms** · 均帧 **34.8 fps**（2026-12-09 已通过 `L+R` + 4×`A` 全流程进赛道 120s 稳态验证，赛道 **9–12 fps** 无崩溃/无强杀） |
 | **早期真机基线（Switch 1）** | **塞尔达传说：旷野之息**（`01007EF00011E000`）— Shrine 实机出图 **11 fps / 104.7 ms**，见 [G1.6 验证记录](ohos-port/docs/verify/G1.6-BOTW.md) |
 | **测试硬件平台** | **HUAWEI Pura 70 Pro+**（Kirin 9010 / Maleoon 910 GPU / HarmonyOS 7.0.0.111 / API 26） |
 | **通用宿主 HAP 体积** | 约 **3–5 MB**（一个 HAP 跑所有游戏，游戏参数由 `.nxpk` 中的 `profile.tsv` 运行时加载） |

@@ -1,0 +1,20 @@
+{
+  "name": "Fast Fusion: Press L+R to enter game",
+  "title": "040041E0212AE000",
+  "note": "Reaches the L+R controller confirmation screen, injects simultaneous L+R via DM_CTL, and asserts the game stays alive and renders after entering.",
+  "steps": [
+    { "wait": 58, "note": "boot to L+R confirmation (hid: L/R assignment mode on)" },
+    { "pad": "L+R", "hold": 0.5, "note": "confirm controller and enter menu" },
+    { "wait": 25, "note": "wait for 1 FPS menu and DLSS load" },
+    { "pad": "A", "hold": 0.5, "note": "first A press on menu" },
+    { "wait": 25 },
+    { "pad": "A", "hold": 0.5, "note": "second A press" },
+    { "wait": 10 },
+    { "pad": "A", "hold": 0.5, "note": "third A press" },
+    { "wait": 5 },
+    { "pad": "A", "hold": 0.5, "note": "fourth A press to enter race" },
+    { "wait": 15 },
+    { "mark": "entered_race" },
+    { "assert_screen": { "min_colors": 1000, "min_luma": 4, "note": "drawn race scene after L+R + A + A, not crashed or killed" } }
+  ]
+}

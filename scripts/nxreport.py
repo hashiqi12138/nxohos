@@ -859,6 +859,37 @@ def cmd_pull(dev, args) -> int:
     return nxctl.EXIT_OK
 
 
+def _parse_fault_ohos(raw: bytes) -> dict | None:
+    try:
+        parsed = json.loads(raw.decode("utf-8", errors="replace"))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    groups = parsed.get("groups") if isinstance(parsed, dict) else parsed
+    if not isinstance(groups, list):
+        return None
+    for g in groups:
+        for ev in (g.get("appEventInfos") or []):
+            p = ev.get("params") or {}
+            exc = p.get("exception") or {}
+            sig = exc.get("signal") or p.get("signal") or {}
+            frames = [
+                f"{Path(f.get('file') or '?').name}+0x{str(f.get('pc') or '0').lstrip('0') or '0'}"
+                for f in (exc.get("frames") or [])[:6]
+            ]
+            return {
+                "event": ev.get("name"),
+                "crash_type": p.get("crash_type"),
+                "pid": p.get("pid"),
+                "signo": sig.get("signo"),
+                "code": sig.get("code"),
+                "address": sig.get("address"),
+                "thread": exc.get("thread_name"),
+                "tid": exc.get("tid"),
+                "frames": frames,
+            }
+    return None
+
+
 def cmd_crash(dev, args) -> int:
     """The scene after the process is gone: copy the crash report and the crash-time hilog/frames
     first (starting the app truncates crash.txt), then start the app just long enough that it can
@@ -870,19 +901,34 @@ def cmd_crash(dev, args) -> int:
     if not tid:
         return nxctl.EXIT_FAIL
     crash = nxctl.read_crash(dev, tid)
-    if not crash["faults"]:
-        print(f"{tid}: no crash report ({crash['heartbeats']} handler heartbeat(s), which are "
-              f"handled page faults, not faults)")
-        print("  for a live problem, make an in-game report and run: nxreport pull " + tid)
-        return nxctl.EXIT_FAIL
 
     stamp = time.strftime("%Y%m%d-%H%M%S")
     root = BUNDLES / f"{tid}-crash-{stamp}"
     if root.exists():
         shutil.rmtree(root)
     root.mkdir(parents=True)
+    fault_ohos_bytes = b""
+    fault_ohos_local = root / "crash" / "fault_ohos.json"
+    fault_ohos_local.parent.mkdir(parents=True, exist_ok=True)
+    fault_remotes = (f"{nxctl.GAMES_DIR}/{tid}/fault_ohos.json",
+                     f"{nxctl.GAMES_DIR.rsplit('/', 1)[0]}/fault_ohos.json")
+    for rpath in fault_remotes:
+        dev.run("file", "recv", rpath, str(fault_ohos_local), timeout=30)
+        if fault_ohos_local.is_file() and fault_ohos_local.stat().st_size > 0:
+            fault_ohos_bytes = fault_ohos_local.read_bytes()
+            break
+    fault_ohos = _parse_fault_ohos(fault_ohos_bytes) if fault_ohos_bytes else None
+    if not crash["faults"] and not fault_ohos:
+        shutil.rmtree(root)
+        print(f"{tid}: no crash report ({crash['heartbeats']} handler heartbeat(s), which are "
+              f"handled page faults, not faults)")
+        print("  for a live problem, make an in-game report and run: nxreport pull " + tid)
+        return nxctl.EXIT_FAIL
+
     bundle = Bundle(root, tid)
     summary = crash_summary(crash)
+    if fault_ohos:
+        summary["fault_ohos"] = fault_ohos
     bundle.add("crash/crash.txt", crash["raw"].encode("utf-8"))
     bundle.add("crash/summary.json", json.dumps(summary, ensure_ascii=False, indent=2).encode("utf-8"))
     bundle.add("crash/hilog.txt",
@@ -892,6 +938,12 @@ def cmd_crash(dev, args) -> int:
         dev.run("file", "recv", f"{nxctl.GAMES_DIR}/{tid}/frame{i}.ppm", str(local), timeout=60)
         if local.is_file() and local.stat().st_size > 0:
             bundle.add_file(f"crash/frame{i}.ppm", local)
+    if fault_ohos_bytes:
+        bundle.add("crash/fault_ohos.json", fault_ohos_bytes)
+    sess_local = root / "crash" / "session_events.ndjson"
+    dev.run("file", "recv", f"{nxctl.GAMES_DIR}/{tid}/session_events.ndjson", str(sess_local), timeout=30)
+    if sess_local.is_file() and sess_local.stat().st_size > 0:
+        bundle.add_file("crash/session_events.ndjson", sess_local)
 
     baseline = latest_verify_report(tid, nxctl.judge_fingerprint())
     if baseline:
@@ -1037,6 +1089,12 @@ def cmd_show(dev, args) -> int:
             print("          report complete ([gate] present)")
         else:
             print("          INCOMPLETE: no [gate]/[dirty]; the handler stopped before the report")
+        fo = crash.get("fault_ohos") or {}
+        if fo:
+            print(f"          hiAppEvent: {fo.get('event')} sig={fo.get('signo')} code={fo.get('code')} "
+                  f"addr={fo.get('address')} thread={fo.get('thread')}")
+            if fo.get("frames"):
+                print(f"          frames: {' <- '.join(fo['frames'])}")
     print(f"  files   {len(manifest.get('files') or {})}, hashes ok")
     if report:
         print(f"  report  {report.get('verdict')}: {report.get('why')}")
@@ -1333,6 +1391,9 @@ def cmd_repro(dev, args) -> int:
         # save restores and the game runs.
         print(f"replayed: {new.get('verdict')}: {new.get('why')}")
     print(f"result   {out / 'repro.json'}")
+    if not old and manifest.get("trigger") != "crash" and new.get("verdict") in ("crashed", "stalled"):
+        print(f"fail     process {new.get('verdict')} during replay: {new.get('why')}")
+        return nxctl.EXIT_FAIL
     if not old and new.get("verdict") == "played" and flicker_issues:
         print("fail     flicker/dropout detected during replay")
         return nxctl.EXIT_FAIL

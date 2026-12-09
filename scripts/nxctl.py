@@ -42,6 +42,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -550,7 +551,7 @@ def game_name(dev: Device, tid: str) -> str:
 
 KEYCODES = {"DPAD_UP": 2012, "DPAD_DOWN": 2013, "DPAD_LEFT": 2014, "DPAD_RIGHT": 2015,
             "ENTER": 2054, "SPACE": 2050, "TAB": 2049, "DEL": 2055, "ESCAPE": 2070, "BACK": 2}
-STEP_KINDS = ("wait", "tap", "swipe", "key", "mark", "assert_screen")
+STEP_KINDS = ("wait", "tap", "swipe", "key", "pad", "mark", "assert_screen")
 
 
 class RouteError(RuntimeError):
@@ -586,6 +587,11 @@ def validate_route(route: dict) -> dict:
                 key = step["key"]
                 if not (isinstance(key, int) or (isinstance(key, str) and key in KEYCODES)):
                     raise RouteError(f"{where}.key must be a key code or one of {', '.join(KEYCODES)}")
+            elif kind == "pad":
+                if not isinstance(step["pad"], str) or not step["pad"].strip():
+                    raise RouteError(f"{where}.pad must be a non-empty button combo (e.g. 'L+R')")
+                if "hold" in step and (not isinstance(step["hold"], (int, float)) or step["hold"] <= 0):
+                    raise RouteError(f"{where}.hold must be seconds > 0")
             elif kind == "wait":
                 if not isinstance(step["wait"], (int, float)) or step["wait"] < 0:
                     raise RouteError(f"{where}.wait must be seconds >= 0")
@@ -626,8 +632,24 @@ def resolve_key(key) -> int:
     return KEYCODES[key] if isinstance(key, str) else int(key)
 
 
+def send_pad_ctl(dev: Device, title: str, combo: str, hold: float = 0.25) -> None:
+    """Append a DM_KEYS combo (e.g. 'L+R~0.25') to the game's ctl.txt via hdc file send."""
+    remote = f"{GAMES_DIR}/{title}/ctl.txt"
+    existing = dev.shell(f"cat {remote} 2>/dev/null").replace("\r\n", "\n")
+    if existing and not existing.endswith("\n"):
+        existing += "\n"
+    line = f"{combo}~{hold:.2f}\n" if hold != 0.15 else f"{combo}\n"
+    with tempfile.NamedTemporaryFile("wb", suffix=".txt", delete=False) as tf:
+        tf.write((existing + line).encode("utf-8"))
+        local = tf.name
+    try:
+        dev.run("file", "send", local, remote, timeout=30)
+    finally:
+        Path(local).unlink(missing_ok=True)
+
+
 def run_steps(dev: Device, steps: list[dict], *, sleep=time.sleep, log=print,
-              capture_fn=None, stats_fn=None) -> list[dict]:
+              capture_fn=None, stats_fn=None, pad_fn=None) -> list[dict]:
     """Run a validated route's steps and return what happened, with a timestamp per step. A tap
     keeps the foreground guard from execute_taps; assert_screen fails the route when the picture
     is not there, which is the difference between "the route ran" and "we reached a playable scene"."""
@@ -658,6 +680,12 @@ def run_steps(dev: Device, steps: list[dict], *, sleep=time.sleep, log=print,
                 dev.key(code)
                 if k + 1 < times:
                     sleep(gap)
+        elif "pad" in step:
+            combo = step["pad"].strip()
+            hold = float(step.get("hold", 0.25))
+            if not pad_fn:
+                raise RouteError(f"route step {i}: pad input {combo!r} requires a game title")
+            pad_fn(combo, hold)
         elif "mark" in step:
             log(f"  route mark: {step['mark']} at {at}")
         elif "assert_screen" in step:
@@ -1013,12 +1041,13 @@ def judge(run: RunLog, crash: dict, process_gone: bool, was_running: bool, stall
         if run.frames:
             detail += f" (last sample {run.frames[-1].fps:.0f} fps)"
         return {"state": "stalled", "why": detail, "fps": run.best_fps}
+    if process_gone:
+        detail = (f"process gone after {len(run.frames)} fps sample(s) with no crash report"
+                  if run.frames else "process gone with no fps samples and no crash report")
+        return {"state": "exited", "why": detail, "fps": run.best_fps}
     if run.frames:
         return {"state": "played", "why": f"{len(run.frames)} fps samples, best {run.best_fps:.0f} fps, "
                                            f"best frame {run.best_frame_ms:.1f} ms", "fps": run.best_fps}
-    if process_gone:
-        return {"state": "exited", "why": "process gone with no fps samples and no crash report",
-                "fps": 0.0}
     if was_running or run.started:
         return {"state": "running", "why": "no fps samples yet", "fps": 0.0}
     return {"state": "unknown", "why": "no process, no frames, no crash report", "fps": 0.0}
@@ -1226,7 +1255,9 @@ def cmd_verify(dev: Device, args) -> int:
             try:
                 route_done = run_steps(dev, route["steps"],
                                        capture_fn=lambda: capture(dev, out.with_suffix(".mark.jpeg")),
-                                       stats_fn=screen_stats, log=print)
+                                       stats_fn=screen_stats,
+                                       pad_fn=lambda combo, hold: send_pad_ctl(dev, tid, combo, hold),
+                                       log=print)
                 print(f"  route {route.get('name') or route_path.stem}: {len(route_done)} step(s) done")
             except RouteError as e:
                 route_error = str(e)

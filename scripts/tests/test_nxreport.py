@@ -1443,3 +1443,52 @@ def test_repro_fails_when_flicker_detected_after_rich_scene(tmp_path, monkeypatc
                               argparse.Namespace(bundle=str(fallback_zip), route=None, seconds=1,
                                                  interval=0.01, out=str(tmp_path / "run-fallback"))) == 0
 
+    # Crash / stall during replay fails even without an old report
+    monkeypatch.setattr(nxreport.nxctl, "cmd_verify", _write_fake_verify(
+        _report_json(verdict="crashed")))
+    assert nxreport.cmd_repro(FakeDevice(alive_value=True),
+                              argparse.Namespace(bundle=str(fallback_zip), route=None, seconds=1,
+                                                 interval=0.01, out=str(tmp_path / "run-crashed"))) == nxreport.nxctl.EXIT_FAIL
+
+    # cmd_crash collects fault_ohos.json and session_events.ndjson, even when crash.txt has 0 faults
+    assert nxreport._parse_fault_ohos(b"not-json") is None
+    assert nxreport._parse_fault_ohos(b"{}") is None
+    assert nxreport._parse_fault_ohos(b"[]") is None
+    fault_ohos_payload = json.dumps([{
+        "appEventInfos": [{
+            "name": "APP_CRASH",
+            "params": {
+                "crash_type": "NativeCrash",
+                "pid": 123,
+                "exception": {
+                    "thread_name": "0x1001 main thr",
+                    "tid": 15949,
+                    "signal": {"signo": 11, "code": 2, "address": "0x607ecc0000"},
+                    "frames": [{"file": "/data/storage/el1/bundle/libs/arm64/libdmhost.so", "pc": "000000000018bc18"}],
+                },
+            },
+        }],
+    }])
+
+    class CrashDev(FakeDevice):
+        def run(self, *args, timeout=60):
+            if args[:2] == ("file", "recv") and args[2].endswith("fault_ohos.json"):
+                Path(args[3]).write_text(fault_ohos_payload, encoding="utf-8")
+                return type("R", (), {"stdout": "", "returncode": 0})()
+            if args[:2] == ("file", "recv") and args[2].endswith("session_events.ndjson"):
+                Path(args[3]).write_text('{"ev":"start"}\n', encoding="utf-8")
+                return type("R", (), {"stdout": "", "returncode": 0})()
+            return super().run(*args, timeout=timeout)
+
+    crash_zip = tmp_path / "with-ohos-fault.nxreport"
+    monkeypatch.setattr(nxreport, "wait_marker", lambda *a, **k: {"ok": True, "files": 1, "bytes": 10})
+    assert nxreport.cmd_crash(CrashDev(crash_text="=== on_crash sig=11 tid=1 n=1 ===\n"),
+                              _crash_args(out=str(crash_zip))) == 0
+    with zipfile.ZipFile(crash_zip) as z:
+        assert "crash/fault_ohos.json" in z.namelist()
+        assert "crash/session_events.ndjson" in z.namelist()
+    assert nxreport.cmd_show(FakeDevice(), argparse.Namespace(bundle=str(crash_zip))) == 0
+    out_show = capsys.readouterr().out
+    assert "hiAppEvent: APP_CRASH sig=11 code=2 addr=0x607ecc0000 thread=0x1001 main thr" in out_show
+    assert "libdmhost.so+0x18bc18" in out_show
+

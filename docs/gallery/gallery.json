@@ -42,7 +42,7 @@
       "title_id": "040041E0212AE000",
       "console": "Switch 2",
       "status": "verified",
-      "verified_on": "2026-12-01 01:02",
+      "verified_on": "2026-12-09 22:25",
       "sdk": "NintendoSDK nnSdk-Generic_20_5_13-Rele (major 20)",
       "modules": "main, sdk (1 program, 2 modules)",
       "shader_chain": "e885e184f677",
@@ -54,7 +54,7 @@
         "mean": 34.8,
         "best_frame_ms": 16.6,
         "samples": 47,
-        "note": "Peak 62 fps at the title transition; the steady 24-26 fps stretch is the menu scene, which is heavier than a race"
+        "note": "Peak 62 fps at the title transition (61 fps / 16.7 ms on 2026-12-09 route verify); steady 24-26 fps in menu and 9-12 fps in race (206 samples, 120s stable)"
       },
       "shots": [
         { "file": "shot_menu.jpeg", "caption": "菜单（24 fps · 43 ms）" },
@@ -63,7 +63,7 @@
         { "file": "shot_3.jpeg", "caption": "菜单 · 稳定输出" }
       ],
       "log": "session.log",
-      "notes": "Switch 2 独占。首次跑通需修 guest_thread_set_handle 的 TSD 槽位错误（OHOS 上 g_keytlr 是槽位号而非 pthread_key_t），以及 dm_alias_size_for 给 S2 分了手机给不了的 128 GB。"
+      "notes": "Switch 2 独占。2026-12-09 完成全流程自动化进赛道验证（L+R + 4×A 进赛道稳态 9–12 fps 跑满 120s）：先后修复 cmd_alloc_slow SEGV_ACCERR、Switch 2 9GB 池按需 64MB 延迟提交、8MB 同步纹理上传与大尺寸 BC 贴图 mip-0 降级（解决 5.46 GB GPU_OVER_LIMIT 强杀）、OHOS 关闭 compute_warm 防 BiSheng 编译器锁死 V.pcache、以及 nvn_piece_record 拦截覆写 OP_END 强退。"
     }
   ]
 }

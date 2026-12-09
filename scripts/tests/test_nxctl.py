@@ -82,6 +82,10 @@ def test_frames_without_a_crash_is_played():
 def test_process_gone_with_nothing_recorded_is_exited_not_played():
     v = nxctl.judge(nxctl.RunLog(), {"present": False}, process_gone=True, was_running=True)
     assert v["state"] == "exited"
+    run = nxctl.parse_hilog("[dm] [vk] fps: 46 frames/s, avg 22.4 ms, max 28.0 ms, 0 slow (>33.3 ms)")
+    v2 = nxctl.judge(run, {"present": False}, process_gone=True, was_running=True)
+    assert v2["state"] == "exited"
+    assert "1 fps sample(s)" in v2["why"]
 
 
 def test_nothing_at_all_is_unknown_not_a_pass():
@@ -1040,7 +1044,7 @@ def test_watch_reports_frames_then_the_verdict(capsys, monkeypatch, tmp_path):
     log = (DEFAULT_LOG
            + "[dm] [RED] NVN unimplemented function called: nvnX\n"
            + "[dm] [RED] NVN unimplemented function called: nvnX\n")
-    dev = FakeDevice(pid="111", pids=["111", "111", ""], log=log)
+    dev = FakeDevice(pid="111", pids=["111", "111"], log=log)
     assert nxctl.cmd_watch(dev, _args(title=TID, seconds=0.2, interval=0.001)) == nxctl.EXIT_OK
     out = capsys.readouterr().out
     assert "fps" in out and "[RED]" in out and "verdict  played" in out
@@ -1479,5 +1483,38 @@ def test_parse_hilog_timing_and_device_telemetry_and_vlm_verify(tmp_path, monkey
     rep = json.loads(out_rep.read_text(encoding="utf-8"))
     assert rep["readings"]["vision"]["vlm"]["state"] == "unconfigured"
     assert rep["readings"]["quality"]["overall"] in ("pass", "warn", "fail")
+
+
+def test_route_pad_combo_validation_and_execution(tmp_path):
+    # Validation checks
+    for bad in (
+        {"steps": [{"pad": ""}]},
+        {"steps": [{"pad": "L+R", "hold": 0}]},
+        {"steps": [{"pad": "L+R", "hold": "bad"}]},
+    ):
+        with pytest.raises(nxctl.RouteError):
+            nxctl.validate_route(bad)
+
+    route = nxctl.validate_route({"steps": [{"pad": "L+R", "hold": 0.25}, {"assert_screen": {"min_colors": 1}}]})
+    sent = []
+    done = nxctl.run_steps(
+        FakeDevice(), route["steps"],
+        capture_fn=lambda: tmp_path / "shot.jpeg",
+        stats_fn=lambda p: {"colors": 100, "mean_luma": 10.0},
+        pad_fn=lambda combo, hold: sent.append((combo, hold)),
+    )
+    assert sent == [("L+R", 0.25)] and done[0]["kind"] == "pad"
+
+    with pytest.raises(nxctl.RouteError, match="requires a game title"):
+        nxctl.run_steps(FakeDevice(), [{"pad": "L+R"}])
+
+    # send_pad_ctl reads existing ctl.txt and sends updated file via hdc file send
+    dev = FakeDevice()
+    dev.shell = lambda cmd, timeout=30: "# header" if "cat " in cmd else ""
+    recorded = []
+    dev.run = lambda *args, timeout=30: recorded.append(args) or type("R", (), {"stdout": "", "returncode": 0})()
+    nxctl.send_pad_ctl(dev, "040041E0212AE000", "L+R", 0.25)
+    assert recorded and recorded[0][0:2] == ("file", "send")
+
 
 

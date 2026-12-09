@@ -107,6 +107,13 @@ jobs:
       - name: Build stripped release libdmhost.so
         run: python3 nx2ohos/nxnative/dm/ohos/build_ohos.py --lib --release
 
+      - name: Generate changelog & release notes
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag || github.ref_name }}"
+          python3 scripts/gen_changelog.py --next-tag "${TAG}"
+          python3 scripts/gen_changelog.py --next-tag "${TAG}" --notes "${TAG}" > "${RUNNER_TEMP}/release_notes.md"
+
       - name: Build unsigned HAP (when OHOS_CLT_URL is configured)
         if: env.OHOS_CLT_URL != ''
         run: |
@@ -154,4 +161,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ runner.temp }}/dist/*
+          body_path: ${{ runner.temp }}/release_notes.md
           generate_release_notes: true

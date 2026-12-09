@@ -259,7 +259,7 @@ S2Arm 的标准动作：拿到新游戏，解包后**起局前**先跑 `ns2_surv
 
 | 顺序 | 事项 | 工作量 | 价值 |
 |---|---|---|---|
-| 1 | 完成当前 Fast Fusion 崩溃修复（`page_writable` / `dladdr` / `fputs` 已修，待验证） | 收尾中 | 直接解 bug |
+| 1 | 完成 Fast Fusion 崩溃、显存强杀与赛道卡死修复，并通过 `nxctl verify --route auto` 进赛道 120s 稳态验证 | ✅ 已完成（2026-12-09） | 直接解 bug |
 | 2 | `dm/compat/` 信号安全审查 + 契约写进 AGENTS.md | 半天 | 防止同类 bug 再犯 |
 | 3 | `scripts/verify_game.py`（启动 + 等待 + 采集 + JSON 报告） | 1 天 | 验证效率 ×10 |
 | 4 | 崩溃路径自检（`[crash-ready]`） | 2 小时 | 下次崩溃不用猜 5 轮 |
