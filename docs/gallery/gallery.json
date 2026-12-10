@@ -7,8 +7,34 @@
     "resolution": "2844 x 1260",
     "hdc": "192.168.2.158:42213"
   },
-  "generated": "2026-12-09",
+  "generated": "2026-12-10",
   "entries": [
+    {
+      "id": "botw",
+      "title": "The Legend of Zelda: Breath of the Wild",
+      "title_id": "01007EF00011E000",
+      "console": "Switch 1",
+      "status": "verified",
+      "verified_on": "2026-12-10 23:23",
+      "sdk": "NintendoSDK nnSdk-20_5_22-Release (major 20)",
+      "modules": "main, subsdk0, sdk (1 program, 3 modules)",
+      "shader_chain": "d593a9e54a01",
+      "guest_as": "0x5df9801000 +0x1160000000 (heap 3.25 GiB + alias 64.00 GiB)",
+      "depth_mode": "near=-w (GL default)",
+      "present": "60 Hz, interval mode game (1920x1080)",
+      "fps": {
+        "peak": 53,
+        "mean": 11.4,
+        "best_frame_ms": 19.3,
+        "samples": 243,
+        "note": "加载与标题转场峰值 53 fps（19.3 ms），初始台地大世界 1080p 稳态 6–7 fps（p50 154–164 ms，连续运行 2700+ 帧无崩溃）；修复前仅 1–2 fps"
+      },
+      "shots": [
+        { "file": "shot_plateau.jpeg", "caption": "初始台地大世界实机画面（1080p · 6–7 fps · 天空散射与悬崖黑块已全部修复）" }
+      ],
+      "log": "session.log",
+      "notes": "Switch 1 实机大世界验证（标题→加载存档→初始台地室外场景，含存档原子提交与完整 1080p 渲染）。2026-12-10 连续修复三项核心问题：① 纹理预算提升至 2048 MB + 按区间 copy-back 与 64 KB 热块池同步，初始台地由 1–2 fps 提升至 6–7+ fps（加载界面由 2 fps 提升至 21–53 fps）；② Vulkan 后端补齐 3D 纹理初始化上传（tex_init_fill），修复 sky.skybin 256×32×16 大气散射查表缺失导致天空发灰偏绿的问题；③ 在 Maleoon GPU 默认启用 DM_VK_SKIP_COARSE_ZPRE，跳过粗糙地形大偏移深度预通（slopeFactor >= 16），彻底消除悬崖底部纯黑三角块、林克脚下黑条与草地黑斑。"
+    },
     {
       "id": "celeste",
       "title": "Celeste",
