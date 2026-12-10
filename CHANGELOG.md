@@ -1,12 +1,14 @@
 # 更新日志 (Changelog)
 
-## v0.3.0 (2026-12-09)
+## v0.3.0 (2026-12-10)
 
 ### 新特性
+- Fast Fusion vk/route fixes, physical gamepad, diag relay KV, auto-changelog, and v0.3.0 prep
 - [ui,nxctl] fix modal/card navigation and update nxnative submodule
 - [eng] add build-hap/release workflows, SDK survey diffing, and C/ArkTS test gates
 - ship UI redesign, seamless game switching, on-device debug reporting & updated docs
 - [eng] AI-first engineering harness, 10-gate CI, and upstream 70ff81975 sync
+- [ohos] Fast Fusion vk fixes, physical gamepad, diag relay, and in-app changelog
 - [ohos] fix exit restartApp, unify dark glass UI, drop gallery, redesign library/detail/settings
 - [ohos] add unsigned/release mkhap, ohosTest suite, NVN RED severity, and shader overlay
 - [ohos] Obsidian Console Glass UI, restartApp game switch, and on-device debug reporting

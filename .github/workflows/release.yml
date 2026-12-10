@@ -42,7 +42,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install test dependencies
-        run: python -m pip install --disable-pip-version-check --no-input pytest pytest-cov lz4
+        run: python -m pip install --disable-pip-version-check --no-input pytest pytest-cov lz4 pillow
 
       - name: Run nxguards + profile parity + porter + scripts tests
         run: |
