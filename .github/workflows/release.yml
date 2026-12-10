@@ -131,7 +131,7 @@ jobs:
           chmod +x "${HVIGOR}"
           export COMMANDLINE_TOOL_HOME="$(dirname "$(dirname "${HVIGOR}")")"
           export DM_HAP_BUILD_DIR="${RUNNER_TEMP}/ohos_build_rel"
-          python3 nx2ohos/nxnative/dm/ohos/mkhap.py --unsigned --mode release --out "${RUNNER_TEMP}/dist"
+          python3 nx2ohos/nxnative/dm/ohos/mkhap.py --unsigned --mode release --lib nx2ohos/nxnative/dm/ohos/out/runtime-release/libdmhost.so --out "${RUNNER_TEMP}/dist"
 
       - name: Package runtime bundle and SHA256SUMS
         run: |
@@ -140,7 +140,7 @@ jobs:
           DIST="${RUNNER_TEMP}/dist"
           STAGE="${RUNNER_TEMP}/stage/nxohos-runtime-${TAG}"
           mkdir -p "${DIST}" "${STAGE}/lib"
-          cp nx2ohos/nxnative/dm/ohos/out/runtime/libdmhost.so "${STAGE}/lib/libdmhost.so"
+          cp nx2ohos/nxnative/dm/ohos/out/runtime-release/libdmhost.so "${STAGE}/lib/libdmhost.so"
           cp -r nx2ohos/nxnative/dm/ohos/hap "${STAGE}/hap"
           cp nx2ohos/nxnative/dm/ohos/mkhap.py "${STAGE}/mkhap.py"
           cp -r nx2ohos/porter "${STAGE}/porter"
@@ -148,7 +148,7 @@ jobs:
           cp nx2ohos/nxnative/dm/tools/pack_server.py "${STAGE}/pack_server.py"
           cp -r scripts "${STAGE}/scripts"
           tar -czf "${DIST}/nxohos-runtime-${TAG}.tar.gz" -C "${RUNNER_TEMP}/stage" "nxohos-runtime-${TAG}"
-          cp nx2ohos/nxnative/dm/ohos/out/runtime/libdmhost.so "${DIST}/libdmhost.so"
+          cp nx2ohos/nxnative/dm/ohos/out/runtime-release/libdmhost.so "${DIST}/libdmhost.so"
           (cd "${DIST}" && sha256sum * > SHA256SUMS.txt)
 
       - name: Upload release artifacts
