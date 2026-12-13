@@ -1,5 +1,13 @@
 # 更新日志 (Changelog)
 
+## v0.6.1 (2026-12-14)
+
+### 新特性
+- [ohos] set nx2ohos app name/icon and sync versionName from DM_RELEASE_TAG
+
+### 问题修复
+- [release] sync HAP versionName from tag and fetch full git history for release notes
+
 ## v0.6.0 (2026-12-14)
 
 ### 新特性
@@ -13,7 +21,9 @@
 - record two Fire Emblem Fortune's Weave Mac runs (PR #4053)
 
 ### 工程与维护
+- [release] prepare v0.6.0
 - nxnative: fix TotK 3D ASTC dirty upload and BC4 ReadTexels
+- [hap] update embedded changelog.json for v0.6.0
 - vk/ohos: wire tex_dirty_upload and storage ReadTexels for TotK 3D textures
 - gfx/vk: supply bank 27 (DMSH_SBLEN_BANK) storage buffer length table
 - games/picross-s9: register PICROSS S9 1.0.0
