@@ -67,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
 
         # Copy the exact C sources and minimal headers into ASCII staging so -I / source paths stay ASCII.
         shutil.copy2(NESTED / "dm" / "host" / "dm.h", inc / "dm.h")
+        shutil.copy2(NESTED / "dm" / "host" / "arm32.h", inc / "arm32.h")
         shutil.copy2(NESTED / "dm" / "compat" / "include" / "TargetConditionals.h", inc / "TargetConditionals.h")
         shutil.copy2(NESTED / "dm" / "host" / "game_profile_rt.c", work / "game_profile_rt.c")
         shutil.copy2(HERE / "t_ohos_host_units.c", work / "t_ohos_host_units.c")
