@@ -195,23 +195,23 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <p class="lede">
     这个项目把 Switch 游戏以原生方式移植到 HarmonyOS。列表区分两件事：
     <b>引擎有它的配置</b>，和<b>它真的在这台设备上跑起来过</b>——只有后者算 Verified，有画面、有帧率、有日志。
-    其余 635 个 profile 是「有配置但还没跑过」，不当作能运行。
+    其余 655 个 profile 是「有配置但还没跑过」，不当作能运行。
   </p>
 
   <div class="stats">
-    <div class="stat hi"><div class="k">已验证</div><div class="v">3</div></div>
-    <div class="stat"><div class="k">总条目</div><div class="v">638</div></div>
-    <div class="stat s2stat"><div class="k">Switch 2</div><div class="v">48 <small>/ 1 已验证</small></div></div>
-    <div class="stat"><div class="k">Switch 1</div><div class="v">590</div></div>
+    <div class="stat hi"><div class="k">已验证</div><div class="v">4</div></div>
+    <div class="stat"><div class="k">总条目</div><div class="v">659</div></div>
+    <div class="stat s2stat"><div class="k">Switch 2</div><div class="v">49 <small>/ 1 已验证</small></div></div>
+    <div class="stat"><div class="k">Switch 1</div><div class="v">610</div></div>
     <div class="stat hi"><div class="k">最高帧率</div><div class="v">62 <small>fps</small></div></div>
-    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-10 23:23</div></div>
+    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-14 01:36</div></div>
   </div>
 
   <div class="filters">
     <div class="field"><input id="q" type="search" placeholder="搜索游戏名或 Title ID" autocomplete="off"></div>
-    <button type="button" class="chip" data-fv="Verified">Verified<b>3</b></button><button type="button" class="chip" data-fv="Profile only">Profile only<b>635</b></button>
-    <button type="button" class="chip cons-chip" data-fc="Switch 2">Switch 2<b>48</b></button>
-    <button type="button" class="chip cons-chip" data-fc="Switch 1">Switch 1<b>590</b></button>
+    <button type="button" class="chip" data-fv="Verified">Verified<b>4</b></button><button type="button" class="chip" data-fv="Profile only">Profile only<b>655</b></button>
+    <button type="button" class="chip cons-chip" data-fc="Switch 2">Switch 2<b>49</b></button>
+    <button type="button" class="chip cons-chip" data-fc="Switch 1">Switch 1<b>610</b></button>
     <button class="reset" id="reset" type="button">清除筛选</button>
     <span class="count" id="count"></span>
   </div>
@@ -284,6 +284,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK nnSdk-20_5_22-Release (major 20)</span><span class="kv"><b>链</b>d593a9e54a01</span><span class="kv"><b>AS</b>0x5df9801000 +0x1160000000 (heap 3.25 GiB + alias 64.00 GiB)</span><span class="kv"><b>深度</b>near=-w (GL default)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game (1920x1080)</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span><span class="kv"><b>补丁</b>rewriter</span></div>
     <p class="note">Switch 1 实机大世界验证（标题→加载存档→初始台地室外场景，含存档原子提交与完整 1080p 渲染）。2026-12-10 连续修复三项核心问题：① 纹理预算提升至 2048 MB + 按区间 copy-back 与 64 KB 热块池同步，初始台地由 1–2 fps 提升至 6–7+ fps（加载界面由 2 fps 提升至 21–53 fps）；② Vulkan 后端补齐 3D 纹理初始化上传（tex_init_fill），修复 sky.skybin 256×32×16 大气散射查表缺失导致天空发灰偏绿的问题；③ 在 Maleoon GPU 默认启用 DM_VK_SKIP_COARSE_ZPRE，跳过粗糙地形大偏移深度预通（slopeFactor &gt;= 16），彻底消除悬崖底部纯黑三角块、林克脚下黑条与草地黑斑。; 加载与标题转场峰值 53 fps（19.3 ms），初始台地大世界 1080p 稳态 6–7 fps（p50 154–164 ms，连续运行 2700+ 帧无崩溃）；修复前仅 1–2 fps</p>
+  </td>
+</tr>
+<tr data-tier="Verified" data-cons="Switch 1" data-name="the legend of zelda: tears of the kingdom" data-id="0100F2C0115B6000" data-plat="Mac iPhone iPad">
+  <td class="c-game">
+    <div class="gname">The Legend of Zelda: Tears of the Kingdom</div>
+    <code class="gid">0100F2C0115B6000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Verified">Verified</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">61 fps · 16.9 ms<br><span class="sub">均 7.5 fps</span></td>
+  <td class="c-when">2026-12-14 01:36</td>
+  <td class="c-shot"><a class="thumb" href="../gallery/totk/shot_ingame.jpeg" target="_blank" rel="noopener" title="海拉鲁城堡地下 3D 实机画面（岩壁、火把暖光、石阶/石柱 PBR 粗糙度与林克/塞尔达模型渲染正常）"><img src="../gallery/totk/shot_ingame.jpeg" alt="" loading="lazy"><span class="shot-n">3</span></a></td>
+  <td class="c-gal"><a class="gal" href="../gallery/#0100F2C0115B6000" target="_blank" rel="noopener">查看 <span class="gal-n">3</span> 张</a></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK nnSdk-20_5_22-Release (major 20)</span><span class="kv"><b>链</b>46a3282ac069</span><span class="kv"><b>AS</b>Switch 1 (heap 3.25 GiB + alias 64.00 GiB)</span><span class="kv"><b>深度</b>near=-w (GL default)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game (1920x1080)</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span><span class="kv"><b>补丁</b>rewriter</span></div>
+    <p class="note">Switch 1 实机 3D 场景验证（标题→存档列表→海拉鲁城堡地下洞穴，1.4.3 全量 28,669/28,669 着色器翻译）。2026-12-14 连续修复四项核心渲染问题：① 开启 DM_GAME_RENDER_COND 解决条件清屏把 HDR 场景缓冲抹成全黑的问题；② Vulkan 后端补齐 bank 25 (DMSH_CBSIZE_BANK) 与 bank 27 (DMSH_SBLEN_BANK) 常量段，修复 UI UV 坍缩与对话框文字不可见；③ 接入 tex_dirty_upload（nvn_ft_written + vk_tex_cpu_rewritten）上传 CPU 直写的 121 层 ASTC 纹理数组，彻底消除洞穴岩壁洋红偏色；④ 新增 read_texels_storage 直接从 guest 内存反交错读取 CPU 写入的 BC4 材质，修复石阶与石柱 roughness=0 无火把受光偏黑的问题。; 标题与加载峰值 61 fps（16.9 ms），存档界面 32 fps，海拉鲁城堡地下 3D 洞穴实机稳态 5–6 fps（411 samples，无崩溃）</p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 2" data-name="animal crossing: new horizons – nintendo switch 2 edition" data-id="04006F8002326000" data-plat="Mac">
@@ -636,6 +652,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v262144</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPad</span></div>
     <p class="note"><span class="quote">Switch 2 update `v262144` (the NUP carries no display-version metadata; 14 license-only DLC addons are bundled). Unreal Engine 4.27.2, Nintendo SDK 19.3.5 (Ounce), NVN2 231.16, CRIWARE audio, Oodle, and `NintendoSDK_movie` (`subsdk0`).</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 2" data-name="pikmin 4 – nintendo switch 2 edition" data-id="0400B7C00933A000" data-plat="">
+  <td class="c-game">
+    <div class="gname">Pikmin 4 – Nintendo Switch 2 Edition</div>
+    <code class="gid">0400B7C00933A000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s2">Switch 2</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">P4</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span></div>
+    <p class="note"><span class="quote">The Switch 2 program of [Pikmin 4](../0100B7C00933A000/README.md). Build 2.0.0 (v327680), SDK 21.4.1 built for the Switch 2 (`Ounce`), NVN2. Nintendo EPD / Eighting, Unreal Engine 4.26 (`Carrot4`), Wwise. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 2" data-name="pokemon pokopia" data-id="0400A3A01EE4C000" data-plat="Mac iPhone">
@@ -2924,6 +2956,54 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v720896</span><span class="kv"><b>内存</b>4.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
     <p class="note"><span class="quote">Switch update `4.2.1-b5668` (`v720896`), Brace Yourself Games / Vortex Buffer engine (`WOSApplication`, Lua, `WSP1` archives) with bgfx on Vulkan 1.1, Nintendo SDK `21.4.0`. The [game profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`;</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="crysis 2 remastered" data-id="0100582010AE0000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Crysis 2 Remastered</div>
+    <code class="gid">0100582010AE0000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">C2</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v196608</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span><span class="kv"><b>补丁</b>rewriter</span></div>
+    <p class="note"><span class="quote">Switch, `0100582010AE0000`, update v196608 (1.3.0), Saber&#x27;s CryEngine port, SDK 10.8.0, NVN. Tested with the English language setting on an M4 Pro Mac.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="crysis 3 remastered" data-id="0100CD3010AE2000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Crysis 3 Remastered</div>
+    <code class="gid">0100CD3010AE2000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">C3</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v262144</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span><span class="kv"><b>补丁</b>rewriter</span></div>
+    <p class="note"><span class="quote">Switch, `0100CD3010AE2000`, update v262144 (1.3.0), Saber&#x27;s CryEngine port, SDK 10.8.0, NVN.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="crysis remastered" data-id="0100E66010ADE000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Crysis Remastered</div>
+    <code class="gid">0100E66010ADE000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">CR</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v524288</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span><span class="kv"><b>补丁</b>rewriter</span></div>
+    <p class="note"><span class="quote">Switch, `0100E66010ADE000`, update v524288 (1.8.0), Saber&#x27;s CryEngine port, SDK 10.8.0, NVN.</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="cubic cosmos" data-id="01000500296CA000" data-plat="Mac">
@@ -6158,6 +6238,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.10 (`v65536`) over the base game. Level-5&#x27;s engine uses NVN through Nintendo SDK 11.4.3 and CRIWARE for audio and movies. The game boots with `main` and `sdk` and sets NVN depth to near = 0.</span></p>
   </td>
 </tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="ni no kuni wrath of the white witch" data-id="0100E5600D446000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Ni no Kuni Wrath of the White Witch</div>
+    <code class="gid">0100E5600D446000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">NN</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v131072</span><span class="kv"><b>内存</b>4.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">Switch update 1.0.2 (v131072), SDK 9.3.1. The game uses the ARM32 build of the engine (`nino_ee_lumped.nss`), the multimedia module and NVN. The profile selects ahead-of-time AArch64 translation with `arch 32`. The base release (1.0.0) was checked for the timi</span></p>
+  </td>
+</tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="nier:automata the end of yorha edition" data-id="010056B015FE8000" data-plat="Mac iPhone">
   <td class="c-game">
     <div class="gname">NieR:Automata The End of YoRHa Edition</div>
@@ -6750,6 +6846,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note"><span class="quote">Update 1.1.0 (`v196608`) uses Nintendo SDK 5.5.0 and Unity 2017.4.8f1 IL2CPP with FMOD. The [game profile](game.tsv) loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. The standard 4 GiB layout for a game with no NPDM system resource fits the 3.14 GiB boot</span></p>
   </td>
 </tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s" data-id="0100BA0003EEA000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Picross S</div>
+    <code class="gid">0100BA0003EEA000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v524288</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.6.1 (`v524288`). It uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 13.3.2.</span></p>
+  </td>
+</tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s capcom classics edition" data-id="01009AD023F90000" data-plat="Mac">
   <td class="c-game">
     <div class="gname">PICROSS S CAPCOM CLASSICS edition</div>
@@ -6764,6 +6876,166 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v196608</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
     <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.0.3 (`v196608`). It uses Unity 6000.0.52f1 IL2CPP, FMOD and NVN 55.15 from Nintendo SDK 20.5.14. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s genesis &amp; master system edition" data-id="010089701567A000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Picross S GENESIS &amp; Master System edition</div>
+    <code class="gid">010089701567A000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v65536</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.1.0 (`v65536`). It uses Unity 2019.4.8f1 IL2CPP, FMOD and NVN with Nintendo SDK 10.4.1. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk` without game-specific patches.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s snk classics ＆ neogeo edition" data-id="0100122023706000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">PICROSS S SNK CLASSICS ＆ NEOGEO edition</div>
+    <code class="gid">0100122023706000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v196608</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.0.3 (`v196608`). It uses Unity 6000.0.52f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 20.5.14. The game loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s+" data-id="0100D7B01AE58000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Picross S+</div>
+    <code class="gid">0100D7B01AE58000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers Switch 1.0.0 (`v0`). It uses Unity 2021.3.30f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 16.2.0.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s2" data-id="0100C9600A88E000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Picross S2</div>
+    <code class="gid">0100C9600A88E000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v458752</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.5.2 (`v458752`). The game uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 13.3.2.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s4" data-id="0100C250115DC000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Picross S4</div>
+    <code class="gid">0100C250115DC000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v589824</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.4.1 (`v589824`). It uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 13.3.2. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk` without game-specific patches.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s5" data-id="0100AC30133EC000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Picross S5</div>
+    <code class="gid">0100AC30133EC000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v524288</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.3.1 (`v524288`). It uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 13.3.2.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s6" data-id="010025901432A000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Picross S6</div>
+    <code class="gid">010025901432A000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v393216</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.3.1 (`v393216`). It uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 13.3.2.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s7" data-id="01009B2016104000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Picross S7</div>
+    <code class="gid">01009B2016104000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v131072</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.2.0 (`v131072`). The game uses Unity 2019.4.29f1 IL2CPP, FMOD and NVN on Nintendo SDK 12.3.6.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s8" data-id="01002CE017D26000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Picross S8</div>
+    <code class="gid">01002CE017D26000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers the Switch base game 1.0.0 (`v0`). It uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN on Nintendo SDK 13.3.2.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="picross s9" data-id="010021A0197BA000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Picross S9</div>
+    <code class="gid">010021A0197BA000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">PS</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) registers the Switch base game 1.0.0 (`v0`). It uses Unity 2019.4.40f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 14.3.0.</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="pikmin 3 deluxe" data-id="0100F4C009322000" data-plat="Mac">
@@ -8158,6 +8430,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note"><span class="quote">Switch update 1.01 (`v65536`), Obsidian&#x27;s Onyx engine, SDK 4.5.0 and NVN. Tested on an Apple M6 with macOS 27.2.1 through the opening movies, the title menu, character creation and the first bedroom scene. The patched game runs at 60 fps in the bedroom. The ba</span></p>
   </td>
 </tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="spelunker hd deluxe" data-id="010042B015582000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Spelunker HD Deluxe</div>
+    <code class="gid">010042B015582000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">SH</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [game profile](game.tsv) covers the Switch base release 1.0.0 (`v0`). It uses Unity 2019.4.21f1 (IL2CPP), FMOD, Nintendo SDK 10.4.1 and NVN. The game imports the movie module (`subsdk0`) alongside `sdk`. No game-specific code patches are needed.</span></p>
+  </td>
+</tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="spelunky 2" data-id="01007EC013ABC000" data-plat="Mac">
   <td class="c-game">
     <div class="gname">Spelunky 2</div>
@@ -8398,6 +8686,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note"><span class="quote">Update 1.0.3 (v131072) over the base game, SDK 20.5.17 (the same SDK generation as Breath of the Wild and Tears of the Kingdom). M2&#x27;s ADV engine (`advengine`, m2lib, the E-mote player for the animated characters) on NVN. Modules `main`, `subsdk0` (the SDK&#x27;s mo</span></p>
   </td>
 </tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="stella of the end" data-id="01007200201C8000" data-plat="Mac iPad">
+  <td class="c-game">
+    <div class="gname">Stella of The End</div>
+    <code class="gid">01007200201C8000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">SO</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>内存</b>3.50 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPad</span></div>
+    <p class="note"><span class="quote">Key / Visual Arts visual novel, SDK 18.3.2, base game 1.0.0 (v0). Luca System engine on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie 18.3.2), and `sdk` (nnSdk 18.3.2). Verified by the contributor on Apple Silicon Mac (M4 Max, macOS 27.2) and iPad Air M2 (</span></p>
+  </td>
+</tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="stitch." data-id="010025801CEA8000" data-plat="Mac iPhone">
   <td class="c-game">
     <div class="gname">stitch.</div>
@@ -8540,6 +8844,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v131072</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
     <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.0.2 (`v131072`). It uses Unity 6000.3.0b6 IL2CPP, FMOD and NVN 55.15 from Nintendo SDK 20.5.21. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="summer pockets reflection blue" data-id="0100273013ECA000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Summer Pockets REFLECTION BLUE</div>
+    <code class="gid">0100273013ECA000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">SP</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v65536</span><span class="kv"><b>内存</b>3.50 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">Key / Visual Arts visual novel, SDK 10.8.2, update 1.0.1 (v65536). Luca System engine on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie 10.8.2), and `sdk` (nnSdk 10.8.2). Shares engine architecture and host requirements with [Stella of The End](../010072002</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="super bomberman r 2" data-id="0100B87017D94000" data-plat="Mac">
@@ -8958,6 +9278,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note"><span class="quote">Switch update 2.1.1 (`v2228224`) uses Super Evil Megacorp&#x27;s engine, Nintendo SDK 17.5.0, NVN and FMOD. The title screen calls it the 2.1.0 Shell Squad Update. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`.</span></p>
   </td>
 </tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="terraria" data-id="0100E46006708000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">Terraria</div>
+    <code class="gid">0100E46006708000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">T</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v1638400</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) covers Switch update 4.6.0 (`v1638400`) over the base game. Unity 2021.3.44f1 uses IL2CPP, FMOD and NVN with Nintendo SDK 18.3.5. The movie decoder is in `subsdk0`. The rewriter also collects `Plugins/GNS_Wrapper.nro` through the game&#x27;s</span></p>
+  </td>
+</tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="tethergeist" data-id="0100B05026436000" data-plat="Mac">
   <td class="c-game">
     <div class="gname">TetherGeist</div>
@@ -9180,22 +9516,6 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 subsdk1 sdk</span><span class="kv"><b>构建</b>v65536</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>3.25 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone</span></div>
     <p class="note"><span class="quote">Update 1.0.1 (v65536) over the base game, SDK 11.4.0. Nintendo&#x27;s Wii-era engine, ported by Tantalus, on NVN. Modules `main`, `subsdk0` (GLSLC, NVN&#x27;s runtime shader compiler), `subsdk1` (NintendoSDK_movie) and `sdk`. Tested on the Mac only, from a new game thro</span></p>
-  </td>
-</tr>
-<tr data-tier="Profile only" data-cons="Switch 1" data-name="the legend of zelda: tears of the kingdom" data-id="0100F2C0115B6000" data-plat="Mac iPhone iPad">
-  <td class="c-game">
-    <div class="gname">The Legend of Zelda: Tears of the Kingdom</div>
-    <code class="gid">0100F2C0115B6000</code>
-  </td>
-  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
-  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
-  <td class="c-fps">—</td>
-  <td class="c-when">—</td>
-  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">TL</span></td>
-  <td class="c-gal"><span class="gal-none">—</span></td>
-  <td class="c-notes">
-    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v720896</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span><span class="kv"><b>补丁</b>rewriter</span></div>
-    <p class="note"><span class="quote">Update 1.4.3 (v720896) over the base game, SDK 20.5.22. Nintendo EPD&#x27;s engine (sead / agl / gsys, NintendoWare G3d2 / Ui2d / Vfx2, Havok) on NVN. Modules `main`, `subsdk0` (the movie library) and `sdk`; `subsdk0` and `sdk` are the same builds as Breath of the </span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="the lego® ninjago® movie video game" data-id="01007FC00206E000" data-plat="Mac">
@@ -10172,6 +10492,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v131072</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>4.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
     <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.2 (`v131072`) over the supplied base game. It uses id Tech 6 with Havok, Wwise, Bink 2 and NVN on Nintendo SDK 4.4.0. The host loads `main` and `sdk`.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="world of final fantasy maxima" data-id="010072000BD32000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">WORLD OF FINAL FANTASY MAXIMA</div>
+    <code class="gid">010072000BD32000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">WO</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 subsdk1 sdk</span><span class="kv"><b>构建</b>v65536</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>4.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">The [profile](game.tsv) covers update 1.0.1 (`v65536`) on Nintendo SDK 4.5.0. The game loads GLSLC (`subsdk0`) and NintendoSDK_movie (`subsdk1`) alongside `main` and `sdk`. It requests no system resource in its NPDM.</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="wrc generations - the fia wrc official game" data-id="0100041018810000" data-plat="Mac">

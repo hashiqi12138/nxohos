@@ -14,14 +14,14 @@
 <br />
 [![Platform](https://img.shields.io/badge/HarmonyOS_NEXT_%7C_OpenHarmony-ARM64-0A59F7?style=flat-square)](https://hashiqi12138.github.io/nxohos/)
 [![Dual Arch](https://img.shields.io/badge/Architecture-Switch_1_%2B_Switch_2_(Ounce)-7C3AED?style=flat-square)](https://hashiqi12138.github.io/nxohos/list/)
-[![Profiles](https://img.shields.io/badge/Game_Profiles-506_(474_S1_%2F_32_S2)-0D9488?style=flat-square)](https://hashiqi12138.github.io/nxohos/list/)
-[![Verified](https://img.shields.io/badge/Hardware_Verified-Fast_Fusion_62_fps-16A34A?style=flat-square)](https://hashiqi12138.github.io/nxohos/gallery/)
+[![Profiles](https://img.shields.io/badge/Game_Profiles-659_(610_S1_%2F_49_S2)-0D9488?style=flat-square)](https://hashiqi12138.github.io/nxohos/list/)
+[![Verified](https://img.shields.io/badge/Hardware_Verified-4_Games_(TotK_%C2%B7_BotW_%C2%B7_Celeste_%C2%B7_Fast_Fusion)-16A34A?style=flat-square)](https://hashiqi12138.github.io/nxohos/gallery/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)](LICENSE)
 
 <br />
 
 **[项目主页](https://hashiqi12138.github.io/nxohos/)** &nbsp;·&nbsp;
-**[兼容列表 (506 款)](https://hashiqi12138.github.io/nxohos/list/)** &nbsp;·&nbsp;
+**[兼容列表 (659 款)](https://hashiqi12138.github.io/nxohos/list/)** &nbsp;·&nbsp;
 **[真机验证画廊](https://hashiqi12138.github.io/nxohos/gallery/)** &nbsp;·&nbsp;
 **[协作团队](https://hashiqi12138.github.io/nxohos/team/)** &nbsp;·&nbsp;
 **[下载 Releases](https://github.com/hashiqi12138/nxohos/releases)**
@@ -52,8 +52,8 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 
 | 指标 | 当前实况 |
 |---|---|
-| **已收录游戏 Profile** | **506 款**（Switch 1：**474** 款 · Switch 2：**32** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
-| **最新真机认证（Switch 1）** | **塞尔达传说：旷野之息**（`01007EF00011E000`）— 初始台地 1080p 大世界稳态 **6–7 fps**（加载峰值 **53 fps / 19.3 ms**，连续 2700+ 帧无崩溃），已修复大世界 1–2 fps 卡顿、3D 天空散射发灰偏绿与悬崖底部纯黑三角块；**Celeste（蔚蓝）**（`01002B30028F6000`）— 峰值 **61 fps** · 第一章实机 **36 fps** 零闪烁（`200/200` 稳定帧），见 [复盘与验证记录](nx2ohos/docs/ohos/POSTMORTEM-2026-12-09-CelesteFlickerDirtyRelease.md) |
+| **已收录游戏 Profile** | **659 款**（Switch 1：**610** 款 · Switch 2：**49** 款 · 真机认证：**4** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
+| **最新真机认证（Switch 1）** | **塞尔达传说：王国之泪**（`0100F2C0115B6000`）— 1.4.3 全量 28,669 着色器翻译，标题/加载峰值 **61 fps / 16.9 ms**、存档界面 **32 fps**、海拉鲁城堡地下 3D 洞穴实机稳态 **5–6 fps**（已修复黑屏清屏、UI/对话框文字、`tex_dirty_upload` 岩壁洋红偏色及 BC4 `ReadTexels` 石柱/石阶无受光）；**塞尔达传说：旷野之息**（`01007EF00011E000`）— 初始台地 1080p 大世界稳态 **6–7 fps**（加载峰值 **53 fps / 19.3 ms**，连续 2700+ 帧无崩溃）；**Celeste（蔚蓝）**（`01002B30028F6000`）— 峰值 **61 fps** · 第一章实机 **36 fps** 零闪烁（`200/200` 稳定帧），见 [复盘与验证记录](nx2ohos/docs/ohos/POSTMORTEM-2026-12-09-CelesteFlickerDirtyRelease.md) |
 | **最新真机认证（Switch 2）** | **Fast Fusion**（`040041E0212AE000`）— 峰值 **62 fps** · 最佳帧时 **16.6 ms** · 均帧 **34.8 fps**（2026-12-09 已通过 `L+R` + 4×`A` 全流程进赛道 120s 稳态验证，赛道 **9–12 fps** 无崩溃/无强杀） |
 | **早期真机基线（Switch 1）** | **塞尔达传说：旷野之息**（`01007EF00011E000`）— 早期 Shrine 室内实机出图 **11 fps / 104.7 ms**，见 [G1.6 验证记录](ohos-port/docs/verify/G1.6-BOTW.md) |
 | **测试硬件平台** | **HUAWEI Pura 70 Pro+**（Kirin 9010 / Maleoon 910 GPU / HarmonyOS 7.0.0.111 / API 26） |
@@ -65,13 +65,13 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://hashiqi12138.github.io/nxohos/gallery/#040041E0212AE000">
-        <img src="docs/gallery/fastfusion/shot_1.jpeg" alt="Fast Fusion · Switch 2 鸿蒙真机运行" />
+      <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100F2C0115B6000">
+        <img src="docs/gallery/totk/shot_ingame.jpeg" alt="塞尔达传说：王国之泪 · 海拉鲁城堡地下 3D 洞穴鸿蒙真机实拍" />
       </a>
       <p align="center">
-        <strong>Fast Fusion（Switch 2 独占）</strong><br />
-        峰值 <code>62 fps</code> · 最佳帧时 <code>16.6 ms</code> · Pura 70 Pro+ / Maleoon 910<br />
-        <a href="https://hashiqi12138.github.io/nxohos/gallery/#040041E0212AE000">查看 4 张高清实拍与原始日志 ↗</a>
+        <strong>塞尔达传说：王国之泪（Switch 1 实机认证）</strong><br />
+        峰值 <code>61 fps</code> · 存档界面 <code>32 fps</code> · 3D 洞穴光照、UI 文字与 PBR 粗糙度全部正常<br />
+        <a href="https://hashiqi12138.github.io/nxohos/gallery/#0100F2C0115B6000">查看 3 张高清实拍与原始日志 ↗</a>
       </p>
     </td>
     <td width="50%" valign="top">
@@ -87,6 +87,16 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <a href="https://hashiqi12138.github.io/nxohos/gallery/#040041E0212AE000">
+        <img src="docs/gallery/fastfusion/shot_1.jpeg" alt="Fast Fusion · Switch 2 鸿蒙真机运行" />
+      </a>
+      <p align="center">
+        <strong>Fast Fusion（Switch 2 独占）</strong><br />
+        峰值 <code>62 fps</code> · 最佳帧时 <code>16.6 ms</code> · 赛道 120s 稳态 <code>9–12 fps</code><br />
+        <a href="https://hashiqi12138.github.io/nxohos/gallery/#040041E0212AE000">查看 4 张高清实拍与原始日志 ↗</a>
+      </p>
+    </td>
+    <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#01002B30028F6000">
         <img src="docs/gallery/celeste/shot_gameplay.jpeg" alt="Celeste · Switch 1 第一章鸿蒙真机实拍" />
       </a>
@@ -94,13 +104,6 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
         <strong>Celeste（Switch 1 实机认证）</strong><br />
         峰值 <code>61 fps</code> · 均帧 <code>44.0 fps</code> · 第一章实机 <code>36 fps</code> 零闪烁<br />
         <a href="nx2ohos/docs/ohos/POSTMORTEM-2026-12-09-CelesteFlickerDirtyRelease.md">阅读闪烁根因排查与修复复盘 ↗</a>
-      </p>
-    </td>
-    <td width="50%" valign="top">
-      <img src=".screenshots/release-0.2-library.jpeg" alt="nx2ohos ArkTS 游戏库与局域网 .nxpk 增量下载" />
-      <p align="center">
-        <strong>单宿主 ArkTS 游戏库前端</strong><br />
-        状态自检（可运行 / 不完整 / 已锁定）· 局域网 HTTP 断点续传与 <code>stamp</code> 增量更新
       </p>
     </td>
   </tr>
@@ -229,7 +232,7 @@ nxohos/
 │   │       ├── host/              # Horizon OS HLE、loader、运行时 profile
 │   │       ├── gfx/               # NVN/NVN2 模拟与 Vulkan SPIR-V 重放后端
 │   │       ├── compat/            # POSIX / Darwin 兼容层与信号安全崩溃处理
-│   │       ├── games/<title_id>/  # 506 款 Switch 1 & Switch 2 游戏配置
+│   │       ├── games/<title_id>/  # 659 款 Switch 1 & Switch 2 游戏配置
 │   │       └── ohos/              # 鸿蒙平台层（NAPI / Present / OHAudio / ArkTS HAP / 27 补丁）
 │   ├── porter/                    # python -m porter 一键静态重写与打包流水线
 │   └── docs/ohos/                 # 构建、设备调试、数据分发与已知问题手册
@@ -260,8 +263,9 @@ nxohos/
 | **M1 / P1** | 每日上游同步、4 道 CI 门禁、虚拟手柄与设置页、崩溃归档闭环 | ✅ 已完成 |
 | **P2.1–P2.2 / P4.1** | 单宿主通用 HAP（~3–5 MB）+ `.nxpk` 流式导入/局域网下载 + Obsidian Console Glass 游戏库与媒体画廊 | ✅ 已完成 |
 | **生命周期 & 端侧诊断** | 异步 `prepareExit` + `restartApp` 多游戏无缝切换；`host.log` 环形 Tee、崩溃恢复卡、3 模式 `DiagHud`、`.nxreport.zip` 与 `D-XXXX` 上报闭环 | ✅ 已完成 |
-| **Switch 2 (Ounce)** | 双架构内存与 TSD 槽位适配，*Fast Fusion* 真机跑通 62 fps 峰值 | ✅ 首个真机验证 |
-| **P2.3–P2.7** | 存档导入/导出体验完善、蓝牙/USB 实体手柄、Top-5 真机验证 | ⏳ 进行中 |
+| **Switch 2 (Ounce)** | 双架构内存与 TSD 槽位适配，*Fast Fusion* 真机跑通 62 fps 峰值、赛道 120s 稳态 | ✅ 已验证 |
+| **Top-5 真机验证与 3D 图形攻关** | 完成 **4 款真机认证**（*王国之泪*、*旷野之息*、*Celeste*、*Fast Fusion*）；补齐 `DM_GAME_RENDER_COND`、Vulkan `bank 25/27`、`tex_dirty_upload`、`read_texels_storage`、`tex_init_fill` 与实体手柄接入 | ✅ 持续推进（4/5） |
+| **P2.3–P2.7** | 存档导入/导出体验完善、蓝牙/USB 实体手柄与自动化回归路由覆盖（已含 BotW / TotK / Celeste / Fast Fusion） | ⏳ 进行中 |
 | **P3** | 60 fps 推进、Vulkan 管线缓存持久化、超分（NDSR / FSR）、过场视频解码 | ⬜ 规划中 |
 
 ---

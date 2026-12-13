@@ -623,7 +623,7 @@ footer {
       <div class="cta-row">
         <a class="btn cta-primary" href="list/">
           <span>探索兼容列表</span>
-          <span id="cta-count" style="opacity:.88;font-family:var(--mono);font-size:12.5px">(506)</span>
+          <span id="cta-count" style="opacity:.88;font-family:var(--mono);font-size:12.5px">(659)</span>
         </a>
         <a class="btn" href="gallery/">查看真机验证画廊</a>
         <a class="btn" href="https://github.com/hashiqi12138/nxohos" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
@@ -657,7 +657,7 @@ footer {
   <div class="kpi-grid" aria-label="核心指标">
     <div class="kpi hi-blue">
       <div class="k">游戏 Profile</div>
-      <div class="v" id="kpi-total">506</div>
+      <div class="v" id="kpi-total">659</div>
       <div class="sub" id="kpi-split">Switch 1: 474 · Switch 2: 32</div>
     </div>
     <div class="kpi hi-emerald">
@@ -776,8 +776,49 @@ footer {
     <div class="section-eyebrow">Hardware Proof · 真机实证</div>
     <h2 class="section-title">真机实测画面，拒绝口头兼容率</h2>
     <p class="section-desc">
-      所有 <b>Verified</b> 条目均附带鸿蒙真机实拍截图、逐帧采样统计与原始运行日志。未在真机测过的 505 个配置如实标为 <b>Profile only</b>。
+      所有 <b>Verified</b> 条目均附带鸿蒙真机实拍截图、逐帧采样统计与原始运行日志。未在真机测过的 655 个配置如实标为 <b>Profile only</b>。
     </p>
+
+    <div class="proof-box" style="margin-bottom:20px">
+      <div class="proof-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <strong style="font-size:18px">The Legend of Zelda: Tears of the Kingdom</strong>
+            <span class="badge">Switch 1</span>
+            <span class="badge ok">已验证 · 61 fps 峰值</span>
+            <code style="font:12px var(--mono);color:var(--muted)">0100F2C0115B6000</code>
+          </div>
+          <div style="margin-top:4px;font-size:13px;color:var(--muted)">
+            NintendoSDK 20.5.22 · 标题/加载峰值 61 fps · 存档界面 32 fps · 海拉鲁城堡地下 3D 洞穴 5–6 fps · 411 组采样
+          </div>
+        </div>
+        <a class="nav-btn primary" href="gallery/#0100F2C0115B6000">进入验证画廊 →</a>
+      </div>
+
+      <div class="proof-shots">
+        <a class="proof-shot" href="gallery/#0100F2C0115B6000">
+          <img src="gallery/totk/shot_ingame.jpeg" alt="王国之泪海拉鲁城堡地下 3D 实拍" loading="lazy">
+          <span>海拉鲁城堡地下 3D 洞穴（火把光照与 PBR 粗糙度正常）</span>
+        </a>
+        <a class="proof-shot" href="gallery/#0100F2C0115B6000">
+          <img src="gallery/totk/shot_title.jpeg" alt="王国之泪标题界面实拍" loading="lazy">
+          <span>标题菜单（61 fps 峰值）</span>
+        </a>
+        <a class="proof-shot" href="gallery/#0100F2C0115B6000">
+          <img src="gallery/totk/shot_save.jpeg" alt="王国之泪存档选择界面实拍" loading="lazy">
+          <span>存档选择（32 fps · UI 文字清晰）</span>
+        </a>
+        <a class="proof-shot" href="gallery/#01007EF00011E000">
+          <img src="gallery/botw/shot_plateau.jpeg" alt="旷野之息初始台地大世界实拍" loading="lazy">
+          <span>旷野之息 · 初始台地 1080p 大世界（6–7 fps）</span>
+        </a>
+      </div>
+
+      <div class="proof-foot">
+        <span>测试设备：HUAWEI Pura 70 Pro+ (HBN-AL80) · HarmonyOS 7.0.0.111 · Maleoon 910</span>
+        <a href="gallery/totk/session.log">下载原始 session.log ↗</a>
+      </div>
+    </div>
 
     <div class="proof-box">
       <div class="proof-head">

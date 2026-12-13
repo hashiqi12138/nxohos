@@ -1,0 +1,16 @@
+{
+  "name": "TOTK: Beneath Hyrule Castle",
+  "title": "0100F2C0115B6000",
+  "note": "The in-game sequence verified on the P70 Pro+ (landscape 2844x1260). The library-to-game part is read from the layout, so only the game's title/save/load screens are fixed here.",
+  "steps": [
+    {"wait": 55, "note": "title screen (Continue selected)"},
+    {"tap": [2670, 620], "note": "A on Continue to open save list"},
+    {"wait": 4, "note": "save list (Beneath Hyrule Castle selected)"},
+    {"tap": [2670, 620], "note": "A to select save"},
+    {"wait": 4, "note": "load confirmation"},
+    {"tap": [2670, 620], "note": "A to confirm load"},
+    {"wait": 35, "note": "load into Beneath Hyrule Castle 3D scene"},
+    {"mark": "beneath_hyrule_castle"},
+    {"assert_screen": {"min_colors": 5000, "min_luma": 20, "note": "Beneath Hyrule Castle 3D cave with warm torch lighting, not a black frame"}}
+  ]
+}

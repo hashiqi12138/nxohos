@@ -7,8 +7,36 @@
     "resolution": "2844 x 1260",
     "hdc": "192.168.2.158:42213"
   },
-  "generated": "2026-12-10",
+  "generated": "2026-12-14",
   "entries": [
+    {
+      "id": "totk",
+      "title": "The Legend of Zelda: Tears of the Kingdom",
+      "title_id": "0100F2C0115B6000",
+      "console": "Switch 1",
+      "status": "verified",
+      "verified_on": "2026-12-14 01:36",
+      "sdk": "NintendoSDK nnSdk-20_5_22-Release (major 20)",
+      "modules": "main, subsdk0, sdk (1 program, 3 modules)",
+      "shader_chain": "46a3282ac069",
+      "guest_as": "Switch 1 (heap 3.25 GiB + alias 64.00 GiB)",
+      "depth_mode": "near=-w (GL default)",
+      "present": "60 Hz, interval mode game (1920x1080)",
+      "fps": {
+        "peak": 61,
+        "mean": 7.5,
+        "best_frame_ms": 16.9,
+        "samples": 411,
+        "note": "标题与加载峰值 61 fps（16.9 ms），存档界面 32 fps，海拉鲁城堡地下 3D 洞穴实机稳态 5–6 fps（411 samples，无崩溃）"
+      },
+      "shots": [
+        { "file": "shot_ingame.jpeg", "caption": "海拉鲁城堡地下 3D 实机画面（岩壁、火把暖光、石阶/石柱 PBR 粗糙度与林克/塞尔达模型渲染正常）" },
+        { "file": "shot_title.jpeg", "caption": "标题菜单（Continue / New Game / Options / amiibo 文字清晰渲染）" },
+        { "file": "shot_save.jpeg", "caption": "存档选择界面（Beneath Hyrule Castle · 32 fps）" }
+      ],
+      "log": "session.log",
+      "notes": "Switch 1 实机 3D 场景验证（标题→存档列表→海拉鲁城堡地下洞穴，1.4.3 全量 28,669/28,669 着色器翻译）。2026-12-14 连续修复四项核心渲染问题：① 开启 DM_GAME_RENDER_COND 解决条件清屏把 HDR 场景缓冲抹成全黑的问题；② Vulkan 后端补齐 bank 25 (DMSH_CBSIZE_BANK) 与 bank 27 (DMSH_SBLEN_BANK) 常量段，修复 UI UV 坍缩与对话框文字不可见；③ 接入 tex_dirty_upload（nvn_ft_written + vk_tex_cpu_rewritten）上传 CPU 直写的 121 层 ASTC 纹理数组，彻底消除洞穴岩壁洋红偏色；④ 新增 read_texels_storage 直接从 guest 内存反交错读取 CPU 写入的 BC4 材质，修复石阶与石柱 roughness=0 无火把受光偏黑的问题。"
+    },
     {
       "id": "botw",
       "title": "The Legend of Zelda: Breath of the Wild",

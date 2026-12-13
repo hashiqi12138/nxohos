@@ -185,6 +185,69 @@
    }
   },
   {
+   "id": "0100F2C0115B6000",
+   "name": "The Legend of Zelda: Tears of the Kingdom",
+   "switch2": false,
+   "tier": "Verified",
+   "verified_on": "2026-12-14 01:36",
+   "run": {
+    "id": "totk",
+    "title": "The Legend of Zelda: Tears of the Kingdom",
+    "title_id": "0100F2C0115B6000",
+    "console": "Switch 1",
+    "status": "verified",
+    "verified_on": "2026-12-14 01:36",
+    "sdk": "NintendoSDK nnSdk-20_5_22-Release (major 20)",
+    "modules": "main, subsdk0, sdk (1 program, 3 modules)",
+    "shader_chain": "46a3282ac069",
+    "guest_as": "Switch 1 (heap 3.25 GiB + alias 64.00 GiB)",
+    "depth_mode": "near=-w (GL default)",
+    "present": "60 Hz, interval mode game (1920x1080)",
+    "fps": {
+     "peak": 61,
+     "mean": 7.5,
+     "best_frame_ms": 16.9,
+     "samples": 411,
+     "note": "标题与加载峰值 61 fps（16.9 ms），存档界面 32 fps，海拉鲁城堡地下 3D 洞穴实机稳态 5–6 fps（411 samples，无崩溃）"
+    },
+    "shots": [
+     {
+      "file": "shot_ingame.jpeg",
+      "caption": "海拉鲁城堡地下 3D 实机画面（岩壁、火把暖光、石阶/石柱 PBR 粗糙度与林克/塞尔达模型渲染正常）"
+     },
+     {
+      "file": "shot_title.jpeg",
+      "caption": "标题菜单（Continue / New Game / Options / amiibo 文字清晰渲染）"
+     },
+     {
+      "file": "shot_save.jpeg",
+      "caption": "存档选择界面（Beneath Hyrule Castle · 32 fps）"
+     }
+    ],
+    "log": "session.log",
+    "notes": "Switch 1 实机 3D 场景验证（标题→存档列表→海拉鲁城堡地下洞穴，1.4.3 全量 28,669/28,669 着色器翻译）。2026-12-14 连续修复四项核心渲染问题：① 开启 DM_GAME_RENDER_COND 解决条件清屏把 HDR 场景缓冲抹成全黑的问题；② Vulkan 后端补齐 bank 25 (DMSH_CBSIZE_BANK) 与 bank 27 (DMSH_SBLEN_BANK) 常量段，修复 UI UV 坍缩与对话框文字不可见；③ 接入 tex_dirty_upload（nvn_ft_written + vk_tex_cpu_rewritten）上传 CPU 直写的 121 层 ASTC 纹理数组，彻底消除洞穴岩壁洋红偏色；④ 新增 read_texels_storage 直接从 guest 内存反交错读取 CPU 写入的 BC4 材质，修复石阶与石柱 roughness=0 无火把受光偏黑的问题。"
+   },
+   "profile": {
+    "id": "0100F2C0115B6000",
+    "name": "The Legend of Zelda: Tears of the Kingdom",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v720896",
+    "depth_mode": "",
+    "mem_reserve": 5368709120,
+    "mem_alias": 2550136832,
+    "app_pool": 3444572160,
+    "has_patches": true,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "Update 1.4.3 (v720896) over the base game, SDK 20.5.22. Nintendo EPD's engine (sead / agl / gsys, NintendoWare G3d2 / Ui2d / Vfx2, Havok) on NVN. Modules `main`, `subsdk0` (the movie library) and `sdk`; `subsdk0` and `sdk` are the same builds as Breath of the Wild 1.9.0's ([01007EF00011E000](../01007EF00011E000/README.md)). Plays on the iPhone; 60 fps (30 on the Switch) through the host's frame step."
+   }
+  },
+  {
    "id": "04006F8002326000",
    "name": "Animal Crossing: New Horizons – Nintendo Switch 2 Edition",
    "switch2": true,
@@ -415,7 +478,7 @@
      "Mac",
      "iPhone"
     ],
-    "summary": "A Switch 2 game: v131072, SDK 22.2.0 built for the Switch 2 (`Ounce`), NVN2 API 231.40. Intelligent Systems' engine on NintendoWare (G3d, Ui2d, Vfx, Atk), PhysX 5.6, a deferred renderer. Modules `main`, `subsdk2` (movies) and `sdk`; `subsdk0` (DLSS) and `subsdk1` (CUDA) are not loaded. **Plays on the Mac**: the opening movie, the dialogue and the first battle map, whose first turn matches published footage, and its battle scenes in the user's playtest. No IPA has been built."
+    "summary": "A Switch 2 game: v131072, SDK 22.2.0 built for the Switch 2 (`Ounce`), NVN2 API 231.40. Intelligent Systems' engine on NintendoWare (G3d, Ui2d, Vfx, Atk), PhysX 5.6, a deferred renderer. Modules `main`, `subsdk2` (movies) and `sdk`; `subsdk0` (DLSS) and `subsdk1` (CUDA) are not loaded. **Plays on the Mac**: the opening movie, the dialogue and the first battle map, whose first turn matches published footage, and its battle scenes in the user's playtest. Two runs on the Mac, one to the end of Part 2, went through with no problems seen (see [Playthroughs](#playthroughs)). No IPA has been built."
    }
   },
   {
@@ -752,6 +815,29 @@
      "iPad"
     ],
     "summary": "Switch 2 update `v262144` (the NUP carries no display-version metadata; 14 license-only DLC addons are bundled). Unreal Engine 4.27.2, Nintendo SDK 19.3.5 (Ounce), NVN2 231.16, CRIWARE audio, Oodle, and `NintendoSDK_movie` (`subsdk0`)."
+   }
+  },
+  {
+   "id": "0400B7C00933A000",
+   "name": "Pikmin 4 – Nintendo Switch 2 Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400B7C00933A000",
+    "name": "Pikmin 4 – Nintendo Switch 2 Edition",
+    "switch2": true,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [],
+    "summary": "The Switch 2 program of [Pikmin 4](../0100B7C00933A000/README.md). Build 2.0.0 (v327680), SDK 21.4.1 built for the Switch 2 (`Ounce`), NVN2. Nintendo EPD / Eighting, Unreal Engine 4.26 (`Carrot4`), Wwise. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`. Unlike [Super Mario Bros. Wonder](../040015100B514001/README.md), the program has its own RomFS and mounts no Switch 1 program's."
    }
   },
   {
@@ -4422,6 +4508,81 @@
      "Mac"
     ],
     "summary": "Switch update `4.2.1-b5668` (`v720896`), Brace Yourself Games / Vortex Buffer engine (`WOSApplication`, Lua, `WSP1` archives) with bgfx on Vulkan 1.1, Nintendo SDK `21.4.0`. The [game profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`; `subsdk1` (`NintendoSDK_OpenGL`) and `subsdk2` (`NintendoSDK_Vulkan`) stay unloaded because the host answers Vulkan directly."
+   }
+  },
+  {
+   "id": "0100582010AE0000",
+   "name": "Crysis 2 Remastered",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100582010AE0000",
+    "name": "Crysis 2 Remastered",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 2013265920,
+    "app_pool": 3444572160,
+    "has_patches": true,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch, `0100582010AE0000`, update v196608 (1.3.0), Saber's CryEngine port, SDK 10.8.0, NVN. Tested with the English language setting on an M4 Pro Mac."
+   }
+  },
+  {
+   "id": "0100CD3010AE2000",
+   "name": "Crysis 3 Remastered",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100CD3010AE2000",
+    "name": "Crysis 3 Remastered",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v262144",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 2013265920,
+    "app_pool": 3444572160,
+    "has_patches": true,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch, `0100CD3010AE2000`, update v262144 (1.3.0), Saber's CryEngine port, SDK 10.8.0, NVN."
+   }
+  },
+  {
+   "id": "0100E66010ADE000",
+   "name": "Crysis Remastered",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100E66010ADE000",
+    "name": "Crysis Remastered",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v524288",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 2013265920,
+    "app_pool": 3444572160,
+    "has_patches": true,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch, `0100E66010ADE000`, update v524288 (1.8.0), Saber's CryEngine port, SDK 10.8.0, NVN."
    }
   },
   {
@@ -9590,6 +9751,31 @@
    }
   },
   {
+   "id": "0100E5600D446000",
+   "name": "Ni no Kuni Wrath of the White Witch",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100E5600D446000",
+    "name": "Ni no Kuni Wrath of the White Witch",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v131072",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 1.0.2 (v131072), SDK 9.3.1. The game uses the ARM32 build of the engine (`nino_ee_lumped.nss`), the multimedia module and NVN. The profile selects ahead-of-time AArch64 translation with `arch 32`. The base release (1.0.0) was checked for the timing code only."
+   }
+  },
+  {
    "id": "010056B015FE8000",
    "name": "NieR:Automata The End of YoRHa Edition",
    "switch2": false,
@@ -10549,6 +10735,31 @@
    }
   },
   {
+   "id": "0100BA0003EEA000",
+   "name": "Picross S",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100BA0003EEA000",
+    "name": "Picross S",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v524288",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.6.1 (`v524288`). It uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 13.3.2."
+   }
+  },
+  {
    "id": "01009AD023F90000",
    "name": "PICROSS S CAPCOM CLASSICS edition",
    "switch2": false,
@@ -10571,6 +10782,256 @@
      "Mac"
     ],
     "summary": "The [profile](game.tsv) registers Switch update 1.0.3 (`v196608`). It uses Unity 6000.0.52f1 IL2CPP, FMOD and NVN 55.15 from Nintendo SDK 20.5.14. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`."
+   }
+  },
+  {
+   "id": "010089701567A000",
+   "name": "Picross S GENESIS & Master System edition",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010089701567A000",
+    "name": "Picross S GENESIS & Master System edition",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v65536",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.1.0 (`v65536`). It uses Unity 2019.4.8f1 IL2CPP, FMOD and NVN with Nintendo SDK 10.4.1. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk` without game-specific patches."
+   }
+  },
+  {
+   "id": "0100122023706000",
+   "name": "PICROSS S SNK CLASSICS ＆ NEOGEO edition",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100122023706000",
+    "name": "PICROSS S SNK CLASSICS ＆ NEOGEO edition",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.0.3 (`v196608`). It uses Unity 6000.0.52f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 20.5.14. The game loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`."
+   }
+  },
+  {
+   "id": "0100D7B01AE58000",
+   "name": "Picross S+",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100D7B01AE58000",
+    "name": "Picross S+",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch 1.0.0 (`v0`). It uses Unity 2021.3.30f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 16.2.0."
+   }
+  },
+  {
+   "id": "0100C9600A88E000",
+   "name": "Picross S2",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100C9600A88E000",
+    "name": "Picross S2",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v458752",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.5.2 (`v458752`). The game uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 13.3.2."
+   }
+  },
+  {
+   "id": "0100C250115DC000",
+   "name": "Picross S4",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100C250115DC000",
+    "name": "Picross S4",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v589824",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.4.1 (`v589824`). It uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 13.3.2. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk` without game-specific patches."
+   }
+  },
+  {
+   "id": "0100AC30133EC000",
+   "name": "Picross S5",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100AC30133EC000",
+    "name": "Picross S5",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v524288",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.3.1 (`v524288`). It uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 13.3.2."
+   }
+  },
+  {
+   "id": "010025901432A000",
+   "name": "Picross S6",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010025901432A000",
+    "name": "Picross S6",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v393216",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.3.1 (`v393216`). It uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 13.3.2."
+   }
+  },
+  {
+   "id": "01009B2016104000",
+   "name": "Picross S7",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01009B2016104000",
+    "name": "Picross S7",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v131072",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.2.0 (`v131072`). The game uses Unity 2019.4.29f1 IL2CPP, FMOD and NVN on Nintendo SDK 12.3.6."
+   }
+  },
+  {
+   "id": "01002CE017D26000",
+   "name": "Picross S8",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01002CE017D26000",
+    "name": "Picross S8",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers the Switch base game 1.0.0 (`v0`). It uses Unity 2019.4.35f1 IL2CPP, FMOD and NVN on Nintendo SDK 13.3.2."
+   }
+  },
+  {
+   "id": "010021A0197BA000",
+   "name": "Picross S9",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010021A0197BA000",
+    "name": "Picross S9",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers the Switch base game 1.0.0 (`v0`). It uses Unity 2019.4.40f1 IL2CPP, FMOD and NVN 55.15 on Nintendo SDK 14.3.0."
    }
   },
   {
@@ -12810,6 +13271,31 @@
    }
   },
   {
+   "id": "010042B015582000",
+   "name": "Spelunker HD Deluxe",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010042B015582000",
+    "name": "Spelunker HD Deluxe",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [game profile](game.tsv) covers the Switch base release 1.0.0 (`v0`). It uses Unity 2019.4.21f1 (IL2CPP), FMOD, Nintendo SDK 10.4.1 and NVN. The game imports the movie module (`subsdk0`) alongside `sdk`. No game-specific code patches are needed."
+   }
+  },
+  {
    "id": "01007EC013ABC000",
    "name": "Spelunky 2",
    "switch2": false,
@@ -13196,6 +13682,32 @@
    }
   },
   {
+   "id": "01007200201C8000",
+   "name": "Stella of The End",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01007200201C8000",
+    "name": "Stella of The End",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "",
+    "mem_reserve": 3758096384,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPad"
+    ],
+    "summary": "Key / Visual Arts visual novel, SDK 18.3.2, base game 1.0.0 (v0). Luca System engine on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie 18.3.2), and `sdk` (nnSdk 18.3.2). Verified by the contributor on Apple Silicon Mac (M4 Max, macOS 27.2) and iPad Air M2 (iPadOS 27.2): opening movies, dialogue, backlog, menus, and audio all run cleanly."
+   }
+  },
+  {
    "id": "010025801CEA8000",
    "name": "stitch.",
    "switch2": false,
@@ -13426,6 +13938,31 @@
      "Mac"
     ],
     "summary": "The [profile](game.tsv) registers Switch update 1.0.2 (`v131072`). It uses Unity 6000.3.0b6 IL2CPP, FMOD and NVN 55.15 from Nintendo SDK 20.5.21. The host loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`."
+   }
+  },
+  {
+   "id": "0100273013ECA000",
+   "name": "Summer Pockets REFLECTION BLUE",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100273013ECA000",
+    "name": "Summer Pockets REFLECTION BLUE",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v65536",
+    "depth_mode": "",
+    "mem_reserve": 3758096384,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Key / Visual Arts visual novel, SDK 10.8.2, update 1.0.1 (v65536). Luca System engine on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie 10.8.2), and `sdk` (nnSdk 10.8.2). Shares engine architecture and host requirements with [Stella of The End](../01007200201C8000/README.md). Plays on the Mac via `--platform mac-app`: opening movie, mini games, saving/loading, backlog, text skipping, and menus all run cleanly at 60 fps with sound."
    }
   },
   {
@@ -14100,6 +14637,31 @@
    }
   },
   {
+   "id": "0100E46006708000",
+   "name": "Terraria",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100E46006708000",
+    "name": "Terraria",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v1638400",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) covers Switch update 4.6.0 (`v1638400`) over the base game. Unity 2021.3.44f1 uses IL2CPP, FMOD and NVN with Nintendo SDK 18.3.5. The movie decoder is in `subsdk0`. The rewriter also collects `Plugins/GNS_Wrapper.nro` through the game's NRR."
+   }
+  },
+  {
    "id": "0100B05026436000",
    "name": "TetherGeist",
    "switch2": false,
@@ -14456,33 +15018,6 @@
      "iPhone"
     ],
     "summary": "Update 1.0.1 (v65536) over the base game, SDK 11.4.0. Nintendo's Wii-era engine, ported by Tantalus, on NVN. Modules `main`, `subsdk0` (GLSLC, NVN's runtime shader compiler), `subsdk1` (NintendoSDK_movie) and `sdk`. Tested on the Mac only, from a new game through the opening to Skyloft: 60 fps, about 1.8 GB resident, no red lines. Combat, the Sailcloth, flight, the dungeons and the iPhone are not tested here; the reporter of issue #928 played on through the Sailcloth tutorial on 1.0.0 and 1.0.1."
-   }
-  },
-  {
-   "id": "0100F2C0115B6000",
-   "name": "The Legend of Zelda: Tears of the Kingdom",
-   "switch2": false,
-   "tier": "Profile only",
-   "verified_on": "",
-   "run": null,
-   "profile": {
-    "id": "0100F2C0115B6000",
-    "name": "The Legend of Zelda: Tears of the Kingdom",
-    "switch2": false,
-    "modules": "main subsdk0 sdk",
-    "build": "v720896",
-    "depth_mode": "",
-    "mem_reserve": 5368709120,
-    "mem_alias": 2550136832,
-    "app_pool": 3444572160,
-    "has_patches": true,
-    "has_readme": true,
-    "platforms": [
-     "Mac",
-     "iPhone",
-     "iPad"
-    ],
-    "summary": "Update 1.4.3 (v720896) over the base game, SDK 20.5.22. Nintendo EPD's engine (sead / agl / gsys, NintendoWare G3d2 / Ui2d / Vfx2, Havok) on NVN. Modules `main`, `subsdk0` (the movie library) and `sdk`; `subsdk0` and `sdk` are the same builds as Breath of the Wild 1.9.0's ([01007EF00011E000](../01007EF00011E000/README.md)). Plays on the iPhone; 60 fps (30 on the Switch) through the host's frame step."
    }
   },
   {
@@ -16036,6 +16571,31 @@
      "Mac"
     ],
     "summary": "The [profile](game.tsv) registers Switch update 1.2 (`v131072`) over the supplied base game. It uses id Tech 6 with Havok, Wwise, Bink 2 and NVN on Nintendo SDK 4.4.0. The host loads `main` and `sdk`."
+   }
+  },
+  {
+   "id": "010072000BD32000",
+   "name": "WORLD OF FINAL FANTASY MAXIMA",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010072000BD32000",
+    "name": "WORLD OF FINAL FANTASY MAXIMA",
+    "switch2": false,
+    "modules": "main subsdk0 subsdk1 sdk",
+    "build": "v65536",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) covers update 1.0.1 (`v65536`) on Nintendo SDK 4.5.0. The game loads GLSLC (`subsdk0`) and NintendoSDK_movie (`subsdk1`) alongside `main` and `sdk`. It requests no system resource in its NPDM."
    }
   },
   {
