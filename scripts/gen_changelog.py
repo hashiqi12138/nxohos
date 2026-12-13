@@ -106,8 +106,8 @@ def collect_releases(
         prev_ref = name
 
     head_sha = _git(outer, ["rev-parse", "HEAD"]).strip()
-    prev_sha = _git(outer, ["rev-parse", prev_ref]).strip() if prev_ref else ""
-    if head_sha and head_sha != prev_sha:
+    prev_sha = _git(outer, ["rev-parse", f"{prev_ref}^{{commit}}"]).strip() if prev_ref else ""
+    if head_sha and head_sha != prev_sha and (not next_tag or next_tag not in {t[0] for t in tags}):
         label = next_tag or "Unreleased"
         date = next_date or _git(outer, ["show", "-s", "--format=%cs", "HEAD"]).strip()
         windows.append((label, date, prev_ref, "HEAD"))
