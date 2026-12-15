@@ -573,7 +573,11 @@ class Port:
         PROG.stage('Vulkan shaders', step='building the translator')
         xlate, xkey = self.translator()
         PROG.set(step='checking the inputs')
-        key = nsp.fingerprint(nsp.package_key(pkg), ('files', [DM / 'tools/shader_vk.py'] + nsp.tool_files(NXNATIVE)), ('files', nsp.profile_files(self.g)), xkey,
+        # Upstream renamed tool_files() to tool_inputs.python_tool_files(entry, roots), which re-exports through nsp: walk from the translator's own entry point so a
+        # change in any module it imports (the readers, the packers, the splitter) invalidates the bundle. A superset of the old list only costs a rebuild, never a stale bundle.
+        tools = getattr(nsp, 'tool_files', None)
+        tools = tools(NXNATIVE) if tools else nsp.python_tool_files(NXNATIVE, 'dm/tools/shader_vk.py', ('dm/tools', 'dm/gfx/tools', 'dm/ios/tools', 'dm/games'))
+        key = nsp.fingerprint(nsp.package_key(pkg), ('files', [DM / 'tools/shader_vk.py'] + tools), ('files', nsp.profile_files(self.g)), xkey,
                               ('files', sorted(cap.glob('*.bin'))))
         if self.dmsv.is_file() and (note := nsp.reused(kf, key)) is not None:
             PROG.end(f'{note}, reused (inputs unchanged)'); return

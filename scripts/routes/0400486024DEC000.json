@@ -1,0 +1,10 @@
+{
+  "name": "The Legend of Zelda: Ocarina of Time (Switch 2): Boot to Title Screen",
+  "title": "0400486024DEC000",
+  "note": "Boots Ocarina of Time (Ounce/Switch 2) past AV1 video decode (dav1d) and HMMA NDVE skip fallback into the visible Title Screen (logo + New Game / Options menu).",
+  "steps": [
+    { "wait": 55, "note": "boot past initial asset load, AV1 decode, and HMMA NDVE fallback to Title Screen" },
+    { "mark": "title_screen" },
+    { "assert_screen": { "min_colors": 1000, "min_luma": 4, "note": "Title Screen logo and New Game menu rendered, not black or crashed" } }
+  ]
+}
