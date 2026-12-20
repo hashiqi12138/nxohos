@@ -1,0 +1,551 @@
+﻿[57883.257] [dm] front: save /data/storage/el2/base/haps/entry/files/save/0400486024DEC000 (per title)
+[57883.258] [dm] front: root /data/storage/el2/base/haps/entry/files/games/0400486024DEC000
+[57883.258] [dm] game profile: The Legend of Zelda: Ocarina of Time (1 program, 3 modules)
+[57883.681] [dm] [dm] crash report -> DM_ROOT/crash.txt
+[57883.681] [dm] [dm] sigchain: registered fault hook ahead of DFX_SignalHandler
+[57883.681] [dm] build: commit not recorded, shader chain 7b3f95b52651, profile 0400486024DEC000
+[57883.703] [dm] guest thread slots in pthread keys 24..27 at tpidr_el0+680: K18=1 KTLS=2 KTLR=3 KGATE=4
+[57883.840] [dm] main: gates 66 patch_off 0x4eb0000 keys 1/2/3/4
+[57883.840] [dm] main: base 0x5eff7a2000 size 0x519c000
+[57883.843] [dm] subsdk0: gates 2 patch_off 0xf0000 keys 1/2/3/4
+[57883.843] [dm] subsdk0: base 0x5f04942000 size 0x11c000
+[57883.873] [dm] sdk: gates 114 patch_off 0x1090000 keys 1/2/3/4
+[57883.873] [dm] sdk: base 0x5f04a62000 size 0x11dc000
+[57883.876] [dm] main: undefined weak glslcCompilePreSpecialized bound to 0
+[57883.876] [dm] main: undefined weak glslcCompileSpecialized bound to 0
+[57883.876] [dm] main: undefined weak glslcInitialize bound to 0
+[57883.876] [dm] main: undefined weak glslcFinalize bound to 0
+[57883.876] [dm] main: undefined weak glslcGetVersion bound to 0
+[57883.876] [dm] main: undefined weak glslcSetAllocator bound to 0
+[57883.876] [dm] main: undefined weak glslcGetDefaultOptions bound to 0
+[57883.876] [dm] main: undefined weak _ZTHN9grpc_core26ApplicationCallbackExecCtx18callback_exec_ctx_E bound to 0
+[57883.876] [dm] main: reloc relative=0 relr=535967 abs/glob=2051 jump=1110
+[57883.877] [dm] subsdk0: reloc relative=0 relr=298 abs/glob=462 jump=506
+[57883.877] [dm] sdk: _ZZN2nn5movie6detail17HeapMemoryManager11GetInstanceEvE8instance bound to an earlier module's definition (subsdk0)
+[57883.877] [dm] sdk: _ZTISt12out_of_range bound to an earlier module's definition (main)
+[57883.877] [dm] sdk: _ZTISt12out_of_range bound to an earlier module's definition (main)
+[57883.878] [dm] sdk: _ZTSNSt3__112bad_weak_ptrE bound to an earlier module's definition (main)
+[57883.878] [dm] sdk: _ZTISt9bad_alloc bound to an earlier module's definition (main)
+[57883.878] [dm] sdk: _ZTISt9bad_alloc bound to an earlier module's definition (main)
+[57883.878] [dm] sdk: _ZTISt9bad_alloc bound to an earlier module's definition (main)
+[57883.878] [dm] sdk: _ZTSSt12length_error bound to an earlier module's definition (main)
+[57883.887] [dm] sdk: reloc relative=0 relr=17089 abs/glob=10857 jump=10082 (some bound to an earlier module's definition)
+[57883.887] [dm] sdk: 77 bound to an earlier module's definition in all
+[57883.887] [dm] force: 560 entries hit, 898 not referenced by this game
+[57883.889] [dm] sdk: NintendoSDK nnSdk-Generic_22_2_8-Relea (major 22, in sdk)
+[57883.889] [dm] DM_CTL: reading key presses and screenshot requests from /data/storage/el2/base/haps/entry/files/games/0400486024DEC000/ctl.txt
+[57883.889] [dm] DM_REC: recording input to /data/storage/el2/base/haps/entry/files/games/0400486024DEC000/input.keys as DM_KEYS steps in presented frames
+[57883.889] [dm] stubs=0
+[57883.889] [dm] main: 3D views rendered at 0.50 of the game's size (DM_RENDER_SCALE)
+[57883.889] [dm] main: frame step in ticks of 1/120 s decided by the host, capped at 60 fps (game profile fps_target)
+[57883.890] [dm] mods: none (no ExeFS patch baked in, no RomFS or add-on content overlay, no code plugin, no cheat on)
+[57883.890] [dm] guest_main: no usable guest stack region (base 0, size 0), running on this thread's stack
+[57883.890] [dm] main guest thread QoS 0x21 (priority 44)
+[57883.890] [dm] >>> nnosInitialize
+[57883.891] [dm] sdk: built for the Switch 2 (spec: Ounce)
+[57883.891] [dm] guest AS 0x5f0d208000 +0x490000000  heap 0x5f1d208000 +0x200000000 alias 0x619d208000 +0x200000000 (8.00 GB) stack 0x611d208000 +0x80000000 (2.00 GB)
+[57883.892] [dm] >>> nninitInitializeSdkModule
+[57883.892] [dm] init takeover: nndiagStartup (no-op)
+[57883.892] [dm] init takeover: oe::Initialize (no-op)
+[57883.892] [dm] init takeover: aoc::Initialize (no-op)
+[57883.892] [dm] init takeover: err::InitializeContextWriterApi (no-op)
+[57883.892] [dm] init takeover: diag::InitializeApplicationAbortObserver (no-op)
+[57883.892] [dm] init takeover: pctl::Initialize (no-op)
+[57883.892] [dm] init takeover: fs::InitializeForApplication (no-op)
+[57883.892] [dm] >>> nninitStartup
+[57883.892] [dm] [mem] heap 6.20 GB (heap region 8.00 GB)
+[57883.892] [dm] sdk: DT_INIT +0x60 (init_array 96 entries)
+[57883.892] [dm] subsdk0: DT_INIT +0x40 (init_array 0 entries)
+[57883.892] [dm] main: DT_INIT +0x12177e0 (init_array 9783 entries)
+[57883.893] [dm] >>> nnMain
+[57883.893] [dm] oe::SetFocusHandlingMode 2 (focus notifications)
+[57883.893] [dm] fs mount content: 鈫?/data/storage/el2/base/haps/entry/files/games/0400486024DEC000/RomFS (read-only)
+[57883.895] [dm] fs open [6.23s] content:/System/HeapSize/Product.Nin_Ounce_NVN2.HeapDef.byml.zs mode=1 鈫?fd 86
+[57883.896] [dm] fs open [6.24s] content:/System/RegionLangMask.txt mode=1 鈫?fd 86
+[57883.896] [dm] fs open [6.24s] content:/System/GameRomConfig/NormalProduct.game__RomConfig.bgyml mode=1 鈫?fd 86
+[57883.897] [dm] fs open [6.24s] content:/System/AddressTable/Product.111.Nin_Ounce_NVN2.atbl.byml.zs mode=1 鈫?fd 86
+[57883.897] [dm] nv::InitializeGraphics: pool 0.00 MB, recorded (the host's graphics layer allocates its own)
+[57883.898] [dm] vi::GetDisplayVsyncEvent: 0x5f211108a0 signalled by the host at 60 Hz
+[57883.899] [dm] [nvn] DeviceInitialize 0x5f21110b30 flags=0 caller=0x5f02c0e0c4
+[57883.902] [dm] [nvn] device API 231.40 (SDK 22, Switch 2)
+[57883.902] [dm] [nvn] window origin upper left (as D3D / Metal)
+[57883.902] [dm] [nvn] depth mode near=-w (GL)
+[57883.924] [dm] [vk] GPU Maleoon 910 (vendor 0x19e5, device 0x10001000), Vulkan 1.2.309, driver 292.366.2691 (0x4916ea83)
+[57883.924] [dm] [vk] device has no VK_EXT_custom_border_color
+[57883.924] [dm] [vk] device has no VK_EXT_robustness2
+[57883.924] [dm] [vk] device has no VK_EXT_depth_clip_control
+[57883.924] [dm] [vk] device has no VK_EXT_transform_feedback
+[57883.924] [dm] [vk] device has no VK_GOOGLE_display_timing
+[57883.924] [dm] [vk] Vulkan 1.2 device: 2 extensions enabled for the features promoted to 1.2 / 1.3; dynamic rendering no (render pass objects only)
+[57883.940] [dm] [vk] Maleoon 910, Vulkan 1.2, driver 0x4916ea83; timeline semaphores yes, BC no (decoded on the CPU), ASTC yes, geometry shaders yes, nullDescriptor no, custom border colours no, depth clip control no, transform feedback no; pipeline cache 8658264 bytes
+[57883.940] [dm] [vk] desc-idx: idx=1 rtArr=1 partBound=1 nonUnif=1 nonUnifImg=1 uabSamp=1 fAtom=1 vAtom=0 bda=1 minSSBO=256 minUBO=16 -> use=1/1 | perStage(img=500000 samp=500000 sto=500000) | cs(inv=512 sz=512/512/512 smem=32768 woFmt=1)
+[57883.941] [dm] [vk] [RED] memory pool 0x5f21117000 +0x123000 could not be zero-copy (-4): a GPU copy is refreshed before each submission (slow)
+[57883.941] [dm] [vk] memory pool 0x5f21117000 +0x123000: copied (zero-copy 0.0 MB, copied 1.1 MB)
+[57883.941] [dm] [nvn] QueueInitialize 0x5f2133b020 dev=0x5f21110b30 caller=0x5f006eb1a8
+[57883.941] [dm] [vk] memory pool 0x5f2133f000 +0x2d00000: copied (zero-copy 0.0 MB, copied 46.1 MB)
+[57883.941] [dm] [nvn] WindowInitialize swap chain 3 textures (3 active), interval 1, first 2560x1440 format 0x25
+[57883.941] [dm] [nvn] present tick 120 Hz, interval mode game (original semantics) (game profile present_interval; present interval set by the game 1; window)
+[57883.941] [dm] [nvn] acquire thread time-constraint policy (period 16.667 ms, computation 2.000 ms) set
+[57883.942] [dm] [vk] memory pool 0x5f24040000 +0x1000: copied (zero-copy 0.0 MB, copied 46.1 MB)
+[57883.942] [dm] [vk] memory pool 0x5f24042000 +0x101000: copied (zero-copy 0.0 MB, copied 47.1 MB)
+[57883.942] [dm] [vk] memory pool 0x5f244c1000 +0x100000: copied (zero-copy 0.0 MB, copied 48.1 MB)
+[57883.952] [dm] hid supported controller ids 0x1ff (bit n: No n+1, bit 8 Handheld, bit 9 Other)
+[57883.952] [dm] hid supported controller styles 0x1f
+[57883.967] [dm] fs open [6.31s] content:/System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs mode=1 鈫?fd 87
+[57883.967] [dm] fs open [6.31s] content:/System/Resource/ResourceSizeTable.Product.111.Nin_Ounce_NVN2.rsizetable.zs mode=1 鈫?fd 87
+[57883.989] [dm] fs open [6.33s] content:/Pack/ZsDic.pack.zs mode=1 鈫?fd 87
+[57883.996] [dm] fs path not found: content:/Pack/GeneralFormat/Global.Product.gfpack.byml.zs
+[57883.996] [dm] fs path not found: content:/Pack/GeneralFormat/Global.Product.gfpack.byml.zs
+[57883.996] [dm] fs path not found: content:/Pack/GeneralFormat/Global.Product.gfpack.byml.zs
+[57883.996] [dm] fs path not found: content:/Pack/GeneralFormat/Global.Product.gfpack.byml
+[57883.996] [dm] fs path not found: content:/Pack/GeneralFormat/Global.Product.gfpack.byml
+[57883.999] [dm] fs open [6.34s] content:/Pack/ResidentCommon.pack.zs mode=1 鈫?fd 87
+[57884.027] [dm] aoc: reporting 0 add-on contents {} (no DM_AOC_DIR)
+[57884.027] [dm] fs open [6.37s] content:/System/RegionLangMask.txt mode=1 鈫?fd 87
+[57884.029] [dm] fs open [6.37s] content:/Pack/Bootup.Nin_Ounce_NVN2.pack.zs mode=1 鈫?fd 87
+[57884.037] [dm] fs open [6.38s] content:/RSDB/TagDef.Product.111.rstbl.byml.zs mode=1 鈫?fd 87
+[57884.038] [dm] fs open [6.38s] content:/RSDB/Tag.Product.111.rstbl.byml.zs mode=1 鈫?fd 88
+[57884.038] [dm] [mem] address region 0.30 GB at alias +0.12 GB, returning to main+0x7ed630
+[57884.038] [dm] fs open [6.38s] content:/RSDB/RumbleCall.Product.111.rstbl.byml.zs mode=1 鈫?fd 87
+[57884.039] [dm] fs open [6.38s] content:/RSDB/XLinkPropertyTable.Product.111.rstbl.byml.zs mode=1 鈫?fd 87
+[57884.039] [dm] [mem] alias region mapped up to +0.42 GB (alias region 8.00 GB)
+[57884.039] [dm] [mem] alias region mapped 0.35 GB (application pool 9.00 GB)
+[57884.091] [dm] fs open [6.43s] content:/Effect/EffectFileInfo.Product.110.Nin_Ounce_NVN2.byml.zs mode=1 鈫?fd 87
+[57884.092] [dm] fs open [6.43s] content:/RSDB/XLinkPropertyTableList.Product.111.rstbl.byml.zs mode=1 鈫?fd 88
+[57884.092] [dm] fs open [6.43s] content:/RSDB/Challenge.Product.111.rstbl.byml.zs mode=1 鈫?fd 89
+[57884.093] [dm] fs open [6.43s] content:/RSDB/EventSetting.Product.111.rstbl.byml.zs mode=1 鈫?fd 88
+[57884.094] [dm] fs open [6.43s] content:/RSDB/GameAnalyzedEventInfo.Product.111.rstbl.byml.zs mode=1 鈫?fd 89
+[57884.098] [dm] fs open [6.44s] content:/RSDB/EventPlayEnvSetting.Product.111.rstbl.byml.zs mode=1 鈫?fd 87
+[57884.099] [dm] fs open [6.44s] content:/RSDB/Location.Product.111.rstbl.byml.zs mode=1 鈫?fd 88
+[57884.099] [dm] fs open [6.44s] content:/RSDB/UIScreen.Product.111.rstbl.byml.zs mode=1 鈫?fd 87
+[57884.100] [dm] fs open [6.44s] content:/RSDB/GameEventMetadata.Product.111.rstbl.byml.zs mode=1 鈫?fd 88
+[57884.100] [dm] fs open [6.44s] content:/RSDB/GameEventBaseSetting.Product.111.rstbl.byml.zs mode=1 鈫?fd 87
+[57884.100] [dm] [mem] alias region mapped up to +0.50 GB (alias region 8.00 GB)
+[57884.102] [dm] fs open [6.44s] content:/RSDB/GameSafetySetting.Product.111.rstbl.byml.zs mode=1 鈫?fd 88
+[57884.103] [dm] fs open [6.44s] content:/RSDB/DungeonParam.Product.111.rstbl.byml.zs mode=1 鈫?fd 87
+[57884.104] [dm] fs open [6.44s] content:/RSDB/ActorInfo.Product.111.rstbl.byml.zs mode=1 鈫?fd 88
+[57884.104] [dm] fs open [6.44s] content:/RSDB/GameActorInfo.Product.111.rstbl.byml.zs mode=1 鈫?fd 87
+[57884.242] [dm] [nvn] acquire thread 39973 has not acquired for 301 ms: back to the standard policy until it acquires again
+[57885.031] [dm] fs path not found: content:/Tex/Fire_Thick_Burst_00_Dst.bntx.zs
+[57885.031] [dm] fs open [7.37s] content:/RSDB/LocatorData.Product.111.rstbl.byml.zs mode=1 鈫?fd 87
+[57885.032] [dm] fs path not found: content:/Tex/Fire_Thick_Burst_00_Dst.bntx.zs
+[57885.032] [dm] fs open [7.37s] content:/RSDB/PouchActorInfo.Product.111.rstbl.byml.zs mode=1 鈫?fd 88
+[57885.032] [dm] fs path not found: content:/Tex/Fire_Thick_Burst_00_Dst.bntx.zs
+[57885.033] [dm] fs open [7.37s] content:/RSDB/GameBancInfo.Product.111.rstbl.byml.zs mode=1 鈫?fd 87
+[57885.033] [dm] fs path not found: content:/Tex/Fire_Thick_Burst_00_Dst.bntx
+[57885.033] [dm] fs path not found: content:/Tex/Fire_Thick_Burst_00_Dst.bntx
+[57885.035] [dm] fs open [7.37s] content:/Lib/agl/agl_resource.Nin_Ounce_NVN2.release.sarc.zs mode=1 鈫?fd 87
+[57885.035] [dm] fs path not found: content:/Tex/Fire_Thick_Burst_00_Fia.bntx.zs
+[57885.036] [dm] fs open [7.38s] content:/Lib/gsys/gsys_resource.Nin_Ounce_NVN2.release.sarc.zs mode=1 鈫?fd 88
+[57885.036] [dm] fs path not found: content:/Tex/Fire_Thick_Burst_00_Fia.bntx.zs
+[57885.036] [dm] fs path not found: content:/Tex/Fire_Thick_Burst_00_Fia.bntx.zs
+[57885.037] [dm] fs path not found: content:/Tex/Fire_Thick_Burst_00_Fia.bntx
+[57885.037] [dm] fs path not found: content:/Tex/Fire_Thick_Burst_00_Fia.bntx
+[57885.043] [dm] fs open [7.38s] content:/Shader/ApplicationPackage.Nin_Ounce_NVN2.release.sarc.zs mode=1 鈫?fd 88
+[57885.045] [dm] fs path not found: content:/Tex/Noise_Perlin_Distrotion_03_Dst.bntx.zs
+[57885.046] [dm] fs path not found: content:/Tex/Noise_Perlin_Distrotion_03_Dst.bntx.zs
+[57885.046] [dm] fs path not found: content:/Tex/Noise_Perlin_Distrotion_03_Dst.bntx.zs
+[57885.046] [dm] fs path not found: content:/Tex/Noise_Perlin_Distrotion_03_Dst.bntx
+[57885.046] [dm] fs path not found: content:/Tex/Noise_Perlin_Distrotion_03_Dst.bntx
+[57885.046] [dm] [mem] alias region mapped 0.50 GB (application pool 9.00 GB)
+... (middle omitted for size; 19-minute continuous 3D Kokiri Forest run, 6,377+ frames, VmRSS=4.13 GB) ...
+[59046.143] [dm] [vk] slow replay (present 6330): 105.0 ms; pipelines built here 0 in 0.0 ms, textures 3.4 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 88.5 ms, cuts 1.5 ms, compute pipelines 0.0 ms, other 11.4 ms
+[59046.319] [dm] [vk] fps: 1 frames/s, avg 0.0 ms, max 1009.3 ms, 1 slow (>33.3 ms)
+[59046.407] [dm] [vk] sets (present 6331): 853335 reused, 870127 new; hash 1176.1 ms, collect 29945.1 ms, alloc+write 70639.1 ms
+[59046.407] [dm] [vk]   set memo: 550957 hits (0 differences in verify mode)
+[59046.407] [dm] [vk]   ubd shadows: 38721 (2537.6 MB)
+[59046.407] [dm] [vk] slow replay (present 6331): 32.6 ms; pipelines built here 0 in 0.0 ms, textures 0.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 24.8 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 6.2 ms
+[59047.106] [dm] [vk] sets (present 6331): 854128 reused, 870980 new; hash 1177.3 ms, collect 29979.7 ms, alloc+write 70722.0 ms
+[59047.107] [dm] [vk]   set memo: 551023 hits (0 differences in verify mode)
+[59047.107] [dm] [vk]   ubd shadows: 38743 (2539.1 MB)
+[59047.107] [dm] [vk] slow replay (present 6331): 108.9 ms; pipelines built here 0 in 0.0 ms, textures 3.4 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 90.8 ms, cuts 2.0 ms, compute pipelines 0.0 ms, other 12.4 ms
+[59047.352] [dm] [vk] sets (present 6332): 854393 reused, 871192 new; hash 1177.7 ms, collect 29985.1 ms, alloc+write 70745.1 ms
+[59047.353] [dm] [vk]   set memo: 551533 hits (0 differences in verify mode)
+[59047.353] [dm] [vk]   ubd shadows: 38760 (2540.2 MB)
+[59047.353] [dm] [vk] slow replay (present 6332): 37.6 ms; pipelines built here 0 in 0.0 ms, textures 0.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 29.1 ms, cuts 1.2 ms, compute pipelines 0.0 ms, other 6.9 ms
+[59047.435] [dm] [vk] sets (present 6332): 854393 reused, 871204 new; hash 1177.8 ms, collect 29999.3 ms, alloc+write 70745.4 ms
+[59047.435] [dm] [vk]   set memo: 551533 hits (0 differences in verify mode)
+[59047.435] [dm] [vk]   ubd shadows: 38760 (2540.2 MB)
+[59047.435] [dm] [vk] slow replay (present 6332): 22.7 ms; pipelines built here 0 in 0.0 ms, textures 0.0 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.0 ms, descriptor sets 0.0 ms, cuts 0.0 ms, compute pipelines 0.0 ms, other 22.7 ms
+[59047.663] [dm] [vk] copied pools: 962.7 MB synced in the last 100 submissions (9.63 MB each), 0 full copies so far; copy-back 0.62 ms a submission, sub-begin wait 6.29 ms
+[59047.681] [dm] audren: render time mean 1.25 ms / max 3.74 ms (5 ms budget per frame, last 2000 frames)
+[59047.715] [dm] audio #0 device callbacks 232000: 240鈥?40 frames each, 4.0 blocks queued on average at callback; in these 2000, 0 underruns, 0.0 ms zero-padded
+[59048.129] [dm] [vk] sets (present 6332): 855187 reused, 872044 new; hash 1178.9 ms, collect 30024.1 ms, alloc+write 70821.3 ms
+[59048.129] [dm] [vk]   set memo: 551599 hits (0 differences in verify mode)
+[59048.129] [dm] [vk]   ubd shadows: 38782 (2541.6 MB)
+[59048.130] [dm] [vk] slow replay (present 6332): 100.5 ms; pipelines built here 0 in 0.0 ms, textures 2.8 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 83.6 ms, cuts 1.7 ms, compute pipelines 0.0 ms, other 12.1 ms
+[59048.330] [dm] [vk] fps: 2 frames/s, avg 2010.8 ms, max 1043.8 ms, 2 slow (>33.3 ms)
+[59048.346] [dm] [longframe] frame 6325 (1163.08 s) whole frame 1226.4 ms, submit+present 475.8 ms, GPU 208.3 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; draws with a hybrid pipeline 0
+[59049.084] [dm] [vk] sets (present 6333): 855998 reused, 872942 new; hash 1180.1 ms, collect 30060.5 ms, alloc+write 70908.0 ms
+[59049.084] [dm] [vk]   set memo: 552178 hits (0 differences in verify mode)
+[59049.084] [dm] [vk]   ubd shadows: 38821 (2544.2 MB)
+[59049.084] [dm] [vk] slow replay (present 6333): 111.3 ms; pipelines built here 0 in 0.0 ms, textures 3.8 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 94.3 ms, cuts 1.6 ms, compute pipelines 0.0 ms, other 11.4 ms
+[59049.885] [dm] [vk] sets (present 6334): 856817 reused, 873822 new; hash 1181.8 ms, collect 30106.3 ms, alloc+write 70929.0 ms
+[59049.885] [dm] [vk]   set memo: 552739 hits (0 differences in verify mode)
+[59049.885] [dm] [vk]   ubd shadows: 38860 (2546.7 MB)
+[59049.885] [dm] [vk] slow replay (present 6334): 76.3 ms; pipelines built here 0 in 0.0 ms, textures 0.8 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.6 ms, descriptor sets 42.8 ms, cuts 2.2 ms, compute pipelines 0.0 ms, other 30.0 ms
+[59050.042] [dm] [vk] fps: 2 frames/s, avg 1711.9 ms, max 925.7 ms, 2 slow (>33.3 ms)
+[59050.185] [dm] [vk] sets (present 6335): 857053 reused, 874070 new; hash 1182.1 ms, collect 30110.4 ms, alloc+write 70990.7 ms
+[59050.185] [dm] [vk]   set memo: 553249 hits (0 differences in verify mode)
+[59050.185] [dm] [vk]   ubd shadows: 38877 (2547.8 MB)
+[59050.185] [dm] [vk] slow replay (present 6335): 73.0 ms; pipelines built here 0 in 0.0 ms, textures 3.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 65.9 ms, cuts 1.0 ms, compute pipelines 0.0 ms, other 2.2 ms
+[59050.831] [dm] [vk] sets (present 6335): 857847 reused, 874922 new; hash 1183.3 ms, collect 30138.6 ms, alloc+write 71087.3 ms
+[59050.831] [dm] [vk]   set memo: 553315 hits (0 differences in verify mode)
+[59050.831] [dm] [vk]   ubd shadows: 38899 (2549.3 MB)
+[59050.831] [dm] [vk] slow replay (present 6335): 126.5 ms; pipelines built here 0 in 0.0 ms, textures 3.8 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.4 ms, descriptor sets 107.1 ms, cuts 1.7 ms, compute pipelines 0.0 ms, other 13.6 ms
+[59051.027] [dm] [vk] sets (present 6336): 858114 reused, 875147 new; hash 1183.6 ms, collect 30142.4 ms, alloc+write 71105.1 ms
+[59051.027] [dm] [vk]   set memo: 553831 hits (0 differences in verify mode)
+[59051.027] [dm] [vk]   ubd shadows: 38916 (2550.4 MB)
+[59051.027] [dm] [vk] slow replay (present 6336): 29.9 ms; pipelines built here 0 in 0.0 ms, textures 0.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 22.3 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 6.1 ms
+[59051.140] [dm] [vk] copied pools: 999.8 MB synced in the last 100 submissions (10.00 MB each), 0 full copies so far; copy-back 0.63 ms a submission, sub-begin wait 6.30 ms
+[59051.322] [dm] [vk] sets (present 6336): 858919 reused, 875988 new; hash 1184.1 ms, collect 30158.1 ms, alloc+write 71113.8 ms
+[59051.322] [dm] [vk]   set memo: 553897 hits (0 differences in verify mode)
+[59051.322] [dm] [vk]   ubd shadows: 38938 (2551.8 MB)
+[59051.322] [dm] [vk] slow replay (present 6336): 23.6 ms; pipelines built here 0 in 0.0 ms, textures 0.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 13.8 ms, cuts 1.2 ms, compute pipelines 0.0 ms, other 8.2 ms
+[59051.411] [dm] [vk] fps: 2 frames/s, avg 1369.0 ms, max 912.1 ms, 2 slow (>33.3 ms)
+[59052.130] [dm] [vk] sets (present 6337): 859096 reused, 876113 new; hash 1184.2 ms, collect 30160.1 ms, alloc+write 71171.5 ms
+[59052.130] [dm] [vk]   set memo: 554443 hits (0 differences in verify mode)
+[59052.130] [dm] [vk]   ubd shadows: 38955 (2553.0 MB)
+[59052.130] [dm] [vk] slow replay (present 6337): 72.2 ms; pipelines built here 0 in 0.0 ms, textures 3.1 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 60.1 ms, cuts 7.6 ms, compute pipelines 0.0 ms, other 1.2 ms
+[59052.619] [dm] [vk] sets (present 6337): 859891 reused, 876964 new; hash 1185.3 ms, collect 30185.1 ms, alloc+write 71216.1 ms
+[59052.619] [dm] [vk]   set memo: 554509 hits (0 differences in verify mode)
+[59052.619] [dm] [vk]   ubd shadows: 38977 (2554.4 MB)
+[59052.619] [dm] [vk] slow replay (present 6337): 80.3 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 54.1 ms, cuts 10.7 ms, compute pipelines 0.0 ms, other 14.9 ms
+[59052.694] [dm] [vk] fps: 1 frames/s, avg 0.0 ms, max 1282.8 ms, 1 slow (>33.3 ms)
+[59053.201] [dm] [vk] sets (present 6338): 860735 reused, 877898 new; hash 1186.5 ms, collect 30211.9 ms, alloc+write 71293.5 ms
+[59053.201] [dm] [vk]   set memo: 555072 hits (0 differences in verify mode)
+[59053.201] [dm] [vk]   ubd shadows: 39016 (2557.0 MB)
+[59053.201] [dm] [vk] slow replay (present 6338): 100.8 ms; pipelines built here 0 in 0.0 ms, textures 3.5 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 84.3 ms, cuts 1.5 ms, compute pipelines 0.0 ms, other 11.3 ms
+[59053.451] [dm] [vk] sets (present 6339): 861034 reused, 878173 new; hash 1187.0 ms, collect 30217.7 ms, alloc+write 71321.2 ms
+[59053.451] [dm] [vk]   set memo: 555584 hits (0 differences in verify mode)
+[59053.451] [dm] [vk]   ubd shadows: 39033 (2558.1 MB)
+[59053.451] [dm] [vk] slow replay (present 6339): 43.2 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 34.4 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 7.1 ms
+[59053.955] [dm] [vk] sets (present 6339): 861830 reused, 879024 new; hash 1188.0 ms, collect 30241.1 ms, alloc+write 71402.4 ms
+[59053.955] [dm] [vk]   set memo: 555646 hits (0 differences in verify mode)
+[59053.955] [dm] [vk]   ubd shadows: 39055 (2559.5 MB)
+[59053.955] [dm] [vk] slow replay (present 6339): 108.5 ms; pipelines built here 0 in 0.0 ms, textures 3.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 91.2 ms, cuts 1.8 ms, compute pipelines 0.0 ms, other 11.7 ms
+[59054.148] [dm] [vk] fps: 2 frames/s, avg 1454.0 ms, max 770.7 ms, 2 slow (>33.3 ms)
+[59054.244] [dm] [vk] sets (present 6340): 862092 reused, 879239 new; hash 1188.3 ms, collect 30244.8 ms, alloc+write 71447.7 ms
+[59054.244] [dm] [vk]   set memo: 556154 hits (0 differences in verify mode)
+[59054.244] [dm] [vk]   ubd shadows: 39072 (2560.6 MB)
+[59054.244] [dm] [vk] slow replay (present 6340): 55.5 ms; pipelines built here 0 in 0.0 ms, textures 2.9 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 49.4 ms, cuts 1.2 ms, compute pipelines 0.0 ms, other 1.9 ms
+[59054.421] [dm] [vk] copied pools: 999.5 MB synced in the last 100 submissions (9.99 MB each), 0 full copies so far; copy-back 0.63 ms a submission, sub-begin wait 6.32 ms
+[59054.870] [dm] [vk] sets (present 6340): 862880 reused, 880094 new; hash 1189.3 ms, collect 30268.8 ms, alloc+write 71556.1 ms
+[59054.871] [dm] [vk]   set memo: 556220 hits (0 differences in verify mode)
+[59054.871] [dm] [vk]   ubd shadows: 39094 (2562.1 MB)
+[59054.871] [dm] [vk] slow replay (present 6340): 131.1 ms; pipelines built here 0 in 0.0 ms, textures 6.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 116.2 ms, cuts 1.3 ms, compute pipelines 0.0 ms, other 7.2 ms
+[59055.667] [dm] [vk] sets (present 6341): 863699 reused, 880981 new; hash 1190.7 ms, collect 30303.3 ms, alloc+write 71616.1 ms
+[59055.667] [dm] [vk]   set memo: 556797 hits (0 differences in verify mode)
+[59055.667] [dm] [vk]   ubd shadows: 39133 (2564.6 MB)
+[59055.667] [dm] [vk] slow replay (present 6341): 94.7 ms; pipelines built here 0 in 0.0 ms, textures 0.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.4 ms, descriptor sets 72.3 ms, cuts 1.8 ms, compute pipelines 0.0 ms, other 19.6 ms
+[59055.838] [dm] [vk] fps: 2 frames/s, avg 1689.8 ms, max 892.3 ms, 2 slow (>33.3 ms)
+[59056.504] [dm] [vk] sets (present 6342): 863710 reused, 881035 new; hash 1190.7 ms, collect 30312.0 ms, alloc+write 71616.7 ms
+[59056.504] [dm] [vk]   set memo: 557290 hits (0 differences in verify mode)
+[59056.504] [dm] [vk]   ubd shadows: 39150 (2565.7 MB)
+[59056.504] [dm] [vk] slow replay (present 6342): 24.8 ms; pipelines built here 0 in 0.0 ms, textures 0.0 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.0 ms, descriptor sets 0.0 ms, cuts 0.0 ms, compute pipelines 0.0 ms, other 24.8 ms
+[59057.050] [dm] [vk] sets (present 6342): 864501 reused, 881875 new; hash 1191.5 ms, collect 30327.1 ms, alloc+write 71699.7 ms
+[59057.050] [dm] [vk]   set memo: 557356 hits (0 differences in verify mode)
+[59057.050] [dm] [vk]   ubd shadows: 39172 (2567.2 MB)
+[59057.050] [dm] [vk] slow replay (present 6342): 113.3 ms; pipelines built here 0 in 0.0 ms, textures 4.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 89.6 ms, cuts 10.4 ms, compute pipelines 0.0 ms, other 8.4 ms
+[59057.208] [dm] [vk] fps: 1 frames/s, avg 0.0 ms, max 1370.7 ms, 1 slow (>33.3 ms)
+[59057.680] [dm] audren: render time mean 1.26 ms / max 3.80 ms (5 ms budget per frame, last 2000 frames)
+[59057.699] [dm] audio #0 device callbacks 234000: 240鈥?40 frames each, 4.0 blocks queued on average at callback; in these 2000, 0 underruns, 0.0 ms zero-padded
+[59057.777] [dm] [vk] sets (present 6343): 864737 reused, 882123 new; hash 1191.8 ms, collect 30330.2 ms, alloc+write 71732.5 ms
+[59057.777] [dm] [vk]   set memo: 557864 hits (0 differences in verify mode)
+[59057.777] [dm] [vk]   ubd shadows: 39189 (2568.3 MB)
+[59057.777] [dm] [vk] slow replay (present 6343): 49.3 ms; pipelines built here 0 in 0.0 ms, textures 1.4 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.1 ms, descriptor sets 36.5 ms, cuts 7.8 ms, compute pipelines 0.0 ms, other 3.5 ms
+[59058.449] [dm] [vk] sets (present 6343): 865528 reused, 882975 new; hash 1193.0 ms, collect 30358.2 ms, alloc+write 71823.5 ms
+[59058.449] [dm] [vk]   set memo: 557930 hits (0 differences in verify mode)
+[59058.449] [dm] [vk]   ubd shadows: 39211 (2569.7 MB)
+[59058.449] [dm] [vk] slow replay (present 6343): 129.8 ms; pipelines built here 0 in 0.0 ms, textures 4.1 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 100.9 ms, cuts 12.1 ms, compute pipelines 0.0 ms, other 12.4 ms
+[59058.595] [dm] [vk] fps: 1 frames/s, avg 0.0 ms, max 1386.8 ms, 1 slow (>33.3 ms)
+[59058.687] [dm] [vk] sets (present 6344): 865796 reused, 883199 new; hash 1193.5 ms, collect 30363.8 ms, alloc+write 71849.3 ms
+[59058.687] [dm] [vk]   set memo: 558444 hits (0 differences in verify mode)
+[59058.687] [dm] [vk]   ubd shadows: 39228 (2570.8 MB)
+[59058.687] [dm] [vk] slow replay (present 6344): 41.4 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 32.4 ms, cuts 1.4 ms, compute pipelines 0.0 ms, other 7.1 ms
+[59058.824] [dm] [vk] copied pools: 876.3 MB synced in the last 100 submissions (8.76 MB each), 0 full copies so far; copy-back 0.63 ms a submission, sub-begin wait 6.33 ms
+[59059.118] [dm] [vk] sets (present 6344): 866601 reused, 884037 new; hash 1195.1 ms, collect 30392.4 ms, alloc+write 71864.6 ms
+[59059.118] [dm] [vk]   set memo: 558510 hits (0 differences in verify mode)
+[59059.118] [dm] [vk]   ubd shadows: 39250 (2572.3 MB)
+[59059.118] [dm] [vk] slow replay (present 6344): 54.1 ms; pipelines built here 0 in 0.0 ms, textures 0.5 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.4 ms, descriptor sets 30.4 ms, cuts 1.7 ms, compute pipelines 0.0 ms, other 21.1 ms
+[59059.388] [dm] [vk] sets (present 6345): 866781 reused, 884159 new; hash 1195.2 ms, collect 30394.5 ms, alloc+write 71897.6 ms
+[59059.388] [dm] [vk]   set memo: 559054 hits (0 differences in verify mode)
+[59059.388] [dm] [vk]   ubd shadows: 39267 (2573.4 MB)
+[59059.388] [dm] [vk] slow replay (present 6345): 41.4 ms; pipelines built here 0 in 0.0 ms, textures 1.5 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.1 ms, descriptor sets 35.5 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 3.1 ms
+[59060.003] [dm] [vk] sets (present 6345): 867576 reused, 885009 new; hash 1196.7 ms, collect 30424.0 ms, alloc+write 71998.1 ms
+[59060.004] [dm] [vk]   set memo: 559118 hits (0 differences in verify mode)
+[59060.004] [dm] [vk]   ubd shadows: 39289 (2574.8 MB)
+[59060.004] [dm] [vk] slow replay (present 6345): 137.6 ms; pipelines built here 0 in 0.0 ms, textures 3.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.5 ms, descriptor sets 114.1 ms, cuts 1.7 ms, compute pipelines 0.0 ms, other 18.0 ms
+[59060.133] [dm] [vk] fps: 2 frames/s, avg 1538.0 ms, max 828.4 ms, 2 slow (>33.3 ms)
+[59060.224] [dm] [vk] sets (present 6346): 867622 reused, 885095 new; hash 1196.8 ms, collect 30425.6 ms, alloc+write 72026.5 ms
+[59060.224] [dm] [vk]   set memo: 559613 hits (0 differences in verify mode)
+[59060.224] [dm] [vk]   ubd shadows: 39306 (2576.0 MB)
+[59060.224] [dm] [vk] slow replay (present 6346): 36.8 ms; pipelines built here 0 in 0.0 ms, textures 0.4 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 30.4 ms, cuts 0.0 ms, compute pipelines 0.0 ms, other 5.9 ms
+[59060.843] [dm] [vk] sets (present 6346): 868411 reused, 885949 new; hash 1197.9 ms, collect 30452.7 ms, alloc+write 72168.4 ms
+[59060.843] [dm] [vk]   set memo: 559679 hits (0 differences in verify mode)
+[59060.843] [dm] [vk]   ubd shadows: 39328 (2577.4 MB)
+[59060.843] [dm] [vk] slow replay (present 6346): 168.6 ms; pipelines built here 0 in 0.0 ms, textures 8.1 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 151.1 ms, cuts 1.4 ms, compute pipelines 0.0 ms, other 7.8 ms
+[59061.101] [dm] [vk] sets (present 6347): 868708 reused, 886226 new; hash 1198.5 ms, collect 30459.0 ms, alloc+write 72204.5 ms
+[59061.101] [dm] [vk]   set memo: 560191 hits (0 differences in verify mode)
+[59061.101] [dm] [vk]   ubd shadows: 39345 (2578.5 MB)
+[59061.101] [dm] [vk] slow replay (present 6347): 51.1 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 43.2 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 6.2 ms
+[59061.800] [dm] [vk] sets (present 6347): 869500 reused, 887077 new; hash 1199.6 ms, collect 30495.1 ms, alloc+write 72272.1 ms
+[59061.800] [dm] [vk]   set memo: 560257 hits (0 differences in verify mode)
+[59061.800] [dm] [vk]   ubd shadows: 39367 (2580.0 MB)
+[59061.800] [dm] [vk] slow replay (present 6347): 89.8 ms; pipelines built here 0 in 0.0 ms, textures 2.5 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 74.9 ms, cuts 1.6 ms, compute pipelines 0.0 ms, other 10.6 ms
+[59061.936] [dm] [vk] fps: 2 frames/s, avg 1802.4 ms, max 927.9 ms, 2 slow (>33.3 ms)
+[59061.993] [dm] [vk] sets (present 6348): 869765 reused, 887289 new; hash 1199.9 ms, collect 30499.6 ms, alloc+write 72293.6 ms
+[59061.993] [dm] [vk]   set memo: 560763 hits (0 differences in verify mode)
+[59061.993] [dm] [vk]   ubd shadows: 39384 (2581.1 MB)
+[59061.994] [dm] [vk] slow replay (present 6348): 33.2 ms; pipelines built here 0 in 0.0 ms, textures 0.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 26.6 ms, cuts 1.0 ms, compute pipelines 0.0 ms, other 5.2 ms
+[59062.163] [dm] [vk] copied pools: 990.3 MB synced in the last 100 submissions (9.90 MB each), 0 full copies so far; copy-back 0.63 ms a submission, sub-begin wait 6.35 ms
+[59062.526] [dm] [vk] sets (present 6348): 870570 reused, 888127 new; hash 1201.5 ms, collect 30529.5 ms, alloc+write 72309.1 ms
+[59062.526] [dm] [vk]   set memo: 560829 hits (0 differences in verify mode)
+[59062.526] [dm] [vk]   ubd shadows: 39406 (2582.5 MB)
+[59062.526] [dm] [vk] slow replay (present 6348): 54.0 ms; pipelines built here 0 in 0.0 ms, textures 0.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.5 ms, descriptor sets 30.2 ms, cuts 1.7 ms, compute pipelines 0.0 ms, other 21.2 ms
+[59063.344] [dm] [vk] sets (present 6349): 870588 reused, 888184 new; hash 1201.5 ms, collect 30539.3 ms, alloc+write 72309.6 ms
+[59063.344] [dm] [vk]   set memo: 561338 hits (0 differences in verify mode)
+[59063.344] [dm] [vk]   ubd shadows: 39423 (2583.6 MB)
+[59063.344] [dm] [vk] slow replay (present 6349): 28.7 ms; pipelines built here 0 in 0.0 ms, textures 0.0 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.0 ms, descriptor sets 0.0 ms, cuts 0.0 ms, compute pipelines 0.0 ms, other 28.7 ms
+[59063.897] [dm] [vk] sets (present 6349): 871380 reused, 889023 new; hash 1202.3 ms, collect 30556.5 ms, alloc+write 72388.0 ms
+[59063.897] [dm] [vk]   set memo: 561404 hits (0 differences in verify mode)
+[59063.897] [dm] [vk]   ubd shadows: 39445 (2585.1 MB)
+[59063.897] [dm] [vk] slow replay (present 6349): 109.0 ms; pipelines built here 0 in 0.0 ms, textures 4.1 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 84.5 ms, cuts 10.7 ms, compute pipelines 0.0 ms, other 9.4 ms
+[59063.959] [dm] [vk] fps: 2 frames/s, avg 2023.3 ms, max 1264.5 ms, 2 slow (>33.3 ms)
+[59063.969] [dm] [longframe] frame 6342 (1178.76 s) whole frame 1338.3 ms, submit+present 740.8 ms, GPU 208.8 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; draws with a hybrid pipeline 0
+[59064.341] [dm] [vk] sets (present 6350): 872183 reused, 889916 new; hash 1203.2 ms, collect 30576.5 ms, alloc+write 72438.0 ms
+[59064.341] [dm] [vk]   set memo: 561961 hits (0 differences in verify mode)
+[59064.341] [dm] [vk]   ubd shadows: 39484 (2587.6 MB)
+[59064.341] [dm] [vk] slow replay (present 6350): 72.0 ms; pipelines built here 0 in 0.0 ms, textures 1.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 57.8 ms, cuts 1.5 ms, compute pipelines 0.0 ms, other 10.8 ms
+[59064.455] [dm] [longframe] frame 6343 (1180.06 s) whole frame 1299.8 ms, submit+present 795.4 ms, GPU 228.4 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; draws with a hybrid pipeline 0
+[59064.497] [dm] [vk] sets (present 6351): 872422 reused, 890161 new; hash 1203.5 ms, collect 30580.9 ms, alloc+write 72459.7 ms
+[59064.497] [dm] [vk]   set memo: 562467 hits (0 differences in verify mode)
+[59064.497] [dm] [vk]   ubd shadows: 39501 (2588.7 MB)
+[59064.497] [dm] [vk] slow replay (present 6351): 34.9 ms; pipelines built here 0 in 0.0 ms, textures 0.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 26.9 ms, cuts 1.0 ms, compute pipelines 0.0 ms, other 6.6 ms
+[59064.866] [dm] [vk] sets (present 6351): 873228 reused, 890998 new; hash 1204.6 ms, collect 30605.3 ms, alloc+write 72469.9 ms
+[59064.866] [dm] [vk]   set memo: 562533 hits (0 differences in verify mode)
+[59064.866] [dm] [vk]   ubd shadows: 39523 (2590.2 MB)
+[59064.866] [dm] [vk] slow replay (present 6351): 35.0 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 19.8 ms, cuts 1.5 ms, compute pipelines 0.0 ms, other 13.2 ms
+[59064.962] [dm] [vk] fps: 2 frames/s, avg 1002.6 ms, max 532.2 ms, 2 slow (>33.3 ms)
+[59065.742] [dm] [vk] sets (present 6352): 873495 reused, 891226 new; hash 1204.8 ms, collect 30607.8 ms, alloc+write 72493.8 ms
+[59065.742] [dm] [vk]   set memo: 563045 hits (0 differences in verify mode)
+[59065.742] [dm] [vk]   ubd shadows: 39540 (2591.3 MB)
+[59065.742] [dm] [vk] slow replay (present 6352): 37.0 ms; pipelines built here 0 in 0.0 ms, textures 0.9 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 26.7 ms, cuts 6.3 ms, compute pipelines 0.0 ms, other 2.9 ms
+[59065.834] [dm] [vk] sets (present 6352): 873495 reused, 891238 new; hash 1204.8 ms, collect 30619.6 ms, alloc+write 72494.1 ms
+[59065.834] [dm] [vk]   set memo: 563045 hits (0 differences in verify mode)
+[59065.834] [dm] [vk]   ubd shadows: 39540 (2591.3 MB)
+[59065.834] [dm] [vk] slow replay (present 6352): 25.3 ms; pipelines built here 0 in 0.0 ms, textures 0.0 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.0 ms, descriptor sets 0.0 ms, cuts 0.0 ms, compute pipelines 0.0 ms, other 25.3 ms
+[59066.016] [dm] [vk] copied pools: 926.9 MB synced in the last 100 submissions (9.27 MB each), 0 full copies so far; copy-back 0.63 ms a submission, sub-begin wait 6.35 ms
+[59066.419] [dm] [vk] sets (present 6352): 874287 reused, 892077 new; hash 1205.9 ms, collect 30641.1 ms, alloc+write 72562.4 ms
+[59066.419] [dm] [vk]   set memo: 563111 hits (0 differences in verify mode)
+[59066.419] [dm] [vk]   ubd shadows: 39562 (2592.7 MB)
+[59066.419] [dm] [vk] slow replay (present 6352): 104.8 ms; pipelines built here 0 in 0.0 ms, textures 2.4 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 76.8 ms, cuts 12.1 ms, compute pipelines 0.0 ms, other 13.3 ms
+[59066.567] [dm] [vk] fps: 1 frames/s, avg 0.0 ms, max 1605.1 ms, 1 slow (>33.3 ms)
+[59066.661] [dm] [vk] sets (present 6353): 874469 reused, 892197 new; hash 1206.2 ms, collect 30645.2 ms, alloc+write 72591.0 ms
+[59066.661] [dm] [vk]   set memo: 563653 hits (0 differences in verify mode)
+[59066.661] [dm] [vk]   ubd shadows: 39579 (2593.8 MB)
+[59066.661] [dm] [vk] slow replay (present 6353): 43.0 ms; pipelines built here 0 in 0.0 ms, textures 0.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 33.6 ms, cuts 1.3 ms, compute pipelines 0.0 ms, other 7.7 ms
+[59067.268] [dm] [vk] sets (present 6353): 875261 reused, 893048 new; hash 1207.2 ms, collect 30674.4 ms, alloc+write 72662.1 ms
+[59067.268] [dm] [vk]   set memo: 563719 hits (0 differences in verify mode)
+[59067.268] [dm] [vk]   ubd shadows: 39601 (2595.3 MB)
+[59067.268] [dm] [vk] slow replay (present 6353): 96.4 ms; pipelines built here 0 in 0.0 ms, textures 2.7 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 79.4 ms, cuts 1.8 ms, compute pipelines 0.0 ms, other 12.3 ms
+[59067.678] [dm] audio #0 device callbacks 236000: 240鈥?40 frames each, 4.0 blocks queued on average at callback; in these 2000, 0 underruns, 0.0 ms zero-padded
+[59067.680] [dm] audren: render time mean 1.27 ms / max 4.15 ms (5 ms budget per frame, last 2000 frames)
+[59067.937] [dm] [vk] sets (present 6354): 876112 reused, 893969 new; hash 1209.0 ms, collect 30709.1 ms, alloc+write 72686.7 ms
+[59067.937] [dm] [vk]   set memo: 564276 hits (0 differences in verify mode)
+[59067.937] [dm] [vk]   ubd shadows: 39640 (2597.8 MB)
+[59067.937] [dm] [vk] slow replay (present 6354): 62.4 ms; pipelines built here 0 in 0.0 ms, textures 0.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.6 ms, descriptor sets 35.0 ms, cuts 1.8 ms, compute pipelines 0.0 ms, other 24.4 ms
+[59068.126] [dm] [vk] fps: 2 frames/s, avg 1559.1 ms, max 835.6 ms, 2 slow (>33.3 ms)
+[59068.237] [dm] [vk] sets (present 6355): 876408 reused, 894247 new; hash 1209.3 ms, collect 30713.2 ms, alloc+write 72739.6 ms
+[59068.237] [dm] [vk]   set memo: 564784 hits (0 differences in verify mode)
+[59068.237] [dm] [vk]   ubd shadows: 39657 (2599.0 MB)
+[59068.237] [dm] [vk] slow replay (present 6355): 63.7 ms; pipelines built here 0 in 0.0 ms, textures 2.4 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 57.6 ms, cuts 1.0 ms, compute pipelines 0.0 ms, other 2.5 ms
+[59068.306] [dm] [vk] [pool-seen] +3 newly referenced textures (total 13)
+[59069.094] [dm] [vk] sets (present 6355): 877197 reused, 895098 new; hash 1209.9 ms, collect 30733.5 ms, alloc+write 73124.7 ms
+[59069.094] [dm] [vk]   set memo: 564850 hits (0 differences in verify mode)
+[59069.094] [dm] [vk]   ubd shadows: 39679 (2600.4 MB)
+[59069.094] [dm] [vk] slow replay (present 6355): 397.3 ms; pipelines built here 0 in 0.0 ms, textures 345.5 ms (3 packaged uploads, 330.5 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 388.5 ms, cuts 1.2 ms, compute pipelines 0.0 ms, other 0.0 ms
+[59069.283] [dm] [vk] fps: 1 frames/s, avg 0.0 ms, max 1157.7 ms, 1 slow (>33.3 ms)
+[59069.388] [dm] [vk] sets (present 6356): 877462 reused, 895310 new; hash 1210.3 ms, collect 30739.5 ms, alloc+write 73154.0 ms
+[59069.388] [dm] [vk]   set memo: 565354 hits (0 differences in verify mode)
+[59069.388] [dm] [vk]   ubd shadows: 39696 (2601.5 MB)
+[59069.388] [dm] [vk] slow replay (present 6356): 43.6 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 36.0 ms, cuts 0.5 ms, compute pipelines 0.0 ms, other 6.6 ms
+[59069.401] [dm] fs open [1191.74s] content://Sound/Resource/Stream/SE_Env_Bird_Forest_Twitter04.bwav mode=1 鈫?fd 84
+[59069.667] [dm] [vk] copied pools: 1026.5 MB synced in the last 100 submissions (10.26 MB each), 0 full copies so far; copy-back 0.63 ms a submission, sub-begin wait 6.37 ms
+[59070.097] [dm] [vk] sets (present 6356): 878251 reused, 896161 new; hash 1211.4 ms, collect 30767.7 ms, alloc+write 73273.1 ms
+[59070.097] [dm] [vk]   set memo: 565420 hits (0 differences in verify mode)
+[59070.097] [dm] [vk]   ubd shadows: 39718 (2603.0 MB)
+[59070.098] [dm] [vk] slow replay (present 6356): 144.2 ms; pipelines built here 0 in 0.0 ms, textures 7.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 127.6 ms, cuts 1.6 ms, compute pipelines 0.0 ms, other 7.5 ms
+[59070.223] [dm] [longframe] frame 6349 (1185.60 s) whole frame 1316.0 ms, submit+present 757.4 ms, GPU 212.9 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; draws with a hybrid pipeline 0
+[59070.921] [dm] [vk] sets (present 6357): 879058 reused, 897057 new; hash 1212.6 ms, collect 30798.5 ms, alloc+write 73350.4 ms
+[59070.921] [dm] [vk]   set memo: 565993 hits (0 differences in verify mode)
+[59070.921] [dm] [vk]   ubd shadows: 39757 (2605.5 MB)
+[59070.921] [dm] [vk] slow replay (present 6357): 100.3 ms; pipelines built here 0 in 0.0 ms, textures 3.1 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 84.7 ms, cuts 1.7 ms, compute pipelines 0.0 ms, other 10.5 ms
+[59071.091] [dm] [vk] fps: 2 frames/s, avg 1807.6 ms, max 906.2 ms, 2 slow (>33.3 ms)
+[59071.554] [dm] [vk] sets (present 6358): 879873 reused, 897935 new; hash 1213.7 ms, collect 30825.1 ms, alloc+write 73361.5 ms
+[59071.554] [dm] [vk]   set memo: 566548 hits (0 differences in verify mode)
+[59071.554] [dm] [vk]   ubd shadows: 39796 (2608.1 MB)
+[59071.554] [dm] [vk] slow replay (present 6358): 35.2 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 19.7 ms, cuts 1.6 ms, compute pipelines 0.0 ms, other 13.3 ms
+[59071.830] [dm] [vk] sets (present 6359): 880109 reused, 898183 new; hash 1214.0 ms, collect 30828.8 ms, alloc+write 73403.0 ms
+[59071.830] [dm] [vk]   set memo: 567052 hits (0 differences in verify mode)
+[59071.830] [dm] [vk]   ubd shadows: 39813 (2609.2 MB)
+[59071.830] [dm] [vk] slow replay (present 6359): 51.7 ms; pipelines built here 0 in 0.0 ms, textures 1.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 45.7 ms, cuts 1.0 ms, compute pipelines 0.0 ms, other 3.2 ms
+[59072.423] [dm] [vk] sets (present 6359): 880902 reused, 899030 new; hash 1215.6 ms, collect 30867.1 ms, alloc+write 73500.2 ms
+[59072.423] [dm] [vk]   set memo: 567118 hits (0 differences in verify mode)
+[59072.423] [dm] [vk]   ubd shadows: 39835 (2610.6 MB)
+[59072.423] [dm] [vk] slow replay (present 6359): 149.5 ms; pipelines built here 0 in 0.0 ms, textures 0.8 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.7 ms, descriptor sets 117.8 ms, cuts 2.0 ms, compute pipelines 0.0 ms, other 28.2 ms
+[59072.579] [dm] [vk] fps: 2 frames/s, avg 1488.3 ms, max 843.5 ms, 2 slow (>33.3 ms)
+[59073.102] [dm] [vk] sets (present 6360): 881235 reused, 899258 new; hash 1215.9 ms, collect 30871.1 ms, alloc+write 73559.3 ms
+[59073.102] [dm] [vk]   set memo: 567562 hits (0 differences in verify mode)
+[59073.102] [dm] [vk]   ubd shadows: 39852 (2611.7 MB)
+[59073.102] [dm] [vk] slow replay (present 6360): 71.4 ms; pipelines built here 0 in 0.0 ms, textures 3.4 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 63.8 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 2.9 ms
+[59073.198] [dm] [vk] sets (present 6360): 881235 reused, 899270 new; hash 1216.0 ms, collect 30882.6 ms, alloc+write 73559.6 ms
+[59073.198] [dm] [vk]   set memo: 567562 hits (0 differences in verify mode)
+[59073.198] [dm] [vk]   ubd shadows: 39852 (2611.7 MB)
+[59073.198] [dm] [vk] slow replay (present 6360): 24.2 ms; pipelines built here 0 in 0.0 ms, textures 0.0 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.0 ms, descriptor sets 0.0 ms, cuts 0.0 ms, compute pipelines 0.0 ms, other 24.2 ms
+[59073.364] [dm] [vk] copied pools: 978.8 MB synced in the last 100 submissions (9.79 MB each), 0 full copies so far; copy-back 0.63 ms a submission, sub-begin wait 6.39 ms
+[59073.822] [dm] [vk] sets (present 6360): 882024 reused, 900109 new; hash 1217.1 ms, collect 30905.2 ms, alloc+write 73636.0 ms
+[59073.822] [dm] [vk]   set memo: 567628 hits (0 differences in verify mode)
+[59073.822] [dm] [vk]   ubd shadows: 39874 (2613.2 MB)
+[59073.822] [dm] [vk] slow replay (present 6360): 100.9 ms; pipelines built here 0 in 0.0 ms, textures 3.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 84.5 ms, cuts 1.7 ms, compute pipelines 0.0 ms, other 11.1 ms
+[59074.033] [dm] [vk] fps: 1 frames/s, avg 0.0 ms, max 1453.8 ms, 1 slow (>33.3 ms)
+[59074.100] [dm] [vk] sets (present 6361): 882206 reused, 900229 new; hash 1217.3 ms, collect 30908.0 ms, alloc+write 73653.8 ms
+[59074.100] [dm] [vk]   set memo: 568168 hits (0 differences in verify mode)
+[59074.100] [dm] [vk]   ubd shadows: 39891 (2614.3 MB)
+[59074.100] [dm] [vk] slow replay (present 6361): 27.8 ms; pipelines built here 0 in 0.0 ms, textures 0.1 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 21.0 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 5.4 ms
+[59074.613] [dm] [vk] sets (present 6361): 883013 reused, 901071 new; hash 1218.7 ms, collect 30937.4 ms, alloc+write 73669.9 ms
+[59074.613] [dm] [vk]   set memo: 568234 hits (0 differences in verify mode)
+[59074.613] [dm] [vk]   ubd shadows: 39913 (2615.7 MB)
+[59074.613] [dm] [vk] slow replay (present 6361): 55.9 ms; pipelines built here 0 in 0.0 ms, textures 0.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.5 ms, descriptor sets 31.8 ms, cuts 1.8 ms, compute pipelines 0.0 ms, other 21.3 ms
+[59075.351] [dm] [vk] sets (present 6362): 883059 reused, 901157 new; hash 1218.8 ms, collect 30938.4 ms, alloc+write 73695.1 ms
+[59075.351] [dm] [vk]   set memo: 568725 hits (0 differences in verify mode)
+[59075.351] [dm] [vk]   ubd shadows: 39930 (2616.9 MB)
+[59075.351] [dm] [vk] slow replay (present 6362): 31.0 ms; pipelines built here 0 in 0.0 ms, textures 1.8 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.1 ms, descriptor sets 26.3 ms, cuts 0.0 ms, compute pipelines 0.0 ms, other 2.7 ms
+[59075.962] [dm] [vk] sets (present 6362): 883854 reused, 902013 new; hash 1220.3 ms, collect 30969.9 ms, alloc+write 73771.1 ms
+[59075.962] [dm] [vk]   set memo: 568797 hits (0 differences in verify mode)
+[59075.962] [dm] [vk]   ubd shadows: 39952 (2618.3 MB)
+[59075.962] [dm] [vk] slow replay (present 6362): 126.9 ms; pipelines built here 0 in 0.0 ms, textures 0.5 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.5 ms, descriptor sets 91.6 ms, cuts 11.7 ms, compute pipelines 0.0 ms, other 22.6 ms
+[59076.054] [dm] [vk] fps: 2 frames/s, avg 2021.1 ms, max 1284.4 ms, 2 slow (>33.3 ms)
+[59077.107] [dm] [vk] sets (present 6363): 884150 reused, 902291 new; hash 1220.5 ms, collect 30972.4 ms, alloc+write 73802.7 ms
+[59077.107] [dm] [vk]   set memo: 569305 hits (0 differences in verify mode)
+[59077.107] [dm] [vk]   ubd shadows: 39969 (2619.4 MB)
+[59077.107] [dm] [vk] slow replay (present 6363): 44.4 ms; pipelines built here 0 in 0.0 ms, textures 1.7 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.1 ms, descriptor sets 34.4 ms, cuts 5.7 ms, compute pipelines 0.0 ms, other 2.5 ms
+[59077.601] [dm] [vk] sets (present 6363): 884943 reused, 903147 new; hash 1221.5 ms, collect 30994.8 ms, alloc+write 73866.2 ms
+[59077.601] [dm] [vk]   set memo: 569371 hits (0 differences in verify mode)
+[59077.601] [dm] [vk]   ubd shadows: 39991 (2620.9 MB)
+[59077.601] [dm] [vk] slow replay (present 6363): 101.6 ms; pipelines built here 0 in 0.0 ms, textures 1.9 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 72.9 ms, cuts 13.2 ms, compute pipelines 0.0 ms, other 13.4 ms
+[59077.671] [dm] [vk] fps: 1 frames/s, avg 0.0 ms, max 1617.2 ms, 1 slow (>33.3 ms)
+[59077.679] [dm] audren: render time mean 1.29 ms / max 9.22 ms (5 ms budget per frame, last 2000 frames)
+[59077.714] [dm] audio #0 device callbacks 238000: 240鈥?40 frames each, 4.0 blocks queued on average at callback; in these 2000, 0 underruns, 0.0 ms zero-padded
+[59077.738] [dm] [vk] sets (present 6364): 885201 reused, 903362 new; hash 1221.8 ms, collect 30998.6 ms, alloc+write 73903.1 ms
+[59077.738] [dm] [vk]   set memo: 569875 hits (0 differences in verify mode)
+[59077.738] [dm] [vk]   ubd shadows: 40008 (2622.0 MB)
+[59077.738] [dm] [vk] slow replay (present 6364): 47.0 ms; pipelines built here 0 in 0.0 ms, textures 1.5 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 41.3 ms, cuts 1.0 ms, compute pipelines 0.0 ms, other 3.1 ms
+[59077.871] [dm] [vk] copied pools: 970.1 MB synced in the last 100 submissions (9.70 MB each), 0 full copies so far; copy-back 0.63 ms a submission, sub-begin wait 6.40 ms
+[59078.153] [dm] [vk] sets (present 6364): 885994 reused, 904218 new; hash 1222.9 ms, collect 31020.8 ms, alloc+write 73954.6 ms
+[59078.153] [dm] [vk]   set memo: 569941 hits (0 differences in verify mode)
+[59078.153] [dm] [vk]   ubd shadows: 40030 (2623.4 MB)
+[59078.153] [dm] [vk] slow replay (present 6364): 78.2 ms; pipelines built here 0 in 0.0 ms, textures 0.5 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 61.7 ms, cuts 1.6 ms, compute pipelines 0.0 ms, other 14.2 ms
+[59078.927] [dm] [vk] sets (present 6365): 886805 reused, 905119 new; hash 1224.0 ms, collect 31049.2 ms, alloc+write 74023.6 ms
+[59078.927] [dm] [vk]   set memo: 570514 hits (0 differences in verify mode)
+[59078.927] [dm] [vk]   ubd shadows: 40069 (2626.0 MB)
+[59078.927] [dm] [vk] slow replay (present 6365): 93.2 ms; pipelines built here 0 in 0.0 ms, textures 2.5 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 77.0 ms, cuts 1.8 ms, compute pipelines 0.0 ms, other 11.7 ms
+[59079.124] [dm] [vk] fps: 2 frames/s, avg 1452.5 ms, max 820.2 ms, 2 slow (>33.3 ms)
+[59079.805] [dm] [vk] sets (present 6366): 887608 reused, 906020 new; hash 1225.4 ms, collect 31076.1 ms, alloc+write 74133.5 ms
+[59079.805] [dm] [vk]   set memo: 571067 hits (0 differences in verify mode)
+[59079.805] [dm] [vk]   ubd shadows: 40108 (2628.5 MB)
+[59079.805] [dm] [vk] slow replay (present 6366): 137.9 ms; pipelines built here 0 in 0.0 ms, textures 6.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.4 ms, descriptor sets 119.4 ms, cuts 1.6 ms, compute pipelines 0.0 ms, other 10.0 ms
+[59080.068] [dm] [vk] sets (present 6367): 887844 reused, 906268 new; hash 1225.6 ms, collect 31078.9 ms, alloc+write 74171.0 ms
+[59080.068] [dm] [vk]   set memo: 571571 hits (0 differences in verify mode)
+[59080.068] [dm] [vk]   ubd shadows: 40125 (2629.6 MB)
+[59080.068] [dm] [vk] slow replay (present 6367): 46.2 ms; pipelines built here 0 in 0.0 ms, textures 0.5 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 40.5 ms, cuts 1.0 ms, compute pipelines 0.0 ms, other 4.1 ms
+[59080.745] [dm] [vk] sets (present 6367): 888637 reused, 907124 new; hash 1226.7 ms, collect 31112.7 ms, alloc+write 74254.9 ms
+[59080.745] [dm] [vk]   set memo: 571637 hits (0 differences in verify mode)
+[59080.745] [dm] [vk]   ubd shadows: 40147 (2631.1 MB)
+[59080.745] [dm] [vk] slow replay (present 6367): 109.8 ms; pipelines built here 0 in 0.0 ms, textures 3.9 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 91.9 ms, cuts 1.8 ms, compute pipelines 0.0 ms, other 11.9 ms
+[59080.936] [dm] [vk] fps: 2 frames/s, avg 1812.4 ms, max 961.6 ms, 2 slow (>33.3 ms)
+[59081.009] [dm] [vk] sets (present 6368): 888907 reused, 907349 new; hash 1227.3 ms, collect 31118.3 ms, alloc+write 74282.6 ms
+[59081.009] [dm] [vk]   set memo: 572147 hits (0 differences in verify mode)
+[59081.009] [dm] [vk]   ubd shadows: 40164 (2632.2 MB)
+[59081.009] [dm] [vk] slow replay (present 6368): 41.1 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 34.1 ms, cuts 1.0 ms, compute pipelines 0.0 ms, other 5.5 ms
+[59081.106] [dm] [vk] sets (present 6368): 888907 reused, 907361 new; hash 1227.3 ms, collect 31133.1 ms, alloc+write 74282.9 ms
+[59081.106] [dm] [vk]   set memo: 572147 hits (0 differences in verify mode)
+[59081.106] [dm] [vk]   ubd shadows: 40164 (2632.2 MB)
+[59081.106] [dm] [vk] slow replay (present 6368): 21.1 ms; pipelines built here 0 in 0.0 ms, textures 0.0 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.0 ms, descriptor sets 0.0 ms, cuts 0.0 ms, compute pipelines 0.0 ms, other 21.1 ms
+[59081.212] [dm] [vk] copied pools: 902.6 MB synced in the last 100 submissions (9.03 MB each), 0 full copies so far; copy-back 0.63 ms a submission, sub-begin wait 6.41 ms
+[59081.509] [dm] [vk] sets (present 6368): 889714 reused, 908191 new; hash 1228.6 ms, collect 31150.4 ms, alloc+write 74294.8 ms
+[59081.509] [dm] [vk]   set memo: 572213 hits (0 differences in verify mode)
+[59081.509] [dm] [vk]   ubd shadows: 40186 (2633.6 MB)
+[59081.509] [dm] [vk] slow replay (present 6368): 43.5 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 24.3 ms, cuts 1.6 ms, compute pipelines 0.0 ms, other 17.0 ms
+[59081.793] [dm] [vk] sets (present 6369): 889894 reused, 908313 new; hash 1228.8 ms, collect 31152.9 ms, alloc+write 74337.5 ms
+[59081.793] [dm] [vk]   set memo: 572751 hits (0 differences in verify mode)
+[59081.793] [dm] [vk]   ubd shadows: 40203 (2634.7 MB)
+[59081.793] [dm] [vk] slow replay (present 6369): 52.0 ms; pipelines built here 0 in 0.0 ms, textures 2.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 45.8 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 2.7 ms
+[59082.432] [dm] [vk] sets (present 6369): 890684 reused, 909171 new; hash 1230.0 ms, collect 31185.8 ms, alloc+write 74420.4 ms
+[59082.432] [dm] [vk]   set memo: 572823 hits (0 differences in verify mode)
+[59082.432] [dm] [vk]   ubd shadows: 40225 (2636.2 MB)
+[59082.432] [dm] [vk] slow replay (present 6369): 108.3 ms; pipelines built here 0 in 0.0 ms, textures 3.4 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 90.8 ms, cuts 1.9 ms, compute pipelines 0.0 ms, other 11.8 ms
+[59082.612] [dm] [vk] fps: 2 frames/s, avg 1675.8 ms, max 919.0 ms, 2 slow (>33.3 ms)
+[59082.663] [dm] [vk] sets (present 6370): 890733 reused, 909256 new; hash 1230.1 ms, collect 31188.0 ms, alloc+write 74431.5 ms
+[59082.664] [dm] [vk]   set memo: 573312 hits (0 differences in verify mode)
+[59082.664] [dm] [vk]   ubd shadows: 40242 (2637.3 MB)
+[59082.664] [dm] [vk] slow replay (present 6370): 21.2 ms; pipelines built here 0 in 0.0 ms, textures 0.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 13.7 ms, cuts 0.0 ms, compute pipelines 0.0 ms, other 7.2 ms
+[59083.211] [dm] [vk] sets (present 6370): 891538 reused, 910097 new; hash 1231.7 ms, collect 31227.4 ms, alloc+write 74449.7 ms
+[59083.211] [dm] [vk]   set memo: 573378 hits (0 differences in verify mode)
+[59083.211] [dm] [vk]   ubd shadows: 40264 (2638.7 MB)
+[59083.211] [dm] [vk] slow replay (present 6370): 66.8 ms; pipelines built here 0 in 0.0 ms, textures 0.8 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.6 ms, descriptor sets 37.5 ms, cuts 2.3 ms, compute pipelines 0.0 ms, other 25.7 ms
+[59083.371] [dm] [longframe] frame 6363 (1199.40 s) whole frame 1742.0 ms, submit+present 738.0 ms, GPU 225.2 ms; new pipelines 0 + shader libraries 0, 0.0 ms in all; texture uploads 0 first + 0 re-uploads, 0.0 MB / 0.0 ms; draws with a hybrid pipeline 0
+[59083.434] [dm] [vk] sets (present 6371): 891834 reused, 910375 new; hash 1232.0 ms, collect 31231.7 ms, alloc+write 74494.9 ms
+[59083.434] [dm] [vk]   set memo: 573884 hits (0 differences in verify mode)
+[59083.434] [dm] [vk]   ubd shadows: 40281 (2639.9 MB)
+[59083.434] [dm] [vk] slow replay (present 6371): 56.5 ms; pipelines built here 0 in 0.0 ms, textures 1.9 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 50.3 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 3.0 ms
+[59084.066] [dm] [vk] sets (present 6371): 892628 reused, 911229 new; hash 1233.4 ms, collect 31261.8 ms, alloc+write 74584.0 ms
+[59084.066] [dm] [vk]   set memo: 573948 hits (0 differences in verify mode)
+[59084.066] [dm] [vk]   ubd shadows: 40303 (2641.3 MB)
+[59084.066] [dm] [vk] slow replay (present 6371): 125.0 ms; pipelines built here 0 in 0.0 ms, textures 3.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.5 ms, descriptor sets 102.8 ms, cuts 2.0 ms, compute pipelines 0.0 ms, other 16.5 ms
+[59084.229] [dm] [vk] fps: 2 frames/s, avg 1617.2 ms, max 894.0 ms, 2 slow (>33.3 ms)
+[59084.605] [dm] [vk] sets (present 6372): 892887 reused, 911443 new; hash 1233.7 ms, collect 31265.9 ms, alloc+write 74640.0 ms
+[59084.605] [dm] [vk]   set memo: 574450 hits (0 differences in verify mode)
+[59084.605] [dm] [vk]   ubd shadows: 40320 (2642.4 MB)
+[59084.605] [dm] [vk] slow replay (present 6372): 68.3 ms; pipelines built here 0 in 0.0 ms, textures 3.2 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 60.5 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 3.2 ms
+[59084.783] [dm] [vk] copied pools: 935.9 MB synced in the last 100 submissions (9.36 MB each), 0 full copies so far; copy-back 0.63 ms a submission, sub-begin wait 6.43 ms
+[59085.194] [dm] [vk] sets (present 6372): 893680 reused, 912296 new; hash 1235.2 ms, collect 31300.1 ms, alloc+write 74728.4 ms
+[59085.194] [dm] [vk]   set memo: 574516 hits (0 differences in verify mode)
+[59085.194] [dm] [vk]   ubd shadows: 40342 (2643.9 MB)
+[59085.194] [dm] [vk] slow replay (present 6372): 135.3 ms; pipelines built here 0 in 0.0 ms, textures 0.6 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.5 ms, descriptor sets 106.8 ms, cuts 1.8 ms, compute pipelines 0.0 ms, other 25.5 ms
+[59085.306] [dm] [vk] fps: 1 frames/s, avg 0.0 ms, max 1076.6 ms, 1 slow (>33.3 ms)
+[59085.941] [dm] [vk] sets (present 6373): 894488 reused, 913197 new; hash 1236.4 ms, collect 31329.4 ms, alloc+write 74825.4 ms
+[59085.941] [dm] [vk]   set memo: 575087 hits (0 differences in verify mode)
+[59085.941] [dm] [vk]   ubd shadows: 40381 (2646.4 MB)
+[59085.941] [dm] [vk] slow replay (present 6373): 124.9 ms; pipelines built here 0 in 0.0 ms, textures 4.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.4 ms, descriptor sets 106.1 ms, cuts 2.0 ms, compute pipelines 0.0 ms, other 12.0 ms
+[59086.889] [dm] [vk] sets (present 6374): 895290 reused, 914096 new; hash 1237.6 ms, collect 31364.6 ms, alloc+write 74929.3 ms
+[59086.889] [dm] [vk]   set memo: 575646 hits (0 differences in verify mode)
+[59086.889] [dm] [vk]   ubd shadows: 40420 (2649.0 MB)
+[59086.889] [dm] [vk] slow replay (present 6374): 132.1 ms; pipelines built here 0 in 0.0 ms, textures 4.7 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.4 ms, descriptor sets 112.5 ms, cuts 1.9 ms, compute pipelines 0.0 ms, other 12.6 ms
+[59087.070] [dm] [vk] fps: 2 frames/s, avg 1764.1 ms, max 978.6 ms, 2 slow (>33.3 ms)
+[59087.148] [dm] [vk] sets (present 6375): 895529 reused, 914341 new; hash 1238.1 ms, collect 31370.3 ms, alloc+write 74955.3 ms
+[59087.149] [dm] [vk]   set memo: 576148 hits (0 differences in verify mode)
+[59087.149] [dm] [vk]   ubd shadows: 40437 (2650.1 MB)
+[59087.149] [dm] [vk] slow replay (present 6375): 41.4 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 32.6 ms, cuts 1.2 ms, compute pipelines 0.0 ms, other 7.1 ms
+[59087.685] [dm] audren: render time mean 1.33 ms / max 4.47 ms (5 ms budget per frame, last 2000 frames)
+[59087.703] [dm] audio #0 device callbacks 240000: 240鈥?40 frames each, 4.0 blocks queued on average at callback; in these 2000, 2 underruns, 5.0 ms zero-padded
+[59087.704] [dm] audren: renderer 0 rendered 240000 frames, 193587 of them not silent
+[59087.892] [dm] [vk] sets (present 6375): 896319 reused, 915197 new; hash 1239.2 ms, collect 31404.4 ms, alloc+write 75034.8 ms
+[59087.892] [dm] [vk]   set memo: 576214 hits (0 differences in verify mode)
+[59087.892] [dm] [vk]   ubd shadows: 40459 (2651.5 MB)
+[59087.892] [dm] [vk] slow replay (present 6375): 105.0 ms; pipelines built here 0 in 0.0 ms, textures 2.9 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.3 ms, descriptor sets 87.1 ms, cuts 1.8 ms, compute pipelines 0.0 ms, other 13.0 ms
+[59088.093] [dm] [vk] fps: 1 frames/s, avg 0.0 ms, max 1023.2 ms, 1 slow (>33.3 ms)
+[59088.161] [dm] [vk] sets (present 6376): 896589 reused, 915422 new; hash 1239.6 ms, collect 31408.8 ms, alloc+write 75057.3 ms
+[59088.161] [dm] [vk]   set memo: 576722 hits (0 differences in verify mode)
+[59088.161] [dm] [vk]   ubd shadows: 40476 (2652.6 MB)
+[59088.161] [dm] [vk] slow replay (present 6376): 35.1 ms; pipelines built here 0 in 0.0 ms, textures 0.3 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 27.6 ms, cuts 1.2 ms, compute pipelines 0.0 ms, other 5.8 ms
+[59088.296] [dm] [vk] copied pools: 995.3 MB synced in the last 100 submissions (9.95 MB each), 0 full copies so far; copy-back 0.64 ms a submission, sub-begin wait 6.44 ms
+[59088.896] [dm] [vk] sets (present 6377): 897574 reused, 916385 new; hash 1240.2 ms, collect 31427.8 ms, alloc+write 75092.3 ms
+[59088.896] [dm] [vk]   set memo: 577326 hits (0 differences in verify mode)
+[59088.896] [dm] [vk]   ubd shadows: 40515 (2655.2 MB)
+[59088.896] [dm] [vk] slow replay (present 6377): 36.2 ms; pipelines built here 0 in 0.0 ms, textures 1.1 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.1 ms, descriptor sets 31.8 ms, cuts 0.9 ms, compute pipelines 0.0 ms, other 2.3 ms
+[59089.259] [dm] [vk] sets (present 6377): 898365 reused, 917240 new; hash 1240.7 ms, collect 31446.5 ms, alloc+write 75126.2 ms
+[59089.259] [dm] [vk]   set memo: 577392 hits (0 differences in verify mode)
+[59089.259] [dm] [vk]   ubd shadows: 40537 (2656.6 MB)
+[59089.259] [dm] [vk] slow replay (present 6377): 48.9 ms; pipelines built here 0 in 0.0 ms, textures 1.0 ms (0 packaged uploads, 0.0 ms of it), pools sync 0.0 ms, shader modules 0.0 ms, pipeline binds 0.2 ms, descriptor sets 39.0 ms, cuts 1.1 ms, compute pipelines 0.0 ms, other 7.6 ms
+[59089.329] [dm] [vk] fps: 2 frames/s, avg 1235.6 ms, max 638.6 ms, 2 slow (>33.3 ms)

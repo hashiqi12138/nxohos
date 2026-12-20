@@ -7,8 +7,36 @@
     "resolution": "2844 x 1260",
     "hdc": "192.168.2.158:42213"
   },
-  "generated": "2026-12-14",
+  "generated": "2026-12-20",
   "entries": [
+    {
+      "id": "oot",
+      "title": "The Legend of Zelda: Ocarina of Time",
+      "title_id": "0400486024DEC000",
+      "console": "Switch 2",
+      "status": "verified",
+      "verified_on": "2026-12-20 23:24",
+      "sdk": "NintendoSDK nnSdk-Generic_22_2_8-Relea (major 22, Ounce)",
+      "modules": "main, subsdk0, sdk (1 program, 3 modules)",
+      "shader_chain": "7b3f95b52651",
+      "guest_as": "Switch 2 (Ounce / NVN2, app_pool + lazy 64 MB chunks)",
+      "depth_mode": "near=-w (GL)",
+      "present": "120 Hz, interval mode game (DM_OPMODE=0 Handheld + DM_RENDER_SCALE=0.5)",
+      "fps": {
+        "peak": 36,
+        "mean": 8.3,
+        "best_frame_ms": 28.8,
+        "samples": 769,
+        "note": "标题与开场 AV1 过场 17–23 fps（峰值 36 fps / 28.8 ms），3D 科奇里森林与大德库树场景完整渲染（1.5–2.5 fps），连续运行 19 分钟（6,377+ 帧）零崩溃、零 RSS 强杀（VmRSS 4.13 GB）"
+      },
+      "shots": [
+        { "file": "shot_dekutree.jpeg", "caption": "3D 科奇里森林 · 大德库树实机画面（体积光雾、萤火虫、树皮苔藓与字幕完整正常，连续运行 19 分钟 VmRSS 4.13 GB）" },
+        { "file": "shot_kokiri.jpeg", "caption": "3D 科奇里森林 · 树根与水面反射（Handheld 1440×810，零黑块/零品红杂点）" },
+        { "file": "shot_title.jpeg", "caption": "标题菜单（大师之剑与海利亚盾完整渲染，17–20 fps）" }
+      ],
+      "log": "session.log",
+      "notes": "Switch 2 独占重制版实机 3D 场景验证（标题→AV1 开场过场→3D 科奇里森林与大德库树，2026-12-20 连续运行 19 分钟 / 6,377+ 帧零崩溃）。核心突破：① 接入鸿蒙 MUSL-SIGCHAIN 信号链钩子，消除 nvn_dirty 写保护假崩溃；② 定位鸿蒙 RSS_THRESHOLD_KILLER (killId=4004) 口径（gpu=0 不计入），通过 DM_VK_GMEM_EAGER_MB=0 按需提交、冷编后 mallopt 归还 native heap (1481 MB→192 MB)、增量持久化 vk_pipeline_cache.bin (8.2 MB) 及单线程后台编译彻底根治 OOM 强杀；③ 计算 SSBO copy-back 限流 (DM_VK_CB_CS_MAX_KB=256) 降载 106×；④ 拆分持久化 Bindless 描述符集（VS=Set3 / FS=Set4 / CS=Set1）+ 动态 SSBO 将 CPU 描述符写入由 708 ms/帧压缩至 77 ms/帧（9× 提速），显存预算 1536 MB 消除活跃纹理误驱逐品红杂点。"
+    },
     {
       "id": "totk",
       "title": "The Legend of Zelda: Tears of the Kingdom",
