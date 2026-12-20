@@ -14,15 +14,16 @@
 <br />
 [![Platform](https://img.shields.io/badge/HarmonyOS_NEXT_%7C_OpenHarmony-ARM64-0A59F7?style=flat-square)](https://hashiqi12138.github.io/nxohos/)
 [![Dual Arch](https://img.shields.io/badge/Architecture-Switch_1_%2B_Switch_2_(Ounce)-7C3AED?style=flat-square)](https://hashiqi12138.github.io/nxohos/list/)
-[![Profiles](https://img.shields.io/badge/Game_Profiles-733_(664_S1_%2F_69_S2)-0D9488?style=flat-square)](https://hashiqi12138.github.io/nxohos/list/)
+[![Profiles](https://img.shields.io/badge/Game_Profiles-738_(668_S1_%2F_70_S2)-0D9488?style=flat-square)](https://hashiqi12138.github.io/nxohos/list/)
 [![Verified](https://img.shields.io/badge/Hardware_Verified-5_Games_(OoT_S2_%C2%B7_TotK_%C2%B7_BotW_%C2%B7_Celeste_%C2%B7_Fast_Fusion)-16A34A?style=flat-square)](https://hashiqi12138.github.io/nxohos/gallery/)
+[![Studio](https://img.shields.io/badge/PC_Studio-Windows_Portable_EXE-38BDF8?style=flat-square)](https://github.com/hashiqi12138/nxohos/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)](LICENSE)
 
 <br />
 
 **[项目主页](https://hashiqi12138.github.io/nxohos/)** &nbsp;·&nbsp;
 **[使用指南](docs/STUDIO_GUIDE.md)** &nbsp;·&nbsp;
-**[兼容列表 (733 款)](https://hashiqi12138.github.io/nxohos/list/)** &nbsp;·&nbsp;
+**[兼容列表 (738 款)](https://hashiqi12138.github.io/nxohos/list/)** &nbsp;·&nbsp;
 **[真机验证画廊](https://hashiqi12138.github.io/nxohos/gallery/)** &nbsp;·&nbsp;
 **[协作团队](https://hashiqi12138.github.io/nxohos/team/)** &nbsp;·&nbsp;
 **[下载 Releases](https://github.com/hashiqi12138/nxohos/releases)**
@@ -53,7 +54,7 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 
 | 指标 | 当前实况 |
 |---|---|
-| **已收录游戏 Profile** | **733 款**（Switch 1：**664** 款 · Switch 2：**69** 款 · 真机认证：**5** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
+| **已收录游戏 Profile** | **738 款**（Switch 1：**668** 款 · Switch 2：**70** 款 · 真机认证：**5** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
 | **最新真机认证（Switch 2）** | **塞尔达传说：时之笛（Switch 2 独占重制）**（`0400486024DEC000`）— 标题与开场 AV1 过场 **17–23 fps**（峰值 **36 fps / 28.8 ms**）、3D 科奇里森林与大德库树完整出图（体积光雾、水面反射、萤火虫与字幕全部正常），连续运行 **19 分钟 / 6,377+ 帧**零崩溃、零 RSS 强杀（`VmRSS 4.13 GB`，拆分持久化 Bindless 描述符集将 CPU 描述符写入由 `708 ms` 压至 `77 ms`，`DM_RENDER_SCALE=0.5` 下 3D 实机 `1.5–2.5 fps`），见 [排查与交接经验文档](nx2ohos/docs/ohos/HANDOFF-2026-12-20-OoT-Switch2-Maleoon.md)；**Fast Fusion**（`040041E0212AE000`）— 峰值 **62 fps** · 最佳帧时 **16.6 ms** · 均帧 **34.8 fps**（赛道 120s 稳态 **9–12 fps** 无崩溃/无强杀） |
 | **最新真机认证（Switch 1）** | **塞尔达传说：王国之泪**（`0100F2C0115B6000`）— 1.4.3 全量 28,669 着色器翻译，标题/加载峰值 **61 fps / 16.9 ms**、存档界面 **32 fps**、海拉鲁城堡地下 3D 洞穴实机稳态 **5–6 fps**（已修复黑屏清屏、UI/对话框文字、`tex_dirty_upload` 岩壁洋红偏色及 BC4 `ReadTexels` 石柱/石阶无受光）；**塞尔达传说：旷野之息**（`01007EF00011E000`）— 初始台地 1080p 大世界稳态 **6–7 fps**（加载峰值 **53 fps / 19.3 ms**，连续 2700+ 帧无崩溃）；**Celeste（蔚蓝）**（`01002B30028F6000`）— 峰值 **61 fps** · 第一章实机 **36 fps** 零闪烁（`200/200` 稳定帧），见 [复盘与验证记录](nx2ohos/docs/ohos/POSTMORTEM-2026-12-09-CelesteFlickerDirtyRelease.md) |
 | **早期真机基线（Switch 1）** | **塞尔达传说：旷野之息**（`01007EF00011E000`）— 早期 Shrine 室内实机出图 **11 fps / 104.7 ms**，见 [G1.6 验证记录](ohos-port/docs/verify/G1.6-BOTW.md) |
@@ -136,7 +137,9 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 
 ## 最新端侧体验与工程能力
 
-- **Obsidian Console Glass 主机级交互界面**：横屏 Hero Focus Stage + 毛玻璃分栏详情卡、S1/S2 平台徽章、内置**玩家媒体画廊**；游戏内采用 **Dual-Rim 通用高对比虚拟手柄**（亮/暗画面均清晰可见、纯矢量十字键、20:9 零重叠几何布局）与悬浮胶囊 / 侧滑快捷抽屉。
+- **`nx2ohos Studio` 独立桌面游戏库与打包器（Windows 免安装 `.exe`）**：采用 Windows 11 **Fluent Design** 视觉（`PyQt-Fluent-Widgets`），内置「我的游戏库」封面卡片网格、「添加游戏」拖放一键合并本体+更新（`--nxpk-only`，不构建 HAP、无需 DevEco/Python）与实时百分比/写入速度进度面板；软件启动即自动开启 **UDP `28898` 局域网自动发现 + HTTP 断点续传分发**，支持添加 `.nxpk` 或一键「只传这款」。
+- **双端零配置无线联动 & 首启 3 步新手引导**：鸿蒙端「下载库」直接通过 UDP `28898` 自动扫描同 Wi-Fi 下的电脑主机（优先使用真实 Wi-Fi 来源 IP，自动避开 WSL/VPN 虚拟网卡），无需手动输 IP；PC 与鸿蒙双端均内置首启 3 步交互式新手引导向导。
+- **Obsidian Console Glass 主机级交互界面**：横屏 Hero Focus Stage + 毛玻璃分栏详情卡、S1/S2 平台徽章、内置**玩家媒体画廊**；游戏内采用 **Dual-Rim 通用高对比虚拟手柄**（亮/暗画面均清晰可见、纯矢量十字键、20:9 零重叠几何布局）、悬浮胶囊与侧滑快捷抽屉（支持画面比例切换、3 模式 FPS 浮窗与音量/手柄调校）。
 - **多游戏无缝切换（Game A → 退出 → 游戏库 → Game B）**：通过异步 NAPI `prepareExit` 在后台线程刷盘存档、管线缓存与录像后调用 HarmonyOS NEXT `ApplicationContext.restartApp(want)` 暗色转场直返游戏库（含 `16000064` 冷却自愈与回退），告别退回桌面并确保每次切游拥有 100% 干净的 S1/S2 虚拟内存与 TLS。
 - **端侧一体化调试与故障上报**：无需电脑 `hdc` 即可完成完整诊断闭环——异步信号安全 `host.log` 环形 Tee、崩溃后二次启动自动弹出**崩溃恢复卡片**（`crash_last.txt` 轮转不丢失现场）、**3 模式实时 `DiagHud`**（关闭 / 精简 / 专业：FPS、着色器命中率、RSS、GPU 频率与 `[RED]` 计数）、一键导出/分享 `.nxreport.zip`（`DocumentViewPicker` / `ShareKit`）、局域网 `pack_server.py` `POST /report` 生成短码 `D-XXXX`、PC 端 `nxreport fetch D-XXXX` 拉取复现，以及完全可选的 Cloudflare Worker/R2 中继服务（[`tools/diag-relay/`](tools/diag-relay/README.md)，永不自动静默上传）。
 
@@ -243,7 +246,7 @@ python dm\ohos\mkhap.py --out '..\..\.tmp\hap_build'
 nx2ohos 将“可复现、可度量、低侵入”作为核心工程原则，所有 PR 均受四道机器门禁约束：
 
 - **补丁队列守卫（`ci-ohos.yml`）**：校验 `dm/ohos/patches/`（27 个补丁）可干净应用于固定上游 SHA 并精确复现工作树，并通过官方公开 OpenHarmony SDK 交叉编译 `libdmhost.so`。
-- **不变量守卫与 100% 脚本覆盖率（`unit-tests.yml`）**：`scripts/nxguards.py` 强制检验信号处理安全（`signal_safety`）、全量游戏双架构内存预演（`dual_arch_memory`）、NAPI 导出契约（`napi_contract`）、ArkTS watchdog 防护、路由/基线 Schema 及合规红线；`test_game_profile.py` 覆盖 **530 program** 运行时 profile 等价校验；工程化工具链（`nxeng` / `nxctl` / `nxreport` / `nxvision` / `shader_loop` 等 10 个脚本）维持 **100% 语句覆盖率**。
+- **不变量守卫与 100% 脚本覆盖率（`unit-tests.yml`）**：`scripts/nxguards.py` 强制检验信号处理安全（`signal_safety`）、全量游戏双架构内存预演（`dual_arch_memory`）、NAPI 导出契约（`napi_contract`）、ArkTS watchdog 防护、路由/基线 Schema 及合规红线；`test_game_profile.py` 覆盖 **771 program** 运行时 profile 等价校验；工程化工具链（`nxeng` / `nxctl` / `nxreport` / `nxvision` / `shader_loop` 等 10 个脚本）维持 **100% 语句覆盖率**。
 - **OHOS 工具链单测（`ohos-unit-tests.yml`）**：304+ 用例，强制 **≥ 90% 行覆盖率**。
 - **端侧 + PC 闭环诊断（`DiagReport` + `nxreport`）**：端侧一键导出/分享 `.nxreport.zip` 或局域网 `POST /report` 生成短码 `D-XXXX`（亦支持自托管 [`tools/diag-relay/`](tools/diag-relay/README.md)），打包存档、崩溃现场、`host.log` 与帧级输入时间线（`input.keys` → `replay.keys`），PC 端用 `nxreport fetch D-XXXX` 拉取并用 `libdmhost.so` 反解崩溃符号与自动回归比对。
 
@@ -259,17 +262,18 @@ nxohos/
 │   │       ├── host/              # Horizon OS HLE、loader、运行时 profile
 │   │       ├── gfx/               # NVN/NVN2 模拟与 Vulkan SPIR-V 重放后端
 │   │       ├── compat/            # POSIX / Darwin 兼容层与信号安全崩溃处理
-│   │       ├── games/<title_id>/  # 659 款 Switch 1 & Switch 2 游戏配置
+│   │       ├── games/<title_id>/  # 738 款 Switch 1 & Switch 2 游戏配置
 │   │       └── ohos/              # 鸿蒙平台层（NAPI / Present / OHAudio / ArkTS HAP / 27 补丁）
-│   ├── porter/                    # python -m porter 一键静态重写与打包流水线
+│   ├── porter/                    # python -m porter 一键重写流水线 & nx2ohos Studio 桌面端 (gui.py)
 │   └── docs/ohos/                 # 构建、设备调试、数据分发与已知问题手册
 ├── ohos-port/                     # M0/M1 硬件探针、C 层宿主单测与 G0.1–G1.6 验收记录
-├── scripts/                       # 工程化自动化 CLI（nxeng / nxguards / nxctl / nxreport / gen_game_list）
-└── docs/                          # GitHub Pages 站点（首页 / 兼容列表 / 验证画廊 / 协作团队）
+├── scripts/                       # 工程化自动化 CLI（nxeng / nxguards / nxctl / nxreport / nxissue / build_studio_exe）
+└── docs/                          # GitHub Pages 站点（首页 / 使用指南 / 兼容列表 / 验证画廊 / 协作团队）
 ```
 
 | 文档 | 内容说明 |
 |---|---|
+| [docs/STUDIO_GUIDE.md](docs/STUDIO_GUIDE.md) | **玩家向使用指南**：`nx2ohos-Studio.exe` 打包 `.nxpk` 与手机端自动发现无线导入三步手册 |
 | [nx2ohos/docs/ohos/BUILDING.md](nx2ohos/docs/ohos/BUILDING.md) | Windows / DevEco / OpenHarmony SDK 从零编译指南 |
 | [nx2ohos/docs/ohos/DEVICE.md](nx2ohos/docs/ohos/DEVICE.md) | 真机 hdc 连接、签名、日志与常见设备特性说明 |
 | [nx2ohos/docs/ohos/GAMEDATA.md](nx2ohos/docs/ohos/GAMEDATA.md) | `.nxpk` 格式、沙箱路径与增量更新机制详解 |
@@ -292,7 +296,8 @@ nxohos/
 | **P2.1–P2.2 / P4.1** | 单宿主通用 HAP（~3–5 MB）+ `.nxpk` 流式导入/局域网下载 + Obsidian Console Glass 游戏库与媒体画廊 | ✅ 已完成 |
 | **生命周期 & 端侧诊断** | 异步 `prepareExit` + `restartApp` 多游戏无缝切换；`host.log` 环形 Tee、崩溃恢复卡、3 模式 `DiagHud`、`.nxreport.zip` 与 `D-XXXX` 上报闭环 | ✅ 已完成 |
 | **Switch 2 (Ounce)** | 双架构内存与 TSD 槽位适配，*Fast Fusion* 真机跑通 62 fps 峰值、赛道 120s 稳态 | ✅ 已验证 |
-| **Top-5 真机验证与 3D 图形攻关** | 完成 **4 款真机认证**（*王国之泪*、*旷野之息*、*Celeste*、*Fast Fusion*）；补齐 `DM_GAME_RENDER_COND`、Vulkan `bank 25/27`、`tex_dirty_upload`、`read_texels_storage`、`tex_init_fill` 与实体手柄接入 | ✅ 持续推进（4/5） |
+| **Top-5 真机验证与 3D 图形攻关** | 完成 **5 款真机认证**（*时之笛 S2*、*王国之泪*、*旷野之息*、*Celeste*、*Fast Fusion*）；补齐 `DM_GAME_RENDER_COND`、Vulkan `bank 25/27`、`tex_dirty_upload`、`read_texels_storage`、`tex_init_fill` 与实体手柄接入 | ✅ 已完成（5/5） |
+| **v0.8.0 桌面工作台 & 自动发现联动** | 独立免安装 `nx2ohos-Studio.exe`（Fluent Design 游戏库 + 实时打包进度 + `--nxpk-only`）、UDP `28898` 同 Wi-Fi 自动发现无线分发、双端首启 3 步新手引导与 `STUDIO_GUIDE.md` | ✅ 已发布 |
 | **P2.3–P2.7** | 存档导入/导出体验完善、蓝牙/USB 实体手柄与自动化回归路由覆盖（已含 BotW / TotK / Celeste / Fast Fusion） | ⏳ 进行中 |
 | **P3** | 60 fps 推进、Vulkan 管线缓存持久化、超分（NDSR / FSR）、过场视频解码 | ⬜ 规划中 |
 
