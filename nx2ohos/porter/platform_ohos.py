@@ -61,6 +61,19 @@ def host(port):
     PROG.end(f'{port.so.stat().st_size / 2**20:.1f} MB')
 
 
+def pack_nxpk(port):
+    """Pack only the game's `.nxpk` container (skipping host & HAP build for P4.1 single-host distribution)."""
+    PROG.stage('nxpk')
+    stem = port.hap_stem
+    port.o.out.mkdir(parents=True, exist_ok=True)
+    nxpk = port.o.out / f'{stem}.nxpk'
+    PROG.set(step='packing the data container')
+    nsp.run([sys.executable, str(NXNATIVE / 'dm/tools/pack_game.py'), '--pack', str(port.data_path), '--title', port.g.id, '--out', str(nxpk)],
+            port.logs / 'ohos_nxpk.log', env=port.env)
+    port.nxpk_path = nxpk; port.result['nxpk'] = str(nxpk)
+    PROG.end(f'{nxpk.name}, {nxpk.stat().st_size / 2**20:.1f} MB')
+
+
 def hap(port):
     """The signed HAP around the host, and the game data as one .nxpk beside it.
 

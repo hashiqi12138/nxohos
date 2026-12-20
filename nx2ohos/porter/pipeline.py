@@ -34,6 +34,7 @@ class Options:
     touch: bool = False                # a game played by touch: the on-screen gamepad starts hidden (TOUCH_SETTINGS)
     alias_headroom: int = None         # GB more alias region (alias_headroom); None: ALIAS_HEADROOM for a version the profile was not brought up on, none for one it was
     platform: str = 'hap'              # hap: the HarmonyOS app with the OHOS SDK host (porter.platform_ohos)
+    nxpk_only: bool = False            # pack only the .nxpk game container (skip host & HAP build)
     dry_run: bool = False              # print the stage graph and stop: nothing is extracted or built, no toolchain is required
     jobs: int = field(default_factory=lambda: os.cpu_count() or 8)
 
@@ -179,7 +180,7 @@ class Port:
         if o.dry_run:   # what the port would do, and what the folder holds: no toolchain, no extraction
             self.inputs()
             return self.dry_run()
-        try: self.tools = toolchain.require(self.cfg, str(o.keys))
+        try: self.tools = toolchain.require(self.cfg, str(o.keys), require_sdk=not o.nxpk_only)
         except toolchain.ToolError as e: raise BuildError(str(e)) from e
         if o.install and not platform_ohos.find_hdc():   # before the host and the HAP, not after them
             raise BuildError('hdc not found: install DevEco Studio, or set HDC to its toolchains folder\'s hdc (the build itself needs neither)')
@@ -196,13 +197,19 @@ class Port:
         self.fps_unlock()
         self.rewrite()
         self.shaders()
-        self.host()
-        self.data(); self.hap()
-        if o.install: self.install()
+        if o.nxpk_only:
+            self.data(); platform_ohos.pack_nxpk(self)
+        else:
+            self.host()
+            self.data(); self.hap()
+            if o.install: self.install()
         nsp.rmtree(self.work / 'tmp')
         self.result.update(title_id=self.g.id, name=self.app_name, package=self.package, version=self.pkg_ver, display=self.display, language=self.lang,
-                           status=self.ap.status, derived=bool(self.derived), installed=bool(o.install), platform='hap')
-        say(f'done: {self.result["hap"]} and {self.result["data"]}')
+                           status=self.ap.status, derived=bool(self.derived), installed=bool(o.install and not o.nxpk_only), platform='hap')
+        if o.nxpk_only:
+            say(f'done: {self.result["nxpk"]}')
+        else:
+            say(f'done: {self.result["hap"]} and {self.result["data"]}')
         if self.derived: say(f'[RED] {self.derived}: the port is built from a derived profile and may not run as the profile\'s tested version does'
                              + (f'; {self.derived_mem}' if self.derived_mem else ''))
         for x in self.lost: say(f'[RED] {x}')

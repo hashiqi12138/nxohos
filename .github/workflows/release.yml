@@ -166,3 +166,41 @@ jobs:
           files: ${{ runner.temp }}/dist/*
           body_path: ${{ runner.temp }}/release_notes.md
           generate_release_notes: true
+
+  studio-windows:
+    name: Build & attach Windows Studio EXE
+    needs: gates
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Studio runtime & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install PyQt5 PyQt-Fluent-Widgets "capstone>=5,<6" lz4 backports.zstd pillow pyinstaller
+
+      - name: Build nx2ohos-Studio.exe
+        env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
+        run: python scripts/build_studio_exe.py --onefile --zip --out .tmp/studio_dist
+
+      - name: Upload Windows Studio artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nx2ohos-Studio-windows-x64
+          path: .tmp/studio_dist/nx2ohos-Studio-windows-x64.zip
+          if-no-files-found: error
+
+      - name: Attach Studio EXE to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: .tmp/studio_dist/nx2ohos-Studio-windows-x64.zip

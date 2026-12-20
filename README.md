@@ -21,6 +21,7 @@
 <br />
 
 **[项目主页](https://hashiqi12138.github.io/nxohos/)** &nbsp;·&nbsp;
+**[使用指南](docs/STUDIO_GUIDE.md)** &nbsp;·&nbsp;
 **[兼容列表 (733 款)](https://hashiqi12138.github.io/nxohos/list/)** &nbsp;·&nbsp;
 **[真机验证画廊](https://hashiqi12138.github.io/nxohos/gallery/)** &nbsp;·&nbsp;
 **[协作团队](https://hashiqi12138.github.io/nxohos/team/)** &nbsp;·&nbsp;
@@ -190,19 +191,23 @@ hdc shell 'bm install -p /data/local/tmp/nx2a-e -r -w 600'
 hdc shell 'aa start -b dev.eden_emu.ohos -a EntryAbility'
 ```
 
-### 2. 制作并分发游戏数据包（`.nxpk`）
+### 2. 制作并无线分发游戏数据包（`.nxpk`）
 
 > 用户需使用**自行合法备份**的游戏数据与 `prod.keys`（存放于本地 `.gamedump/`，已被 `.gitignore` 忽略）。
 
+#### 方式 A：使用 `nx2ohos Studio` 桌面工作台（推荐，免命令行）
+- 下载并双击独立的 **`nx2ohos-Studio.exe`**（或运行 `python -m porter gui`），详见完整手册 **[使用指南 (STUDIO_GUIDE.md)](docs/STUDIO_GUIDE.md)**：
+  1. **一键打包 `.nxpk`**：拖入游戏目录 + 选择 `prod.keys`，跳过 HAP 构建，直接生成 `.nxpk`（无需 DevEco / OHOS SDK）；
+  2. **自动发现无线分发**：启动软件即自动开启 HTTP `28899` + UDP `28898` 局域网广播，支持「+ 添加游戏」或「指定单个游戏」；
+  3. **手机端零配置直连**：鸿蒙 App 切到「下载库」自动发现电脑主机，点击即可断点续传导入。
+
+#### 方式 B：命令行打包（开发者）
 ```bash
-# 1) 使用 porter 静态重写 NSO、翻译着色器并生成数据包目录
+# 1) 使用 porter 静态重写 NSO、翻译着色器并仅打包 .nxpk 容器
 cd nx2ohos
-python -m porter port <游戏目录> -k <prod.keys路径> --platform hap
+python -m porter port <游戏目录> -k <prod.keys路径> --nxpk-only
 
-# 2) 打包为 .nxpk 单文件容器（自动写入 profile.tsv 与 SHA-1 stamp）
-python nxnative/dm/tools/pack_game.py --pack <数据包目录> --title <TITLE_ID> --out <TITLE_ID>.nxpk
-
-# 3) 启动局域网 HTTP 分发服务（在 App「游戏库 → 可下载」拉取）
+# 2) 启动局域网分发服务（自动开启 UDP 28898 局域网发现，在 App「下载库」自动识别）
 python nxnative/dm/tools/pack_server.py --games-dir <nxpk目录> --port 28899 --bind 0.0.0.0
 ```
 

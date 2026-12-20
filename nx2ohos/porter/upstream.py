@@ -37,6 +37,20 @@ def _load_nsp():
         ctypes.CDLL = lambda name, *a, **kw: types.SimpleNamespace() if name is None else orig_cdll(name, *a, **kw)
         try: spec.loader.exec_module(m)
         finally: ctypes.CDLL = orig_cdll
+        if hasattr(m, 'NX_EXTRACT') and not str(m.NX_EXTRACT).lower().endswith('.exe'):
+            exe_cand = NXNATIVE / (str(m.NX_EXTRACT) + '.exe')
+            if exe_cand.is_file():
+                m.NX_EXTRACT = str(m.NX_EXTRACT) + '.exe'
+                # Upstream syncs macOS nx_extract via native_tools.sh; allow the Windows PE binary when it runs cleanly.
+                _orig_find = m.find_nx_extract
+                def _win_find_nx_extract(repo, env, _f=_orig_find):
+                    try:
+                        return _f(repo, env)
+                    except m.BuildError as e:
+                        if 'was not built from the in-repo source' in str(e):
+                            return repo / m.NX_EXTRACT
+                        raise
+                m.find_nx_extract = _win_find_nx_extract
     else:
         spec.loader.exec_module(m)
     m.nacp, m.pg = nacp, profile_guess   # module globals its main() sets

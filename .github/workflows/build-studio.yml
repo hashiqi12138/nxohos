@@ -1,0 +1,52 @@
+name: Build Windows Studio EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      onefile:
+        description: "Build single-file portable .exe (true) or fast-start folder zip (false)"
+        type: boolean
+        default: true
+  push:
+    tags:
+      - "studio-v*"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Studio runtime & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install PyQt5 PyQt-Fluent-Widgets "capstone>=5,<6" lz4 backports.zstd pillow pyinstaller
+
+      - name: Run porter unit tests
+        env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
+        run: python -m pytest nx2ohos/porter/tests -q
+
+      - name: Build nx2ohos-Studio.exe
+        env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
+        run: |
+          $flag = if ("${{ inputs.onefile }}" -eq "false") { "" } else { "--onefile" }
+          python scripts/build_studio_exe.py $flag --zip --out .tmp/studio_dist
+
+      - name: Upload Windows Studio artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nx2ohos-Studio-windows-x64
+          path: .tmp/studio_dist/nx2ohos-Studio-windows-x64.zip
+          if-no-files-found: error

@@ -2,7 +2,17 @@
 import os, sys
 from pathlib import Path
 
-REPO = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent   # the bundle: nxnative/ beside the executable
+def _frozen_root():
+    exe_dir = Path(sys.executable).parent
+    if (exe_dir / 'nxnative').is_dir():
+        return exe_dir
+    meipass = getattr(sys, '_MEIPASS', None)
+    if meipass and (Path(meipass) / 'nxnative').is_dir():
+        return Path(meipass)
+    return exe_dir
+
+
+REPO = _frozen_root() if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent   # the bundle: nxnative/ beside or inside the executable
 NXNATIVE = REPO / 'nxnative'
 DM = NXNATIVE / 'dm'
 LOCAL_TOOLS = REPO / 'tools'   # a developer's toolchains next to the repository (not committed); the player installs their own

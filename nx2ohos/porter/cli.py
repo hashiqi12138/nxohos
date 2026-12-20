@@ -30,6 +30,7 @@ def _parser():
                          'brought up on, none for one it was)')
     po.add_argument('--jobs', type=int, default=os.cpu_count() or 8)
     po.add_argument('--platform', default='hap', choices=('hap',), help='hap: the HarmonyOS app (the OHOS SDK host, dm/ohos/build_ohos.py; hdc install; the HAP installs as dev.eden_emu.ohos)')
+    po.add_argument('--nxpk-only', action='store_true', help='pack only the .nxpk game data container (skip host and HAP build)')
     po.add_argument('--dry-run', action='store_true', help='print the stage graph and the inputs the folder gives, and build nothing: no toolchain is required, nothing is extracted')
     po.add_argument('--progress', default='auto', choices=('auto', 'bar', 'lines', 'json', 'off'), help='json: one JSON event per line')
     t = sub.add_parser('tools', help='list, or download, the missing .NET SDK from Microsoft')
@@ -37,6 +38,7 @@ def _parser():
     t.add_argument('--only', default='', help='these instead of the missing ones: dotnet'); t.add_argument('--json', action='store_true')
     t.add_argument('--progress', default='auto', choices=('auto', 'bar', 'lines', 'json', 'off'))
     c = sub.add_parser('config', help='show or change the saved settings'); c.add_argument('key', nargs='?'); c.add_argument('value', nargs='?')
+    sub.add_parser('gui', help='open the desktop GUI for one-click Windows & OHOS packaging')
     return ap
 
 
@@ -103,7 +105,7 @@ def cmd_port(a):
     from porter import pipeline
     opts = pipeline.Options(folder=Path(a.folder), keys=Path(a.keys) if a.keys else None, out=Path(a.out) if a.out else None, version=a.version, language=a.language,
                             app_name=a.app_name, install=a.install, device=a.device, debug=a.debug, experimental=a.experimental, package=a.package, fps60=a.fps60, touch=a.touch,
-                            alias_headroom=a.alias_headroom, jobs=a.jobs, platform=a.platform, dry_run=a.dry_run)
+                            alias_headroom=a.alias_headroom, jobs=a.jobs, platform=a.platform, nxpk_only=a.nxpk_only, dry_run=a.dry_run)
     return _with_progress(a.progress, lambda: pipeline.emit_result(pipeline.Port(opts).run()))
 
 
@@ -137,7 +139,12 @@ def cmd_config(a):
     return 0
 
 
+def cmd_gui(a):
+    from porter import gui
+    return gui.launch_gui()
+
+
 def main(argv):
     if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(encoding='utf-8', errors='replace')   # game names and progress bars on a Windows console
     a = _parser().parse_args(argv)
-    return {'doctor': cmd_doctor, 'profiles': cmd_profiles, 'inspect': cmd_inspect, 'port': cmd_port, 'tools': cmd_tools, 'config': cmd_config}[a.cmd](a)
+    return {'doctor': cmd_doctor, 'profiles': cmd_profiles, 'inspect': cmd_inspect, 'port': cmd_port, 'tools': cmd_tools, 'config': cmd_config, 'gui': cmd_gui}[a.cmd](a)

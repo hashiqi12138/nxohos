@@ -594,6 +594,7 @@ footer {
 
     <div class="nav-links">
       <a class="active" href="./">首页</a>
+      <a href="#guide">使用指南</a>
       <a href="list/">兼容列表</a>
       <a href="gallery/">验证画廊</a>
       <a href="team/">协作团队</a>
@@ -933,6 +934,34 @@ footer {
         <h3>端侧调试 HUD 与一键诊断上报</h3>
         <p>内置 <code>host.log</code> 信号安全环形 Tee、崩溃后二次启动恢复卡与 3 模式实时 <code>DiagHud</code>；一键导出/分享 <code>.nxreport.zip</code>，支持局域网 <code>POST /report</code> 与可选 Cloudflare 中继生成 <code>D-XXXX</code> 短码。</p>
         <div class="trust-meta">DiagHud · .nxreport.zip · nxreport fetch D-XXXX</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- QUICK START GUIDE -->
+  <section id="guide">
+    <div class="section-eyebrow">Quick Start · 使用指南</div>
+    <h2 class="section-title">三步上手：PC 工作台打包 + 鸿蒙端自动发现</h2>
+    <p class="section-desc">
+      配套独立免安装桌面工作台 <code>nx2ohos-Studio.exe</code>，启动即自动开启局域网分发与 UDP 28898 发现广播；
+      鸿蒙手机打开「下载库」自动识别电脑，无需手动输入 IP，也不需要安装 DevEco Studio 或 Python。
+    </p>
+
+    <div class="trust-grid">
+      <article class="trust-item">
+        <h3>01 · 手机安装通用宿主 HAP</h3>
+        <p>从 Releases 下载约 3–5 MB 的通用宿主 HAP 装到鸿蒙真机。采用 P4.1 单宿主架构，装一次即可运行所有游戏，后续增删游戏无需重装应用。</p>
+        <div class="trust-meta"><a href="https://github.com/hashiqi12138/nxohos/releases" target="_blank" rel="noopener">前往 Releases 下载 HAP →</a></div>
+      </article>
+      <article class="trust-item">
+        <h3>02 · 打开电脑端 nx2ohos Studio</h3>
+        <p>双击独立 <code>nx2ohos-Studio.exe</code> 自动开启无线分发服务：既可将 NSP/XCI 拖入一键打包 <code>.nxpk</code>，也可直接添加或指定单个 <code>.nxpk</code> 游戏推送。</p>
+        <div class="trust-meta">仅负责游戏打包与分发 · 零系统 Python 依赖</div>
+      </article>
+      <article class="trust-item">
+        <h3>03 · 鸿蒙端「下载库」自动发现</h3>
+        <p>确保手机与电脑连接同一 Wi-Fi，进入 App「下载库」自动扫描发现电脑主机并直连拉取游戏包，支持 HTTP Range 断点续传与增量更新。</p>
+        <div class="trust-meta"><a href="https://github.com/hashiqi12138/nxohos/blob/main/docs/STUDIO_GUIDE.md" target="_blank" rel="noopener">阅读完整使用文档 (STUDIO_GUIDE.md) →</a></div>
       </article>
     </div>
   </section>

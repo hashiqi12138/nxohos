@@ -119,11 +119,11 @@ def checks(cfg=None, keys=None):
     return out
 
 
-def require(cfg=None, keys=None):
+def require(cfg=None, keys=None, require_sdk=True):
     """The checked tools for a port: {'dotnet', 'hdc'}; ToolError naming every missing requirement. The OHOS SDK's clang is checked by its own host stage
     (dm/ohos/build_ohos.py); hdc is only needed to install, so it is returned but not required here"""
     rows = checks(cfg, keys)
-    bad = [r for r in rows if not r.ok and r.required]
+    bad = [r for r in rows if not r.ok and r.required and (require_sdk or r.name != 'OHOS SDK')]
     if bad: raise ToolError('missing requirements: ' + '; '.join(f'{r.name}: {r.detail}' + (f' ({r.fix})' if r.fix else '') for r in bad))
     by = {r.name: r for r in rows}
     return {'dotnet': Path(by['.NET SDK'].path), 'hdc': Path(by['hdc'].path) if by['hdc'].ok else None}
