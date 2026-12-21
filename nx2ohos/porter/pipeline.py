@@ -531,19 +531,20 @@ class Port:
     # ---- rewrite: patch_nso.py for the OHOS host's thread slots ----
     def rewrite(self):
         self.patched = self.aw / f'patched_ohos_{self.pkg_ver}'
-        nsp.rewrite(PY, NXNATIVE, self.game / 'ExeFS', self.patched, dict(self.env, DM_TARGET='ohos'), self.logs, self.g)
+        res = nsp.rewrite(
+            PY, NXNATIVE, self.game / 'ExeFS', self.patched,
+            dict(self.env, DM_TARGET='ohos'), self.logs, self.g,
+            self.provisional,
+        )
+        if res is not None:
+            self.g = res
         if self.derived or self.provisional:   # the keys that need the rewritten modules (upstream's provisional steps)
             nsp.provisional_prep(PY, NXNATIVE, self.env, self.logs, self.g)
-            # refine_after_rewrite is upstream's post-rewrite key refinement for a guessed profile; it is gone from the
-            # script this porter imports (only provisional_prep and heap_checked remain), so a derived or provisional
-            # port cannot refine its keys and must say so rather than die on an AttributeError. A registered profile
-            # never takes this branch - its keys come from the profile, not from the rewritten modules.
+            # Newer upstream build_ipa_from_nsp.py folded post-rewrite key refinement into rewrite() + provisional_prep()
+            # and removed refine_after_rewrite; call it only when present on older upstream snapshots.
             refine = getattr(nsp, 'refine_after_rewrite', None)
-            if refine is None:
-                raise BuildError('this porter expects nsp.refine_after_rewrite for a derived or provisional profile, and the '
-                                 'imported build_ipa_from_nsp.py no longer has it: port a game with a registered profile, or '
-                                 'restore that step upstream')
-            self.g = refine(self.g, self.game, self.patched)
+            if refine is not None:
+                self.g = refine(self.g, self.game, self.patched)
             if self.provisional and profile_guess.heap_check_needed(self.game / 'ExeFS') and not nsp.heap_checked(self.g):
                 say('[RED] no heap check: it boots the game in the Mac host; the provisional profile keeps its guessed heap keys')
 
