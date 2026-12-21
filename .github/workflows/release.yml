@@ -153,6 +153,13 @@ jobs:
           cp nx2ohos/nxnative/dm/ohos/out/runtime-release/libdmhost.so "${DIST}/libdmhost.so"
           (cd "${DIST}" && sha256sum * > SHA256SUMS.txt)
 
+      - name: Warn if no HAP was built in CI
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          if ! ls "${RUNNER_TEMP}/dist/"*.hap >/dev/null 2>&1; then
+            echo "::warning title=Missing HAP asset::No .hap built in CI (OHOS_CLT_URL unset). Attach signed HAP with: python scripts/release.py --tag ${TAG} --upload-only"
+          fi
+
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
