@@ -294,3 +294,17 @@ directory, compare every file byte for byte, and print one line per check. It fo
 run, and it is the only test that can.
 
 Status: in place.
+
+## (s) Maleoon 910 zeros non-zero alpha on `RGBA16F` `loadOp=CLEAR` (2026-12-21)
+
+* **Signature**: Super Mario Odyssey Cap Kingdom renders pitch-black or solid blue with white speckle rings around Mario, while UI overlays remain visible.
+* **Cause**: Maleoon 910 (`vendorID == 0x19e5`) ignores `clearValue.color.float32[3]` (zeros alpha) when `ClearColor` is folded into `VkRenderPass(loadOp=CLEAR)` on `VK_FORMAT_R16G16B16A16_SFLOAT` attachments (both on 0-draw passes and passes with draws). SMO clears its `320×360 RGBA16F` half-res fog transmittance buffer to `(0, 0, 0, 1.0)`; zeroing alpha to `0.0` caused the subsequent fog composite (`dst * srcAlpha`) to multiply the entire HDR scene by 0.
+* **Fix**: in `dm/gfx/vk/gfx_vk_exec.c` (`clear_color`), on `DM_OHOS` + `0x19e5` when `cfmt == VK_FORMAT_R16G16B16A16_SFLOAT && c->rgba[3] != 0.0f`, issue `vkCmdClearColorImage` directly before `pass_commit()` with full barriers so `loadOp` remains `LOAD` with exact RGBA. Narrowing the guard to `RGBA16F && alpha != 0` avoids disturbing other passes.
+* **Status**: fixed and verified on device (`v0.8.1`, see `VERIFY-2026-12-24-SMO-Maleoon.md`).
+
+## (t) Missing standard shared font on HarmonyOS (`cannot open the standard shared font`) (2026-12-21)
+
+* **Signature**: `[RED] cannot open the standard shared font` at boot when a game's `.nxpk` does not bundle a Nintendo shared font (e.g. Super Mario Odyssey).
+* **Cause**: `dm/ohos/front_ohos.c` did not configure `DM_FONT` when no game-bundled font was present, whereas HarmonyOS provides a system TrueType font at `/system/fonts/HarmonyOS_Sans.ttf` (342 KB).
+* **Fix**: `dm/ohos/front_ohos.c` automatically falls back to `/system/fonts/HarmonyOS_Sans.ttf` when `DM_FONT` is unset and no per-game font exists.
+* **Status**: fixed and verified on device (`v0.8.1`).
