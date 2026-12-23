@@ -1,11 +1,37 @@
 # 更新日志 (Changelog)
 
-## v0.8.0 (2026-12-20)
+## v0.8.1 (2026-12-24)
+
+### 问题修复
+- [ohos,porter] Maleoon RGBA16F clear, system font fallback, opmode switch & derived-profile rewrite
+- [ohos] fix Maleoon RGBA16F clear, add system font fallback, opmode switch & x_read cache
+
+### 性能优化
+- [ohos/vk] bump nxnative with persistent vk_ubd_shadow ring buffer
+- [ohos/vk] bump nxnative with persistent descriptor set cache and CPU replay optimizations
+- [ohos/vk] persistent per-slot ring buffer for vk_ubd_shadow dynamic UBOs
+- [ohos/vk] persistent descriptor set cache, 256-slot O(1) set memo, cached cs_skip_hmma, and setsplit
+
+### 文档与验证
+- [readme] update profiles to 738 and highlight v0.8.0 Fluent Studio & LAN auto-discovery
+
+### 工程与维护
+- [release] add HAP integrity & GitHub Release completeness verifier
+- sync(bot): upstream f1cc3fdd merged, gates green, CI pin moved (daily)
+- [ohos] bump UPSTREAM_REF to f1cc3fddc after upstream sync
+- [submodule] bump nxnative with pack_server LAN discovery unit tests
+- [release] prepare v0.7.0
+- ohos: queue refreshed against upstream f1cc3fdd (daily sync bot)
+- [ohos] cover pack_server LAN discovery to restore 90%+ coverage gate
+
+## v0.8.0 (2026-12-21)
 
 ### 新特性
 - [ohos] add UDP LAN auto-discovery and 3-step onboarding wizard
 
 ### 工程与维护
+- release(v0.8.0): sync upstream nxnative (738 profiles), Fluent Studio packager, LAN auto-discovery & onboarding
+- [hap] update embedded changelog.json for v0.8.0
 - game: port Tomb Raider IV-VI Remastered 1.0.4
 - game: Richman 4 Fun profile, Unity 2021.3 v2 Shader layout, and Mac verification
 - game: register Boomerang Fu 1.4.0 and depth_mode zero
