@@ -193,6 +193,68 @@
    }
   },
   {
+   "id": "0100000000010000",
+   "name": "Super Mario Odyssey",
+   "switch2": false,
+   "tier": "Verified",
+   "verified_on": "2026-12-24 00:15",
+   "run": {
+    "id": "smo",
+    "title": "Super Mario Odyssey",
+    "title_id": "0100000000010000",
+    "console": "Switch 1",
+    "status": "verified",
+    "verified_on": "2026-12-24 00:15",
+    "sdk": "NintendoSDK nnSdk-7_3_2-Release (major 7)",
+    "modules": "main, subsdk0, sdk (1 program, 3 modules)",
+    "shader_chain": "4f30b7b394ac",
+    "guest_as": "Switch 1 (heap 3.25 GiB + alias 64.00 GiB)",
+    "depth_mode": "near=-w (GL default)",
+    "present": "60 Hz, interval mode game (1600x900 Docked default, Settings opMode toggle)",
+    "fps": {
+     "peak": 60,
+     "mean": 11.0,
+     "best_frame_ms": 16.7,
+     "samples": 300,
+     "note": "加载切换峰值 60 fps（16.7 ms），标题界面 20–21 fps（50.8–52.8 ms），帽之国 1600×900 主机模式实机 10–12 fps（94.7–118.4 ms，经持久 Descriptor Set 缓存与 vk_ubd_shadow 环形缓冲优化后单帧净降 ~25–35 ms，零崩溃）"
+    },
+    "shots": [
+     {
+      "file": "shot_cap.jpeg",
+      "caption": "帽之国全景实机画面（1600×900 · 11 fps / 108.6 ms · 月亮、云海、高塔与马力欧渲染清晰完整）"
+     },
+     {
+      "file": "shot_hilltop.jpeg",
+      "caption": "帽之国高地实机画面（1600×900 · 12 fps / 94.7 ms · 栏杆、远处城市剪影与地面贴图干净锐利）"
+     },
+     {
+      "file": "shot_title.jpeg",
+      "caption": "标题菜单（1600×900 · 21 fps / 51.2 ms · 红底地图、马力欧与凯皮完整渲染）"
+     }
+    ],
+    "log": "",
+    "notes": "Switch 1 实机 3D 场景验证（v1.3.0 / v262144，从 1.4.1 注册配置派生打包）。核心突破：① 兼容移除上游 nsp.refine_after_rewrite 后的派生/临时 profile 打包流程；② 新增鸿蒙默认共享字体回退（/system/fonts/HarmonyOS_Sans.ttf）修复启动报 cannot open the standard shared font 阻塞；③ 定位并修复 Maleoon 910 在 RGBA16F loadOp=CLEAR 时忽略非零 alpha 导致帽之国半分辨率体积雾透射率归零、合成后全黑/发蓝与白斑的问题（改为 vkCmdClearColorImage）；④ 落地跨帧持久 Descriptor Set 缓存、256 槽位 O(1) g_smemo、持久去重 drv_shared 缓冲与 24 MB 按 slot 分区的 vk_ubd_shadow 全局持久环形缓冲，帽之国单帧耗时由 134–145 ms 压至 108.6–118.4 ms（+25%~30%），同时在设置页提供掌机 720p / 主机 900p+ / 默认配置切换开关。"
+   },
+   "profile": {
+    "id": "0100000000010000",
+    "name": "Super Mario Odyssey",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v393216",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update 1.4.1 (v393216) over the base game, SDK 7.3.2. Nintendo EPD's sead / agl engine with NintendoWare (G3d / Ui2d / Vfx), on NVN. Modules `main`, `subsdk0` (the movie module) and `sdk`; DRAGON QUEST XI S 1.0.4 runs the same `sdk` build. Plays on the iPhone. The README lists its IPA at about 6 GB."
+   }
+  },
+  {
    "id": "01007EF00011E000",
    "name": "The Legend of Zelda: Breath of the Wild",
    "switch2": false,
@@ -307,7 +369,7 @@
      "iPhone",
      "iPad"
     ],
-    "summary": "Update 1.4.3 (v720896) over the base game, SDK 20.5.22. Nintendo EPD's engine (sead / agl / gsys, NintendoWare G3d2 / Ui2d / Vfx2, Havok) on NVN. Modules `main`, `subsdk0` (the movie library) and `sdk`; `subsdk0` and `sdk` are the same builds as Breath of the Wild 1.9.0's ([01007EF00011E000](../01007EF00011E000/README.md)). Plays on the iPhone; 60 fps (30 on the Switch) through the host's frame step."
+    "summary": "Update 1.4.3 (v720896) over the base game, SDK 20.5.22; 1.5.0 (v786432) ships the same `sdk` and `subsdk0`. Nintendo EPD's engine (sead / agl / gsys, NintendoWare G3d2 / Ui2d / Vfx2, Havok) on NVN. Modules `main`, `subsdk0` (the movie library) and `sdk`; `subsdk0` and `sdk` are the same builds as Breath of the Wild 1.9.0's ([01007EF00011E000](../01007EF00011E000/README.md)). Plays on the iPhone; 60 fps (30 on the Switch) through the host's frame step."
    }
   },
   {
@@ -412,6 +474,31 @@
      "iPad"
     ],
     "summary": "The [profile](game.tsv) registers the Switch 2 update `v131072` from a NUP without control metadata. The game uses Unity 6000.0.28f1 IL2CPP, Nintendo SDK 19.3.7 (Ounce), NVN2 (231.16), and CRIWARE. `subsdk0` supplies NintendoSDK_movie. The shared rewriter handles `main`, `subsdk0`, and `sdk`."
+   }
+  },
+  {
+   "id": "040023502410A000",
+   "name": "Cronos: The New Dawn",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "040023502410A000",
+    "name": "Cronos: The New Dawn",
+    "switch2": true,
+    "modules": "main subsdk2 sdk",
+    "build": "v655360",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch 2 update `v655360` (no NACP display version in the `.nup`; in-game version `0629_1846_v10-416154`). Unreal Engine 5 (5.5 / 5.6 `FMallocBinned3`), Wwise, Bink 2, Oodle, DLSS, `NintendoSDK_movie`, Nintendo SDK 20.5.7 (Ounce), and NVN2. The host loads `main`, `subsdk2` (`NintendoSDK_movie`), and `sdk` (supplying DLSS from `subsdk0` via MetalFX and CUDA / libc from `subsdk1` on the host), and mounts the supplied license-only add-on (`040023502410B001`, index 1)."
    }
   },
   {
@@ -594,6 +681,31 @@
      "iPad"
     ],
     "summary": "A Switch 2 game: base build `v0` (1.0.1), SDK 19.3.9 built for the Switch 2 (`Ounce`), NVN2. FromSoftware's engine (`GR_Ounce64_Master.nss`) with Havok (`hk2018_1_0_r1`), Wwise, Bink 2, Scaleform, and Oodle. Modules `main` and `sdk`; `subsdk0` (DLSS/NGX) and `subsdk1` (CUDA) have no imports from `main` and are not loaded. It runs on the Mac from logos through the EULA, title menu, 3D character creation (including `swkbd` name entry), and Chapel of Anticipation gameplay with MetalFX temporal upscaling (for DLSS) and tessellation. Only `v0` (1.0.1) on the Mac has been run; iPhone/iPad builds have not been tested."
+   }
+  },
+  {
+   "id": "0400B7A02454A000",
+   "name": "Fallout 4 Anniversary Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400B7A02454A000",
+    "name": "Fallout 4 Anniversary Edition",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 26440892416,
+    "mem_alias": 25769803776,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch 2, v1.11.290.0 from the supplied NUP's `v0` record. Bethesda's Creation Engine uses Havok, Bink 2 movies, and NVN2 on Nintendo SDK 20.5.17 (`Ounce`). The host loads `main` and `sdk` and supplies the C / C++ imports that would come from `subsdk0` and `subsdk1`. The [profile](game.tsv) uses the shared host and rewriter with no game-specific code patches."
    }
   },
   {
@@ -1107,6 +1219,31 @@
    }
   },
   {
+   "id": "04008A90274EC000",
+   "name": "Minecraft: Nintendo Switch 2 Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "04008A90274EC000",
+    "name": "Minecraft: Nintendo Switch 2 Edition",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v262144",
+    "depth_mode": "",
+    "mem_reserve": 7516192768,
+    "mem_alias": 6845104128,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers update `v262144` (title-screen version `v26.60`, `851 MB` update-only NUP holding `13,232` RomFS files / `1.08 GB`, `2` RomFS NROs, and `154` RenderDragon material binaries). The game runs on RenderDragon (bgfx / Vulkan 1.3 with Vibrant Visuals enabled by default) and FMOD on Nintendo SDK `20.5.14` (Ounce / Switch 2). The Mac host loads `main` and `sdk` (plus the two RomFS NROs on demand) and supplies Vulkan in place of `subsdk0`."
+   }
+  },
+  {
    "id": "0400D1E0237CC000",
    "name": "MONSTER HUNTER STORIES 3: TWISTED REFLECTION",
    "switch2": true,
@@ -1129,6 +1266,31 @@
      "Mac"
     ],
     "summary": "Switch 2, display version 1.1.10 from the NUP's `v0` record (no updates or DLC). Capcom's RE Engine with Havok and Wwise on Nintendo SDK 20.5.15 (`Ounce`, the same `sdk` build ID as [Resident Evil Village Gold Edition](../0400B78024F7E000/README.md), [Resident Evil 7 Biohazard Gold Edition](../0400101024F7A000/README.md), and [Resident Evil Requiem](../0400A58024718000/README.md)) and NVN2 API 231.30. The [profile](game.tsv) uses the shared host and rewriter with no game-specific cuts or host patches."
+   }
+  },
+  {
+   "id": "040094B02455C000",
+   "name": "MOUSE: P.I. For Hire",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "040094B02455C000",
+    "name": "MOUSE: P.I. For Hire",
+    "switch2": true,
+    "modules": "main subsdk0 sdk",
+    "build": "v458752",
+    "depth_mode": "zero",
+    "mem_reserve": 13555990528,
+    "mem_alias": 12884901888,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers update `v458752` (main-menu version `1.2.2.8822.9fc6dc4`, `16.18 GB` single-update NUP holding the whole game with `0` DLC). The game runs on Unity `6000.3.13f1` IL2CPP with Wwise `2024.1.13` audio on Nintendo SDK `21.4.7` (Ounce / Switch 2) and NVN2 (device API `231.39`)."
    }
   },
   {
@@ -1439,7 +1601,8 @@
     "has_readme": true,
     "platforms": [
      "Mac",
-     "iPhone"
+     "iPhone",
+     "iPad"
     ],
     "summary": "A Switch 2 game: update v131072, SDK 21.4.3 built for the Switch 2 (`Ounce`), NVN2. Capcom's RE Engine, with Havok and Wwise. Modules `main`, `subsdk2` (`NintendoSDK_movie`) and `sdk`; `subsdk0` (C / libc) and `subsdk1` (`NintendoSDK_DLSS`) are not loaded. It plays on the Mac: from an empty save through the first-start screens, the title, New Game (Standard), the opening movie and cutscene, to walking the forest path of the first chapter. Only v131072 has been run; the base game has not."
    }
@@ -2141,6 +2304,31 @@
      "iPhone"
     ],
     "summary": "Base game 1.00 (v0), SDK 10.8.2: the Japanese eShop release, Japanese only, under its own title ID. Vanillaware's own engine on NVN, as in the western release ([01003FC01670C000](../01003FC01670C000/README.md)), whose note covers the engine, and the Asian release ([01008D7016438000](../01008D7016438000/README.md)). Modules `main`, `subsdk0` (NintendoSDK_movie 10.8.2) and `sdk`. No module is another release's build: `main` `932cabe1…`, `sdk` `0617f669…` and `subsdk0` `9fafcfc1…`, where the western and Asian releases are SDK 11.4.3 and share their `sdk` and `subsdk0`. So the NSP script's lookup by main build ([`same_build`](../../../scripts/build_ipa_from_nsp.py)) finds no profile for it. Plays on the Mac from the base NSP alone (packed with `--platform mac-app`): the prologue's opening, its first battle won and the story after it, at 60 fps with sound, saving and loading, at 1× and at 2× upscaling. Not tested on the iPhone."
+   }
+  },
+  {
+   "id": "010059B017F9E000",
+   "name": "30XX",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010059B017F9E000",
+    "name": "30XX",
+    "switch2": false,
+    "modules": "main subsdk0",
+    "build": "v851968",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update `1.3.6` (`v851968`) over the base NSP (`v0`). It uses Batterystaple Games' custom C++ engine, FMOD Studio audio, Nintendo SDK `13.3.5`, and OpenGL (EGL)."
    }
   },
   {
@@ -4076,7 +4264,9 @@
     "has_patches": false,
     "has_readme": true,
     "platforms": [
-     "Mac"
+     "Mac",
+     "iPhone",
+     "iPad"
     ],
     "summary": "Switch update 1.0.1 (`v65536`) over the base NSP. Ubisoft's Jade engine uses NVN 55.15, Wwise and Bink movies. The profile loads `main` and Nintendo SDK 16.2.0. The ExeFS also carries GLSLC in `subsdk0`. [Game profile](game.tsv)"
    }
@@ -4771,6 +4961,56 @@
    }
   },
   {
+   "id": "0100A9101418C000",
+   "name": "BUSTAFELLOWS",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100A9101418C000",
+    "name": "BUSTAFELLOWS",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.0.3 (`v196608`) over the base NSP (`v0`). It uses Unity 2019.4.15f1 IL2CPP, FMOD, Nintendo SDK 10.4.1 and NVN 53.313. `subsdk0` is `NintendoSDK_movie`."
+   }
+  },
+  {
+   "id": "0100F6F0207CC000",
+   "name": "BUSTAFELLOWS season2",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100F6F0207CC000",
+    "name": "BUSTAFELLOWS season2",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.0.3 (`v196608`) over the base XCI (`v0`). It uses Unity 6000.0.25f1 IL2CPP, FMOD, Nintendo SDK 18.3.5 and NVN 55.15. `subsdk0` is `NintendoSDK_movie` (same `sdk` and `subsdk0` builds as [Donkey Kong Country Returns HD](../01009D901BC56000/README.md))."
+   }
+  },
+  {
    "id": "01000B900D8B0000",
    "name": "Cadence of Hyrule: Crypt of the NecroDancer featuring The Legend of Zelda",
    "switch2": false,
@@ -5106,6 +5346,31 @@
    }
   },
   {
+   "id": "0100B04026946000",
+   "name": "Chained Beasts",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100B04026946000",
+    "name": "Chained Beasts",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v393216",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update `1.2.0` (`v393216`) over the base NSP (`v0`). It uses Unity `6000.3.21f1` IL2CPP, FMOD, UnityTransport (`baselib_Socket`), Nintendo SDK `22.2.8`, and NVN. `subsdk0` is `NintendoSDK_movie`."
+   }
+  },
+  {
    "id": "0100C510166F0000",
    "name": "Chained Echoes",
    "switch2": false,
@@ -5253,6 +5518,31 @@
      "Mac"
     ],
     "summary": "Update 1.0.3 (`v262144`). The collection has three AArch64 programs. All use SDK 13.3.0 and NVN 55.15. The launcher opens either title with [`oe::ExecuteProgram`](../../../docs/reference/services.md#multi-program-applications-oeexecuteprogram), with zero bytes of launch parameters. The programs share the collection's save directory."
+   }
+  },
+  {
+   "id": "0100D8800B87C000",
+   "name": "Cities: Skylines - Nintendo Switch Edition",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100D8800B87C000",
+    "name": "Cities: Skylines - Nintendo Switch Edition",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v196608",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update `1.0.3.37670` (`v196608`) over the base game (`v0`) uses Unity `2017.4.2f2` IL2CPP, FMOD, Nintendo SDK `4.5.0`, and NVN. The [profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk` with no game-specific code patches."
    }
   },
   {
@@ -5858,6 +6148,81 @@
      "Mac"
     ],
     "summary": "Switch update 1.1.0 (`v655360`) over the base game. It uses Unity 2022.3.62f2 IL2CPP, FMOD, Nintendo SDK 19.3.14 and NVN. All four supplied DLC RomFS images mounted at startup. [Game profile](game.tsv)"
+   }
+  },
+  {
+   "id": "010071800BA98000",
+   "name": "Darksiders II Deathinitive Edition",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010071800BA98000",
+    "name": "Darksiders II Deathinitive Edition",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Base release 1.0.0 (`v0`), SDK 8.2.0. Vigil Games / Gunfire Games' engine (`OblivionGame`, Havok, Wwise) on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`. Plays on the Mac with a 60 fps target: intro logo movies, title screen, Autosave prompt, New Game options, opening parchment movie (`c_01.mp4`), 3D Veil intro cutscene, active playable control of Death on Despair in the icy Veil (riding, camera, scythe combat, autosave), and the 3D Continue main menu. iOS is untested."
+   }
+  },
+  {
+   "id": "0100F8F014190000",
+   "name": "Darksiders III",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100F8F014190000",
+    "name": "Darksiders III",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v65536",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Update 1.0.1 (`v65536`) over the base game (`v0`), SDK 11.4.0. Gunfire Games' Unreal Engine 4 (PhysX, Oodle, `nn::audio` AudioRenderer, Hydra5 NRO) on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`), `sdk`, and runtime NRO `nro/hydra5-NX64.nro`. Plays on the Mac at 60 fps: THQ Nordic intro logo, animated title screen, New Game / Continue / Difficulty / Nightmare Mode menus, 1080p opening lore movie (`Darksiders_Intro.mp4`), 3D Charred Council and Haven arrival cutscenes, and active playable control of Fury in Haven (running, camera rotation, barbed whip combat, jumping, tutorial HUD). iOS is untested."
+   }
+  },
+  {
+   "id": "0100E1400BA96000",
+   "name": "Darksiders Warmastered Edition",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100E1400BA96000",
+    "name": "Darksiders Warmastered Edition",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Base release 1.0.0 (`v0`), SDK 5.6.0. Vigil Games / Kaiko's engine (Keen framework, Havok, FMOD, Scaleform) on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`. Plays on the Mac with a 60 fps target in High Quality (1920×1080): intro logo movies, title screen, Main Menu, New Game / Difficulty selection, Autosave prompt, opening lore movie with subtitles, active playable control of War in the burning city (movement, camera, Chaoseater combat, Pause and Options menus), and Continue reload from autosave. iOS is untested."
    }
   },
   {
@@ -7025,6 +7390,31 @@
    }
   },
   {
+   "id": "01009D60076F6000",
+   "name": "Enter the Gungeon",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01009D60076F6000",
+    "name": "Enter the Gungeon",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v983040",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 2.1.92 (`v983040`) over the base game. It uses Unity 2017.4.3f1 IL2CPP, Wwise, Nintendo SDK 4.5.0 and NVN 53.313. The title screen displays 2.1.9."
+   }
+  },
+  {
    "id": "0100F9600E746000",
    "name": "ESP Ra.De. Ψ",
    "switch2": false,
@@ -7074,6 +7464,31 @@
      "Mac"
     ],
     "summary": "The [profile](game.tsv) registers Switch update 1.0.1 (`v65536`) over the base NSP. The game uses Unity 6000.0.75f1 IL2CPP, Wwise, Nintendo SDK 21.4.7 and NVN. The `subsdk0` module is NintendoSDK_movie."
+   }
+  },
+  {
+   "id": "0100DD30110CC000",
+   "name": "Exit the Gungeon",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100DD30110CC000",
+    "name": "Exit the Gungeon",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v262144",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 2.1.3 (`v262144`) over the base game. Unity 2018.4.16f1 IL2CPP with Wwise, Nintendo SDK 9.4.1 and NVN 53.313. The Mac development host reached the opening tutorial area. Combat, later floors and iOS remain untested."
    }
   },
   {
@@ -7778,6 +8193,31 @@
    }
   },
   {
+   "id": "0100C1800A9B6000",
+   "name": "GO VACATION",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100C1800A9B6000",
+    "name": "GO VACATION",
+    "switch2": false,
+    "modules": "main subsdk0 subsdk1 sdk",
+    "build": "v0",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch base `1.0.0` (`v0`). It uses Bandai Namco Studios' engine with NintendoWare (`Atk`, `Font`, `G3d`, `Ui2d`, `Vfx`), Havok, Nintendo SDK `3.7.0`, and NVN. `subsdk0` is `GLSLC` and `subsdk1` is `NintendoSDK_movie`."
+   }
+  },
+  {
    "id": "01001C700873E000",
    "name": "GOD EATER™ 3",
    "switch2": false,
@@ -8032,6 +8472,31 @@
      "iPad"
     ],
     "summary": "Base game 1.3.19000 (v0), SDK 21.4.4, Unity 6000.3.13f1 IL2CPP with FMOD and NVN. A brief Mac playtest reached the opening room and its movement prompt."
+   }
+  },
+  {
+   "id": "0100538012496000",
+   "name": "Grindstone",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100538012496000",
+    "name": "Grindstone",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v1638400",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update `1.1.35` (`v1638400`) over the base NSP (`v0`). It uses Unity `2021.3.8f1` IL2CPP, FMOD, Nintendo SDK `14.3.0`, and NVN. `subsdk0` is `NintendoSDK_movie`."
    }
   },
   {
@@ -8448,6 +8913,32 @@
    }
   },
   {
+   "id": "010027F017B12000",
+   "name": "Inscryption",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010027F017B12000",
+    "name": "Inscryption",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v65536",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update 1.34.0 (`v65536`) over the base game, SDK 14.3.0, NVN API 55.15. Unity 2019.4.39f1 IL2CPP with FMOD on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`. No host change or game-specific code patch was needed; `stdalloc_cap` and `fps_target 60` were added over the NSP script's provisional profile."
+   }
+  },
+  {
    "id": "0100D2D009028000",
    "name": "INSIDE",
    "switch2": false,
@@ -8675,6 +9166,31 @@
    }
   },
   {
+   "id": "0100D7000C2C6000",
+   "name": "Katamari Damacy REROLL",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100D7000C2C6000",
+    "name": "Katamari Damacy REROLL",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v131072",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update `1.2` (`v131072`) over the base game (`v0`) uses Unity `2018.1.2f1` IL2CPP, CRIWARE (`.usm` movies, `.acf` audio), FMOD, Nintendo SDK `5.4.0`, and NVN (`53.209`). The [profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk` with no game-specific code patches."
+   }
+  },
+  {
    "id": "010029600D56A000",
    "name": "Katana ZERO",
    "switch2": false,
@@ -8726,6 +9242,32 @@
    }
   },
   {
+   "id": "0100327005C94000",
+   "name": "Kentucky Route Zero: TV Edition",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100327005C94000",
+    "name": "Kentucky Route Zero: TV Edition",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v262144",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update `v262144` displays version 1.0.4. The game uses Unity 2021.3.24f1 IL2CPP, FMOD, `NintendoSDK_movie`, Nintendo SDK 16.2.0, and NVN. The [profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`."
+   }
+  },
+  {
    "id": "0100F2900B3E2000",
    "name": "Killer Queen Black",
    "switch2": false,
@@ -8773,6 +9315,31 @@
      "Mac"
     ],
     "summary": "The [profile](game.tsv) registers Switch update 1.1.5 (`v65536`). The game uses Unity 6000.0.60f1 IL2CPP, FMOD, Nintendo SDK 20.5.19 and NVN. It loads `main`, `subsdk0` (NintendoSDK_movie) and `sdk`."
+   }
+  },
+  {
+   "id": "0100650018FE0000",
+   "name": "Kingdom Come: Deliverance - Royal Edition",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100650018FE0000",
+    "name": "Kingdom Come: Deliverance - Royal Edition",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v131072",
+    "depth_mode": "zero",
+    "mem_reserve": 10334765056,
+    "mem_alias": 9663676416,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch, `0100650018FE0000`, update v131072 (1.9.6H), CryEngine (Saber Interactive Switch port), SDK 14.3.0, NVN. Tested in English on an Apple M6 Mac (macOS 27.3)."
    }
   },
   {
@@ -9152,6 +9719,32 @@
      "Mac"
     ],
     "summary": "Nintendo Switch update 1.0.2 (`v131072`) uses Traveller's Tales' engine, Nintendo SDK 1.3.1 and NVN. The [profile](game.tsv) loads `main`, `sdk`, NVN, GLSLC, `nn::sf` and the movie module. The 3.14 GiB boot heap fits the 3.25 GiB heap region, and the game selects NVN near depth zero."
+   }
+  },
+  {
+   "id": "010073C01AF34000",
+   "name": "LEGO® Horizon Adventures™",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010073C01AF34000",
+    "name": "LEGO® Horizon Adventures™",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v262144",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update 1.4.0 (`v262144`) over the base game (`v0`), with two licence-only add-on contents (`010073C01AF35001`, `010073C01AF35002`), SDK 16.2.0. Guerrilla / Studio Gobo's Unreal Engine 5 (`Glow`, IoStore, Oodle, Wwise, Bink 2) on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`. Plays on the Mac at 60 fps: PlayStation Studios / Studio Gobo intro logos and Bink 2 movie, initial data-collection prompt, title screen, Save Menu, Difficulty Mode selection, save creation, 3D opening cinematic, and playable 3D prologue in Mother's Heart (movement, camera follow, HUD, objective marker). iOS is untested."
    }
   },
   {
@@ -11654,6 +12247,32 @@
    }
   },
   {
+   "id": "0100C5D01128E000",
+   "name": "OlliOlli World",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100C5D01128E000",
+    "name": "OlliOlli World",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v393216",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update 1.3.1b (`v393216`) over the base game, with four licence-only DLC (`0100C5D01128F001`–`0100C5D01128F004`, indices 1–4), SDK 13.3.0, NVN API 55.15. Unity 2020.3.22f1 IL2CPP with FMOD on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`. No host change or game-specific patch was needed; the NSP script's provisional profile worked as generated."
+   }
+  },
+  {
    "id": "0100BE1025DA8000",
    "name": "Opus Magnum: Complete Edition",
    "switch2": false,
@@ -11861,6 +12480,31 @@
      "iPad"
     ],
     "summary": "Switch update 1.1.1 (`v262144`) over the base game. Unity 5.5.0p1 IL2CPP with FMOD on Nintendo SDK 1.6.0. NVN lives in `subsdk2`. The host loads `main`, `subsdk0` (service framework), `subsdk1` (libcurl), `subsdk2` (NVN), `subsdk3` (movies), `subsdk4` (software keyboard), and `sdk`."
+   }
+  },
+  {
+   "id": "0100BC2004FF4000",
+   "name": "Owlboy",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100BC2004FF4000",
+    "name": "Owlboy",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v327680",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.0.5 (`v327680`) over the base game. It loads `main` and `sdk` (Nintendo SDK 4.5.0). MonoGame uses NVN and requests a 3.14 GiB heap in the 3.25 GiB heap region. The NPDM declares no system resource. The profile sets `depth_mode zero` to match the near plane selected at runtime. There are no title-specific code patches or frame-rate overrides."
    }
   },
   {
@@ -13448,6 +14092,31 @@
    }
   },
   {
+   "id": "0100C1E01666E000",
+   "name": "RichMan 10",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100C1E01666E000",
+    "name": "RichMan 10",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers the base game `v0` (display version `1.0.0`, `1.25 GB` NSP). The game runs on Unity `2019.4.3f1` IL2CPP with FMOD on Nintendo SDK `10.4.1` and NVN (device API `53.313`)."
+   }
+  },
+  {
    "id": "010068B0185E8000",
    "name": "Richman 4 Fun",
    "switch2": false,
@@ -13470,6 +14139,31 @@
      "Mac"
     ],
     "summary": "The [profile](game.tsv) registers update `v786432` (display version `1.8`, `1.68 GB` base NSP plus `0.58 GB` update NSP and `16` licence-only DLC NSPs `010068B0185E9001`–`010068B0185E9010`). The game runs on Unity `2021.3.11f1` IL2CPP with FMOD on Nintendo SDK `14.3.0` and NVN (device API `55.15`)."
+   }
+  },
+  {
+   "id": "0100ACB0187C0000",
+   "name": "RichMan11",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100ACB0187C0000",
+    "name": "RichMan11",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v458752",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers update `v458752` (display version `1.0.7`, `1.62 GB` base NSP plus `2.00 GB` update NSP). The game runs on Unity `2020.3.35f1` IL2CPP with FMOD on Nintendo SDK `14.3.0` and NVN (device API `55.15`)."
    }
   },
   {
@@ -14909,6 +15603,56 @@
    }
   },
   {
+   "id": "0100BDA014578000",
+   "name": "Space Marshals 2",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100BDA014578000",
+    "name": "Space Marshals 2",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Base game 1.0.0 (`v0`, no update), Pixelbite's BITE engine (OpenGL ES 3.0 through EGL) on Nintendo SDK 12.3.3. The [game profile](game.tsv) loads `main` and `sdk` (`subsdk0` `NintendoSDK_OpenGL` stays unloaded) and runs with zero game-specific host branches or rewriter patches."
+   }
+  },
+  {
+   "id": "0100FC10159EC000",
+   "name": "Space Marshals 3",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100FC10159EC000",
+    "name": "Space Marshals 3",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Base game 1.0.0 (`v0`, no update), Pixelbite's BITE engine (`application Space Marshals 3, engine BITE`, Vulkan 1.2) on Nintendo SDK 13.3.5. The [game profile](game.tsv) loads `main` and `sdk` (`subsdk0` `NintendoSDK_Vulkan` and `subsdk1` `NintendoSDK_OpenGL` stay unloaded) and runs with zero game-specific host branches or rewriter patches."
+   }
+  },
+  {
    "id": "010042B015582000",
    "name": "Spelunker HD Deluxe",
    "switch2": false,
@@ -15864,32 +16608,6 @@
    }
   },
   {
-   "id": "0100000000010000",
-   "name": "Super Mario Odyssey",
-   "switch2": false,
-   "tier": "Profile only",
-   "verified_on": "",
-   "run": null,
-   "profile": {
-    "id": "0100000000010000",
-    "name": "Super Mario Odyssey",
-    "switch2": false,
-    "modules": "main subsdk0 sdk",
-    "build": "v393216",
-    "depth_mode": "",
-    "mem_reserve": 4294967296,
-    "mem_alias": 268435456,
-    "app_pool": 3444572160,
-    "has_patches": false,
-    "has_readme": true,
-    "platforms": [
-     "Mac",
-     "iPhone"
-    ],
-    "summary": "Update 1.4.1 (v393216) over the base game, SDK 7.3.2. Nintendo EPD's sead / agl engine with NintendoWare (G3d / Ui2d / Vfx), on NVN. Modules `main`, `subsdk0` (the movie module) and `sdk`; DRAGON QUEST XI S 1.0.4 runs the same `sdk` build. Plays on the iPhone. The README lists its IPA at about 6 GB."
-   }
-  },
-  {
    "id": "010036B0034E4000",
    "name": "Super Mario Party",
    "switch2": false,
@@ -15965,6 +16683,31 @@
      "iPad"
     ],
     "summary": "Update 1.0.1 (v65536) over the base game, SDK 14.3.1. Unity 2021.3.15f1 IL2CPP with CRIWARE on NVN. Modules `main`, `subsdk0` (the SDK's movie library) and `sdk`. Plays on the Mac from a fresh save: the opening movie, the title, a new game with its opening cutscene, the first corridor of Bowser's Keep and the first Terrapin battle. That is a short test: the battle was not finished, and the route ran on the provisional profile, which has the same shaders; the registered profile ran a 60 s boot from a fresh save into the opening movie. No game-specific rewriter cut and no host change of its own. iPhone and iPad validation remains open."
+   }
+  },
+  {
+   "id": "010067300E024000",
+   "name": "Super Mega Baseball 3",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010067300E024000",
+    "name": "Super Mega Baseball 3",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v524288",
+    "depth_mode": "",
+    "mem_reserve": 7113539584,
+    "mem_alias": 6442450944,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.8.0 (`v524288`) over the base game. It loads `main` and `sdk` (Nintendo SDK 9.3.0). Metalhead Software's engine (`metaltech` / `bigfly`) runs on PhyreEngine with Wwise audio and NVN (`53.313`, lower-left window origin, GL `-w..w` depth, 1920×1080 at native 60 fps). The NPDM declares 16 MiB of system resource (virtual address memory) and `main` maps its memory directly in the alias region without a conventional heap; entering an Exhibition stadium match reaches alias `+4.50 GB` (`2.55 GB` actively mapped within the `3.21 GB` application pool), so the profile reserves `6 GiB` of alias space (`mem_alias 0x180000000`, `mem_reserve 0x1A8000000`, which requires extended VA / increased memory limit on iOS). There are no title-specific code patches or frame-rate overrides."
    }
   },
   {
@@ -16380,6 +17123,32 @@
    }
   },
   {
+   "id": "010021C000B6A000",
+   "name": "The Binding of Isaac: Afterbirth+",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010021C000B6A000",
+    "name": "The Binding of Isaac: Afterbirth+",
+    "switch2": false,
+    "modules": "main subsdk0 subsdk1 sdk",
+    "build": "v589824",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update 1.7.17 (`v589824`), SDK 21.4.4, KAGE engine (Nicalis) on NVN. Modules `main`, `subsdk0` (GLSLC), `subsdk1` (NintendoSDK_movie), and `sdk`, plus two RomFS NRO modules (`.nro/AfterbirthPlus.nro` and `.nro/Repentance.nro`, registered by `.nrr/AfterbirthPlus.nrr` and `.nrr/Repentance.nrr`). Without the Repentance add-on content, `main` loads `AfterbirthPlus.nro`."
+   }
+  },
+  {
    "id": "01009BC00C38A000",
    "name": "The Binding of Isaac: Rebirth",
    "switch2": false,
@@ -16428,6 +17197,31 @@
      "Mac"
     ],
     "summary": "The [profile](game.tsv) registers Switch update 1.0.4 (`v262144`) over the base NSP. Godot 3.5 (`78793b2e3`) reads `project.pck` and uses Nintendo SDK 14.3.1. The host supplies EGL and OpenGL ES 3.0, so only `main` and `sdk` load. The NPDM declares no system resource. The 3.14 GiB startup heap fits the 3.25 GiB heap region."
+   }
+  },
+  {
+   "id": "010013401ABDC000",
+   "name": "The Cosmic Wheel Sisterhood",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010013401ABDC000",
+    "name": "The Cosmic Wheel Sisterhood",
+    "switch2": false,
+    "modules": "main subsdk1 sdk",
+    "build": "v262144",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.1.1 (`v262144`), built with Nintendo SDK 15.3.2. The GameMaker runner reads `game.win`. The standard rewriter handles `main`, `subsdk1` (NintendoSDK_movie), `sdk` and both registered NROs, YYSwitchOutputLib and GMS_SwitchCaptureAndShareExtension."
    }
   },
   {
@@ -16788,6 +17582,31 @@
      "Mac"
     ],
     "summary": "Switch update 1.0.2 (`v131072`) uses Traveller's Tales' engine, Nintendo SDK 1.3.1 and NVN. The [profile](game.tsv) loads `main`, `sdk`, and the NVN, GLSLC, `nn::sf`, libcurl and movie modules. The 3.14 GiB boot heap fits in the 3.25 GiB region. The game selects NVN near depth zero."
+   }
+  },
+  {
+   "id": "0100DC300AC78000",
+   "name": "The Messenger",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100DC300AC78000",
+    "name": "The Messenger",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v589824",
+    "depth_mode": "zero",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 2.0.3 (`v589824`) over the base game. Unity 2017.4.12f1 IL2CPP with FMOD, Nintendo SDK 5.5.0 and NVN 53.209. The Mac host reached playable Ninja Village. Later levels and iOS remain untested."
    }
   },
   {
@@ -17154,6 +17973,58 @@
    }
   },
   {
+   "id": "010081B01777C000",
+   "name": "THEATRHYTHM FINAL BAR LINE",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010081B01777C000",
+    "name": "THEATRHYTHM FINAL BAR LINE",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v327680",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update `v327680` displays version 1.0.5 (tested with all 18 DLC packs `010081B01777D001`–`D012`, recognized on the title screen as **PREMIUM DIGITAL DELUXE EDITION**). The game uses Unity 2021.2.19f1 IL2CPP (Universal Render Pipeline), FMOD, Nintendo SDK 13.3.5, and NVN 55.15. The [profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`."
+   }
+  },
+  {
+   "id": "0100009013566000",
+   "name": "There Is No Game: Wrong Dimension",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100009013566000",
+    "name": "There Is No Game: Wrong Dimension",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v262144",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Switch update 1.0.4 (`v262144`) over the base game. Unity 2019.4.17f1 IL2CPP, FMOD, Nintendo SDK 10.4.1 and NVN 53.313. The [profile](game.tsv) loads `main`, NintendoSDK_movie (`subsdk0`) and `sdk`. It uses the shared rewriter and the game's own frame limit."
+   }
+  },
+  {
    "id": "0100E910103B4000",
    "name": "Thronebreaker: The Witcher Tales",
    "switch2": false,
@@ -17228,6 +18099,31 @@
      "Mac"
     ],
     "summary": "The profile registers Switch update 1.0.2 (`v131072`) over the base NSP. The game uses FNA on .NET NativeAOT. Its SDL GPU backend selects Vulkan with Nintendo SDK 19.3.3. The host supplies Vulkan and loads `main` and `sdk`. [Game profile](game.tsv)"
+   }
+  },
+  {
+   "id": "0100A73016576000",
+   "name": "Tinykin",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100A73016576000",
+    "name": "Tinykin",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v262144",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update `1.1.1` (`v262144`) over the base NSP (`v65536`). It uses Unity `2020.3.35f1` IL2CPP, Wwise, FMOD, Nintendo SDK `14.3.0`, and NVN. `subsdk0` is `NintendoSDK_movie`."
    }
   },
   {
@@ -18220,6 +19116,31 @@
    }
   },
   {
+   "id": "010002800B818000",
+   "name": "Velocity 2X",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "010002800B818000",
+    "name": "Velocity 2X",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v65536",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update `1.0.10` (`v65536`) over the base NSP (`v0`). It uses FuturLab's Flayed engine (`flayed::`), Nintendo SDK `4.5.0`, and NVN."
+   }
+  },
+  {
    "id": "0100FD501F95A000",
    "name": "Viractal",
    "switch2": false,
@@ -19085,6 +20006,31 @@
      "iPhone"
     ],
     "summary": "Update 1.0.1 (v65536) over the base game, SDK 4.4.1. Good-Feel's game on Unreal Engine 4.18 era (project `PJ033`, one `PJ033-Switch.pak`) with Nintendo's NVN RHI. Modules `main` and `sdk`. GMalloc is a FMallocBinned on the process heap (at `0x70f5004000`; the libc StandardAllocator is at `0x70f5000000`)."
+   }
+  },
+  {
+   "id": "01006BE029808000",
+   "name": "ZENONIA 1",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01006BE029808000",
+    "name": "ZENONIA 1",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v131072",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.1.1 (`v131072`) over the base NSP (`v0`). It uses Unity 6000.3.21f1 IL2CPP with Addressables, FMOD, Nintendo SDK 22.2.5 and NVN 55.15. `subsdk0` is `NintendoSDK_movie`."
    }
   },
   {
