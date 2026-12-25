@@ -7,8 +7,34 @@
     "resolution": "2844 x 1260",
     "hdc": "192.168.2.158:42213"
   },
-  "generated": "2026-12-24",
+  "generated": "2026-12-25",
   "entries": [
+    {
+      "id": "mk8d",
+      "title": "Mario Kart 8 Deluxe",
+      "title_id": "0100152000022000",
+      "console": "Switch 1",
+      "status": "verified",
+      "verified_on": "2026-12-25 19:37",
+      "sdk": "NintendoSDK nnSdk-4_4_0-Release (major 4, ARM32)",
+      "modules": "main, subsdk0, sdk (1 program, 3 modules, ARM32)",
+      "shader_chain": "20085/20085 SPIR-V",
+      "guest_as": "Switch 1 ARM32 (4 GiB guest window)",
+      "depth_mode": "near=-w (GL default)",
+      "present": "60 Hz, interval mode game (1920x1080 Docked; 720p Handheld via Settings opMode)",
+      "fps": {
+        "peak": 60,
+        "mean": 17.0,
+        "best_frame_ms": 16.7,
+        "samples": 300,
+        "note": "菜单与加载峰值 60 fps，3D 大奖赛 1920×1080 主机模式实机 16–22 fps（p50 63.1 ms，无 NaN/颜色空间异常，音频 0 underrun；切换掌机 720p 可进一步提帧）"
+      },
+      "shots": [
+        { "file": "shot_race.jpeg", "caption": "云端巡航（Cloudtop Cruise）3D 实机竞速（1920×1080 · 17 fps / 63.1 ms · 赛车、云层、加速板、体积光与 HUD 完整渲染）" }
+      ],
+      "log": "",
+      "notes": "首款在 HarmonyOS NEXT 真机跑通的 32 位（ARM32 / SDK 4.4.0）Switch 商业大作（v1.7.1 / v589824）。核心突破：① PC 打包器修复 Windows 中文路径编译 arm32_xlate、内嵌 fontTools/nintendo_ext.ttf 按键字体与游戏封面 icon.jpg；② ArkTS 游戏库兼容识别 32 位 mods/main.tr.bin 并修复下载损坏包自动清理重试；③ C 宿主补齐 darwin_compat swsf HIPC 服务段、ARM32 SDK 4.4.0 ThreadType+0xf4 句柄与 dm_tsd 槽位、movie_avc_ohos 占位视频帧队列解除单人菜单预览卡死；④ 修复 gfx_vk_core 热点块 64 帧冷却导致的 700 ms 周期卡顿（恢复 1023 帧）与 nvnMemoryPoolFinalize/df_add 多线程竞态闪退。"
+    },
     {
       "id": "smo",
       "title": "Super Mario Odyssey",

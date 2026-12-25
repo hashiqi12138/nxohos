@@ -51,6 +51,53 @@ def _load_nsp():
                             return repo / m.NX_EXTRACT
                         raise
                 m.find_nx_extract = _win_find_nx_extract
+        if hasattr(m, 'ensure_arm32_xlate'):
+            def _win_ensure_arm32_xlate(repo, dst_dir, logs):
+                import os, shutil, tempfile
+                from pathlib import Path
+                from porter import toolchain
+                repo, dst_dir, logs = Path(repo), Path(dst_dir), Path(logs)
+                src = repo / 'dm/tools/arm32_xlate.c'
+                hdr = repo / 'dm/host/arm32.h'
+                exe = dst_dir / 'arm32_xlate'
+                kf = dst_dir / 'arm32_xlate.key'
+                key = m.fingerprint(('files', [src, hdr]))
+                if exe.is_file() and m.reused(kf, key) is not None:
+                    return exe
+                clang = toolchain.find_host_clang()
+                if clang is None:
+                    raise m.BuildError(
+                        '32-bit ARM games require a host clang to build arm32_xlate: '
+                        'install LLVM or MSYS2 (clang64/mingw64), or set DM_HOST_CLANG'
+                    )
+                # MinGW64 ld fails on non-ASCII (e.g. Chinese) input/output paths; compile in an ASCII temp directory.
+                base_tmp = Path(tempfile.gettempdir())
+                if not str(base_tmp).isascii():
+                    drive = Path(os.environ.get('SystemDrive', 'C:') + '\\')
+                    base_tmp = drive / 'Temp'
+                    base_tmp.mkdir(parents=True, exist_ok=True)
+                tmp_dir = Path(tempfile.mkdtemp(prefix='nx2ohos_arm32_', dir=str(base_tmp)))
+                try:
+                    (tmp_dir / 'tools').mkdir()
+                    (tmp_dir / 'host').mkdir()
+                    tmp_src = tmp_dir / 'tools' / 'arm32_xlate.c'
+                    shutil.copy2(src, tmp_src)
+                    shutil.copy2(hdr, tmp_dir / 'host' / 'arm32.h')
+                    tmp_out = tmp_dir / 'arm32_xlate.exe'
+                    logs.mkdir(parents=True, exist_ok=True)
+                    m.run(
+                        [str(clang), '-O2', '-Wall', '-Wextra', '-Wno-unused-function', f'-I{tmp_dir / "host"}', str(tmp_src), '-o', str(tmp_out)],
+                        logs / 'build_arm32_xlate.log',
+                    )
+                    dst_dir.mkdir(parents=True, exist_ok=True)
+                    tmp_dst = dst_dir / 'arm32_xlate.partial'
+                    shutil.copy2(tmp_out, tmp_dst)
+                    tmp_dst.replace(exe)
+                    kf.write_text(f'{key}\n')
+                    return exe
+                finally:
+                    shutil.rmtree(tmp_dir, ignore_errors=True)
+            m.ensure_arm32_xlate = _win_ensure_arm32_xlate
     else:
         spec.loader.exec_module(m)
     m.nacp, m.pg = nacp, profile_guess   # module globals its main() sets

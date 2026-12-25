@@ -129,26 +129,47 @@ def default_library_dir(cfg: dict[str, Any] | None = None) -> Path:
     return d
 
 
-def _read_nxpk_display_name(path: Path) -> str:
-    """Fast scan of the first 256 KB of a .nxpk container for nx2a-data.json display name."""
+def _read_nxpk_meta(path: Path) -> tuple[str, bytes]:
+    """Fast scan of the first 512 KB of a .nxpk container for nx2a-data.json display name and icon.jpg."""
+    name = ""
+    icon = b""
     try:
         with path.open("rb") as f:
             hdr = f.read(80)
             if len(hdr) < 80 or hdr[:4] != b"NXPK":
-                return ""
-            chunk = f.read(256 * 1024)
+                return "", b""
+            chunk = f.read(512 * 1024)
         import io
 
         with tarfile.open(fileobj=io.BytesIO(chunk), mode="r:*") as tf:
             for m in tf:
-                if m.name.rstrip("/").endswith("nx2a-data.json") and m.isfile():
+                leaf = m.name.rstrip("/").rsplit("/", 1)[-1]
+                if leaf == "nx2a-data.json" and m.isfile() and not name:
                     raw = tf.extractfile(m)
                     if raw:
                         meta = json.loads(raw.read().decode("utf-8", "replace"))
-                        return str(meta.get("name_zh") or meta.get("name") or "").strip()
+                        name = str(meta.get("name_zh") or meta.get("name") or "").strip()
+                elif leaf in ("icon.jpg", "icon.png") and m.isfile() and not icon:
+                    raw = tf.extractfile(m)
+                    if raw:
+                        icon = raw.read()
+                if name and icon:
+                    break
     except Exception:
         pass
-    return ""
+    if not icon:
+        sidecar = path.parent / f"{path.stem}-data-ohos" / "icon.jpg"
+        if sidecar.is_file():
+            try:
+                icon = sidecar.read_bytes()
+            except OSError:
+                pass
+    return name, icon
+
+
+def _read_nxpk_display_name(path: Path) -> str:
+    """Fast scan of the first 512 KB of a .nxpk container for nx2a-data.json display name."""
+    return _read_nxpk_meta(path)[0]
 
 
 def scan_nxpk_library(folder: Path | str) -> list[dict[str, Any]]:
@@ -168,7 +189,8 @@ def scan_nxpk_library(folder: Path | str) -> list[dict[str, Any]]:
                 title = hdr[8:24].split(b"\0")[0].decode("ascii", "replace").strip()
         except OSError:
             continue
-        display = _read_nxpk_display_name(p) or p.stem
+        meta_name, icon_bytes = _read_nxpk_meta(p)
+        display = meta_name or p.stem
         console = "Switch 2" if title.upper().startswith("0400") else ("Switch 1" if title.upper().startswith("0100") else "")
         out.append(
             {
@@ -178,6 +200,7 @@ def scan_nxpk_library(folder: Path | str) -> list[dict[str, Any]]:
                 "title": title,
                 "console": console,
                 "bytes": p.stat().st_size,
+                "icon_bytes": icon_bytes,
             }
         )
     return out
@@ -495,39 +518,61 @@ def _launch_fluent_gui() -> int:
         return ic
 
     class GameCoverBanner(QWidget):
-        """Vibrant gradient game cover art with crisp monogram & Switch 1/2 pill."""
+        """Game cover art (real icon.jpg from .nxpk when present, else vibrant gradient monogram) with Switch 1/2 pill."""
 
-        def __init__(self, title: str, console: str, pinned: bool, parent: QWidget | None = None) -> None:
+        def __init__(self, title: str, console: str, pinned: bool, icon_bytes: bytes = b"", parent: QWidget | None = None) -> None:
             super().__init__(parent)
             self._title = title
             self._console = console
             self._pinned = pinned
             self._c1, self._c2 = _cover_colors(title)
+            self._pixmap = QPixmap()
+            if icon_bytes:
+                self._pixmap.loadFromData(icon_bytes)
             self.setFixedHeight(104)
 
         def paintEvent(self, _ev: Any) -> None:
             p = QPainter(self)
             p.setRenderHint(QPainter.Antialiasing)
+            p.setRenderHint(QPainter.SmoothPixmapTransform)
             r = QRectF(0, 0, self.width(), self.height())
             path = QPainterPath()
             path.addRoundedRect(r, 10, 10)
             p.setClipPath(path)
 
-            grad = QLinearGradient(0, 0, self.width(), self.height())
-            grad.setColorAt(0.0, QColor(self._c1))
-            grad.setColorAt(1.0, QColor(self._c2))
-            p.fillRect(r, grad)
+            if not self._pixmap.isNull():
+                scaled = self._pixmap.scaled(
+                    self.width(),
+                    self.height(),
+                    Qt.KeepAspectRatioByExpanding,
+                    Qt.SmoothTransformation,
+                )
+                sx = max(0, (scaled.width() - self.width()) // 2)
+                sy = max(0, (scaled.height() - self.height()) // 2)
+                p.drawPixmap(0, 0, scaled, sx, sy, self.width(), self.height())
+                # Subtle top/bottom vignette so badges remain crisp on bright artwork
+                vignette = QLinearGradient(0, 0, 0, self.height())
+                vignette.setColorAt(0.0, QColor(8, 12, 24, 72))
+                vignette.setColorAt(0.45, QColor(8, 12, 24, 0))
+                vignette.setColorAt(1.0, QColor(8, 12, 24, 96))
+                p.fillRect(r, vignette)
+                p.setPen(Qt.NoPen)
+            else:
+                grad = QLinearGradient(0, 0, self.width(), self.height())
+                grad.setColorAt(0.0, QColor(self._c1))
+                grad.setColorAt(1.0, QColor(self._c2))
+                p.fillRect(r, grad)
 
-            # Soft decorative glow orb
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(255, 255, 255, 26))
-            p.drawEllipse(QRectF(self.width() - 78, -24, 108, 108))
+                # Soft decorative glow orb
+                p.setPen(Qt.NoPen)
+                p.setBrush(QColor(255, 255, 255, 26))
+                p.drawEllipse(QRectF(self.width() - 78, -24, 108, 108))
 
-            # Oversized subtle initial monogram
-            initial = (self._title.strip()[:1] or "G").upper()
-            p.setFont(QFont("Microsoft YaHei UI", 36, QFont.Bold))
-            p.setPen(QColor(255, 255, 255, 58))
-            p.drawText(QRectF(14, 6, 90, 90), Qt.AlignLeft | Qt.AlignVCenter, initial)
+                # Oversized subtle initial monogram
+                initial = (self._title.strip()[:1] or "G").upper()
+                p.setFont(QFont("Microsoft YaHei UI", 36, QFont.Bold))
+                p.setPen(QColor(255, 255, 255, 58))
+                p.drawText(QRectF(14, 6, 90, 90), Qt.AlignLeft | Qt.AlignVCenter, initial)
 
             # Platform badge
             if self._console:
@@ -1014,7 +1059,7 @@ def _launch_fluent_gui() -> int:
                 cl.setContentsMargins(10, 10, 10, 12)
                 cl.setSpacing(8)
 
-                cover = GameCoverBanner(g["name"], g["console"], is_pinned)
+                cover = GameCoverBanner(g["name"], g["console"], is_pinned, g.get("icon_bytes", b""))
                 cl.addWidget(cover)
 
                 title = StrongBodyLabel(g["name"])

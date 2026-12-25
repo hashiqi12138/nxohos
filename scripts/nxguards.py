@@ -67,7 +67,7 @@ FORBIDDEN_TRACKED_RE = re.compile(
 PATCH_MARKER_RE = re.compile(
     r"OHOS|DM_OHOS|__APPLE__|__linux__|DM_ASM_|DM_UC_|dm_tsd_|dm_fd_path|DM_SECTION|DM_TARGET"
 )
-PATCH_COUNT_CEILING = 27
+PATCH_COUNT_CEILING = 28
 
 TITLE_ID_RE = re.compile(r"^[0-9A-Fa-f]{16}$")
 

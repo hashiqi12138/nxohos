@@ -144,6 +144,8 @@ def build_pyinstaller_cmd(
         "lz4.block",
         "--hidden-import",
         "backports.zstd",
+        "--collect-submodules",
+        "fontTools",
         *[arg for mod in discover_dynamic_stdlib_imports() for arg in ("--hidden-import", mod)],
         "--hidden-import",
         "xml.etree.ElementTree",

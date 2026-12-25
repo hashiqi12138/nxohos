@@ -531,9 +531,19 @@ class Port:
     # ---- rewrite: patch_nso.py for the OHOS host's thread slots ----
     def rewrite(self):
         self.patched = self.aw / f'patched_ohos_{self.pkg_ver}'
+        rewrite_env = dict(self.env, DM_TARGET='ohos')
+        if sys.platform == 'win32':
+            clang = toolchain.find_host_clang()
+            if clang is not None:
+                # Append (do not prepend) so MSYS2's python.exe never shadows the active Python runtime.
+                cdir = str(clang.parent)
+                cur_path = rewrite_env.get('PATH', os.environ.get('PATH', ''))
+                parts = [p for p in cur_path.split(os.pathsep) if p]
+                if cdir.lower() not in {p.lower() for p in parts}:
+                    rewrite_env['PATH'] = os.pathsep.join([*parts, cdir])
         res = nsp.rewrite(
             PY, NXNATIVE, self.game / 'ExeFS', self.patched,
-            dict(self.env, DM_TARGET='ohos'), self.logs, self.g,
+            rewrite_env, self.logs, self.g,
             self.provisional,
         )
         if res is not None:
@@ -649,9 +659,11 @@ class Port:
                 romfs_src = self.unpack_romfs_image(img, unpacked)
             else:
                 romfs_src = img
+        icon_src = self.game / 'icon.jpg'
+        icon_files = {'icon.jpg': icon_src} if icon_src.is_file() else {}
         man = datapack.build(dst, profile=self.ap, version=self.pkg_ver, display=self.display, patched=self.patched, romfs=romfs_src, shaders=self.dmsv,
                              aoc=self.aoc, language=self.lang, package=self.package, env=self.fps_env + font_env, settings=TOUCH_SETTINGS if self.o.touch else None,
-                             files={**self.fps_files, **font_files}, dev_root=self.dev_root, name_zh=self.app_name_zh,
+                             files={**self.fps_files, **font_files, **icon_files}, dev_root=self.dev_root, name_zh=self.app_name_zh,
                              progress=lambda what: PROG.set(step=f'linking {what}'))
         self.data_path = dst; self.result['data'] = str(dst)
         PROG.end(f'{man["files"]:,} files, {man["bytes"] / 2**30:.1f} GB')

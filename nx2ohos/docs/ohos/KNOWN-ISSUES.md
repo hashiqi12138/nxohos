@@ -308,3 +308,17 @@ Status: in place.
 * **Cause**: `dm/ohos/front_ohos.c` did not configure `DM_FONT` when no game-bundled font was present, whereas HarmonyOS provides a system TrueType font at `/system/fonts/HarmonyOS_Sans.ttf` (342 KB).
 * **Fix**: `dm/ohos/front_ohos.c` automatically falls back to `/system/fonts/HarmonyOS_Sans.ttf` when `DM_FONT` is unset and no per-game font exists.
 * **Status**: fixed and verified on device (`v0.8.1`).
+
+## (u) ARM32 SDK 4.4.0 bringup: `swsf` section, `ThreadType+0xf4`, `dm_tsd`, and `movie_avc` preview stall (2026-12-25)
+
+* **Signature**: Mario Kart 8 Deluxe 1.7.1 (`0100152000022000`, ARM32 / SDK 4.4.0) aborted at boot on `[RED] sf: connects to service audren:u`, then `invalid handle 0` in `CancelWait`, then `[RED] ArbitrateLock: owner handle ... names no thread`, and hung on the Single Player menu waiting for the `512×608` H.264 preview.
+* **Cause**: (1) `dm/compat/darwin_compat.c` lacked the `"swsf"` section in `getsectiondata()`, dropping HIPC services; (2) SDK 4.4.0 reads the mutex owner thread handle from `ThreadType+0xf4` (not `+0xf0`), and `hle_arm32.c` used `pthread_get/setspecific(g_keytlr)` instead of `dm_tsd_get/set`; (3) `dm/ohos/movie_avc_ohos.c` returned 0 decoded frames, stalling the menu preview loop.
+* **Fix**: Added `SECT(swsf)` in `darwin_compat.c`; wrote thread handle to both `+0xf0` and `+0xf4` and switched `g_keytlr` to `dm_tsd_get/set` in `hle_arm32.c`; implemented a 32-slot NV12/RGBA placeholder frame queue in `movie_avc_ohos.c`; updated `GameLibrary.ets`/`Index.ets` to recognize 32-bit `mods/main.tr.bin`.
+* **Status**: fixed and verified on device (`v0.8.2`, see `VERIFY-2026-12-25-MK8D-Maleoon.md`).
+
+## (v) Periodic 700 ms hitch every 64 frames & `df_add` concurrent `SIGSEGV` (2026-12-25)
+
+* **Signature**: (1) Every 64 frames (~3.5 s), MK8D stalled for 630–780 ms while GPU/submit stayed under 55 ms; (2) guest thread calling `nvnMemoryPoolFinalize` crashed with `SIGSEGV addr=0` in `df_add` (`gfx_vk_core.c`).
+* **Cause**: (1) `DM_OHOS` shortened `vk_pools_sync_` hot-block cooldown from `1023u` to `63u`, re-protecting ~4.5 MB every 64 frames and causing a burst of hundreds of write-protection faults on the next frame; (2) `df_add` and `df_drain_slot` mutated `g_cur` and `s->df`/`s->capdf` without a mutex while guest and replay threads ran concurrently.
+* **Fix**: Restored `sync_n & 1023u` and added `g_df_mu` guarding `df_add`, `df_drain_slot`, and `g_cur` transitions (with `slot_recycle(s)` moved before `g_cur = idx`) in `dm/gfx/vk/gfx_vk_core.c`.
+* **Status**: fixed and verified on device (`v0.8.2`).

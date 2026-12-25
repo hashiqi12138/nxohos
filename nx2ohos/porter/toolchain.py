@@ -80,6 +80,40 @@ def find_hdc(cfg=None):
     return platform_ohos.find_hdc()
 
 
+def find_host_clang(cfg=None):
+    """Find a host clang executable able to compile native helper tools (e.g. arm32_xlate) and assemble ARMv7 Thumb.
+    Checks $DM_HOST_CLANG, PATH, then common Windows LLVM / MSYS2 / Visual Studio locations."""
+    env_c = os.environ.get('DM_HOST_CLANG', '').strip()
+    if env_c and Path(env_c).is_file():
+        return Path(env_c)
+    in_path = shutil.which('clang')
+    if in_path and Path(in_path).is_file():
+        return Path(in_path)
+    if os.name != 'nt':
+        return None
+    cands = []
+    # Infer MSYS2 roots from PATH entries (e.g. E:\build-tool\msys2\usr\bin) plus common drive roots.
+    msys_roots = []
+    for entry in os.environ.get('PATH', '').split(os.pathsep):
+        p = Path(entry.strip()) if entry.strip() else None
+        if p and p.name.lower() == 'bin' and p.parent.name.lower() == 'usr' and 'msys' in p.parent.parent.name.lower():
+            msys_roots.append(p.parent.parent)
+    msys_roots += [Path(r) for r in (r'C:\msys64', r'D:\msys64', r'E:\msys64', r'E:\build-tool\msys2')]
+    for root in dict.fromkeys(msys_roots):
+        for env_dir in ('clang64', 'mingw64', 'ucrt64'):
+            cands.append(root / env_dir / 'bin' / 'clang.exe')
+    for pf in (os.environ.get('ProgramFiles'), os.environ.get('ProgramFiles(x86)')):
+        if pf:
+            cands.append(Path(pf) / 'LLVM' / 'bin' / 'clang.exe')
+            for yr in ('2022', '2019'):
+                for ed in ('Community', 'Professional', 'Enterprise', 'BuildTools'):
+                    cands.append(Path(pf) / 'Microsoft Visual Studio' / yr / ed / 'VC' / 'Tools' / 'Llvm' / 'x64' / 'bin' / 'clang.exe')
+    for c in cands:
+        if c.is_file():
+            return c
+    return None
+
+
 def _importable(m):
     try: return importlib.util.find_spec(m) is not None
     except (ImportError, ValueError): return False
