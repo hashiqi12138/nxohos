@@ -303,11 +303,64 @@ static void test_quad_strip_expansion(void) {
     CHECK(out2[6] == 4 && out2[7] == 5 && out2[8] == 7, "post-restart quad starts cleanly at vertex 4");
 }
 
+/* ============================================================================
+ * 5. Lock-free O(1) shader coverage hash set (gfx_vk_shader.c cov_note)
+ * ============================================================================ */
+#define TEST_COV_SLOTS 8192u
+static _Atomic uint64_t g_test_cov_tab[TEST_COV_SLOTS];
+static _Atomic int g_test_cov_n;
+
+static void test_cov_note(uint64_t key) {
+    if (!key) return;
+    uint32_t idx = (uint32_t)((key * 11400714819323198485ull) >> 51) & (TEST_COV_SLOTS - 1u);
+    for (uint32_t probe = 0; probe < TEST_COV_SLOTS; probe++) {
+        uint32_t slot = (idx + probe) & (TEST_COV_SLOTS - 1u);
+        uint64_t cur = atomic_load_explicit(&g_test_cov_tab[slot], memory_order_relaxed);
+        if (cur == key) return;
+        if (cur == 0) {
+            uint64_t expected = 0;
+            if (atomic_compare_exchange_strong_explicit(&g_test_cov_tab[slot], &expected, key,
+                                                        memory_order_relaxed, memory_order_relaxed)) {
+                atomic_fetch_add_explicit(&g_test_cov_n, 1, memory_order_relaxed);
+                return;
+            }
+            if (expected == key) return;
+        }
+    }
+}
+
+static void *cov_worker(void *arg) {
+    int tid = (int)(intptr_t)arg;
+    /* All 4 threads race on the same 512 distinct shader keys + 64 unique keys per thread */
+    for (int r = 0; r < 10; r++) {
+        for (int k = 1; k <= 512; k++)
+            test_cov_note(0x1000000000000000ull + (uint64_t)k * 0x9e3779b97f4a7c15ull);
+        for (int k = 1; k <= 64; k++)
+            test_cov_note(0x2000000000000000ull + ((uint64_t)tid << 16) + (uint64_t)k);
+    }
+    return NULL;
+}
+
+static void test_cov_hash_concurrent(void) {
+    memset((void *)g_test_cov_tab, 0, sizeof g_test_cov_tab);
+    atomic_store(&g_test_cov_n, 0);
+    test_cov_note(0); /* zero key ignored */
+    CHECK(atomic_load(&g_test_cov_n) == 0, "cov_note ignores key 0");
+
+    pthread_t th[4];
+    for (int i = 0; i < 4; i++) pthread_create(&th[i], NULL, cov_worker, (void *)(intptr_t)i);
+    for (int i = 0; i < 4; i++) pthread_join(th[i], NULL);
+    /* Expected: 512 shared + 4 * 64 per-thread = 768 distinct keys */
+    int got = atomic_load(&g_test_cov_n);
+    CHECK(got == 768, "4-thread concurrent cov_note deduplicates to exact 768 distinct keys");
+}
+
 int main(void) {
     test_df_add_concurrent_race();
     test_gmem_radix_4level();
     test_self_sample_subresource_overlap();
     test_quad_strip_expansion();
+    test_cov_hash_concurrent();
     printf("vk_c_tests: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }
