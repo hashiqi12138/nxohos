@@ -73,6 +73,19 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copy2(NESTED / "dm" / "gfx" / "nvn" / "dmsh_abi.h", inc / "dmsh_abi.h")
         shutil.copy2(HERE / "t_ohos_host_units.c", work / "t_ohos_host_units.c")
         shutil.copy2(HERE / "t_ohos_vk_units.c", work / "t_ohos_vk_units.c")
+
+        # Stage upstream pure-C gfx tests (t_hmap, t_tex_layout, t_yaz0) into ASCII tree.
+        gfx_nvn = work / "dm" / "gfx" / "nvn"
+        gfx_tests = work / "dm" / "gfx" / "tests"
+        gfx_tools = work / "dm" / "gfx" / "tools"
+        gfx_nvn.mkdir(parents=True)
+        gfx_tests.mkdir(parents=True)
+        gfx_tools.mkdir(parents=True)
+        for name in ("nvn_hmap.h", "nvn_tex.h", "nvn_tex.c"):
+            shutil.copy2(NESTED / "dm" / "gfx" / "nvn" / name, gfx_nvn / name)
+        shutil.copy2(NESTED / "dm" / "gfx" / "tools" / "yaz0.c", gfx_tools / "yaz0.c")
+        for name in ("t_hmap.c", "t_tex_layout.c", "t_yaz0.c"):
+            shutil.copy2(NESTED / "dm" / "gfx" / "tests" / name, gfx_tests / name)
         (inc / "host_test_shim.h").write_text(
             "#pragma once\n"
             "#ifdef _WIN32\n"
@@ -131,7 +144,32 @@ def main(argv: list[str] | None = None) -> int:
             print(vrun.stdout.strip())
         if vrun.stderr:
             print(vrun.stderr.strip(), file=sys.stderr)
-        return vrun.returncode
+        if vrun.returncode != 0:
+            return vrun.returncode
+
+        # Upstream pure-C gfx tests (hmap, block-linear texture layout, Yaz0)
+        up_suites = [
+            ("t_hmap", ["dm/gfx/tests/t_hmap.c"]),
+            ("t_tex_layout", ["dm/gfx/tests/t_tex_layout.c", "dm/gfx/nvn/nvn_tex.c"]),
+            ("t_yaz0", ["dm/gfx/tests/t_yaz0.c", "dm/gfx/tools/yaz0.c"]),
+        ]
+        for label, srcs in up_suites:
+            u_exe = f"{label}.exe" if os.name == "nt" else label
+            u_cmd = [cc, "-O1", "-g", "-std=gnu11", *san, "-Idm/gfx/nvn", *srcs, "-o", u_exe]
+            ur = subprocess.run(u_cmd, cwd=str(work), capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if ur.returncode != 0:
+                print(f"{label}: compile failed:\n" + (ur.stderr or ur.stdout), file=sys.stderr)
+                return 1
+            urun = subprocess.run([str(work / u_exe)], cwd=str(work), env=run_env,
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if urun.returncode != 0:
+                if urun.stdout:
+                    print(urun.stdout.strip())
+                if urun.stderr:
+                    print(urun.stderr.strip(), file=sys.stderr)
+                return urun.returncode
+        print(f"upstream_gfx_c_tests: {len(up_suites)} suites passed (t_hmap, t_tex_layout, t_yaz0)")
+        return 0
 
 
 if __name__ == "__main__":
