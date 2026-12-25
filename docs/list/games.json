@@ -193,6 +193,119 @@
    }
   },
   {
+   "id": "0100152000022000",
+   "name": "Mario Kart 8 Deluxe",
+   "switch2": false,
+   "tier": "Verified",
+   "verified_on": "2026-12-25 19:37",
+   "run": {
+    "id": "mk8d",
+    "title": "Mario Kart 8 Deluxe",
+    "title_id": "0100152000022000",
+    "console": "Switch 1",
+    "status": "verified",
+    "verified_on": "2026-12-25 19:37",
+    "sdk": "NintendoSDK nnSdk-4_4_0-Release (major 4, ARM32)",
+    "modules": "main, subsdk0, sdk (1 program, 3 modules, ARM32)",
+    "shader_chain": "20085/20085 SPIR-V",
+    "guest_as": "Switch 1 ARM32 (4 GiB guest window)",
+    "depth_mode": "near=-w (GL default)",
+    "present": "60 Hz, interval mode game (1920x1080 Docked; 720p Handheld via Settings opMode)",
+    "fps": {
+     "peak": 60,
+     "mean": 17.0,
+     "best_frame_ms": 16.7,
+     "samples": 300,
+     "note": "菜单与加载峰值 60 fps，3D 大奖赛 1920×1080 主机模式实机 16–22 fps（p50 63.1 ms，无 NaN/颜色空间异常，音频 0 underrun；切换掌机 720p 可进一步提帧）"
+    },
+    "shots": [
+     {
+      "file": "shot_race.jpeg",
+      "caption": "云端巡航（Cloudtop Cruise）3D 实机竞速（1920×1080 · 17 fps / 63.1 ms · 赛车、云层、加速板、体积光与 HUD 完整渲染）"
+     }
+    ],
+    "log": "",
+    "notes": "首款在 HarmonyOS NEXT 真机跑通的 32 位（ARM32 / SDK 4.4.0）Switch 商业大作（v1.7.1 / v589824）。核心突破：① PC 打包器修复 Windows 中文路径编译 arm32_xlate、内嵌 fontTools/nintendo_ext.ttf 按键字体与游戏封面 icon.jpg；② ArkTS 游戏库兼容识别 32 位 mods/main.tr.bin 并修复下载损坏包自动清理重试；③ C 宿主补齐 darwin_compat swsf HIPC 服务段、ARM32 SDK 4.4.0 ThreadType+0xf4 句柄与 dm_tsd 槽位、movie_avc_ohos 占位视频帧队列解除单人菜单预览卡死；④ 修复 gfx_vk_core 热点块 64 帧冷却导致的 700 ms 周期卡顿（恢复 1023 帧）与 nvnMemoryPoolFinalize/df_add 多线程竞态闪退。"
+   },
+   "profile": {
+    "id": "0100152000022000",
+    "name": "Mario Kart 8 Deluxe",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v1441792",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Updates 4.0.0 (v1441792) and 4.0.1 (v1507328) over the base game, SDK 4.4.0, the oldest SDK until [Bayonetta 2](../01007960049A0000/README.md)'s 3.6.0. A NUP with Switch 2 program `0400152000022000` uses the [Switch 2 profile](../0400152000022000/README.md). Nintendo's sead / agl / gsys engine with NintendoWare (G3d, Ui2d, Vfx, Atk) and Pia networking, on NVN. Modules `main`, `subsdk0` (the SDK's movie library: the menus' H.264 previews) and `sdk`. RomFS is mostly Yaz0-compressed SARC (`.szs`), BFRES models and BNTX textures, which the game reads itself. Plays on the iPhone (A20 Pro): 60 fps docked with about 6 ms of GPU time a frame, a 2.4 GB footprint with 3.7 GB of headroom, no audio underruns. Mii heads draw nothing (no firmware); see [Miis](#miis)."
+   }
+  },
+  {
+   "id": "010015100B514000",
+   "name": "Super Mario Bros. Wonder",
+   "switch2": false,
+   "tier": "Verified",
+   "verified_on": "2026-12-25 21:28",
+   "run": {
+    "id": "smbw",
+    "title": "Super Mario Bros. Wonder",
+    "title_id": "010015100B514000",
+    "console": "Switch 1",
+    "status": "verified",
+    "verified_on": "2026-12-25 21:28",
+    "sdk": "NintendoSDK nnSdk-16 (64-bit)",
+    "modules": "main, sdk (1 program, 2 modules)",
+    "shader_chain": "12811/12811 SPIR-V",
+    "guest_as": "Switch 1 (heap + alias 64.00 GiB, g_reserve 66.125 GiB)",
+    "depth_mode": "near=-w (GL default)",
+    "present": "60 Hz, interval mode game (1920x1080 Docked; 720p Handheld via Settings opMode)",
+    "fps": {
+     "peak": 60,
+     "mean": 19.0,
+     "best_frame_ms": 17.3,
+     "samples": 300,
+     "note": "加载/过渡峰值 58–60 fps（17.3 ms），标题与角色选择界面 19–22 fps（p50 53.09 ms，GPU p50 25.68 ms），Flower Kingdom 开场实机关卡 1080p 主机模式 8–9 fps（零崩溃、零 [RED] 报错、音频 0 underrun）"
+    },
+    "shots": [
+     {
+      "file": "shot_ingame.jpeg",
+      "caption": "Flower Kingdom 开场实机关卡（1920×1080 · 蓝奇诺比奥、闲聊花花、瀑布、前景虚化花丛与对话框完整渲染）"
+     },
+     {
+      "file": "shot_title.jpeg",
+      "caption": "标题界面（1920×1080 · 20 fps / 53.3 ms · 3D 角色动画与 L+R 按键图标字体清晰正常）"
+     }
+    ],
+    "log": "",
+    "notes": "Switch 1 实机一次跑通（v0 / 1.0.0，从注册配置 v327680 派生打包，4m24s 输出 4.04 GB SMBWMobile.nxpk，12,811/12,811 着色器全量翻译）。零宿主代码改动直接通过通用 Runtime HAP (v0.8.2) 跑通启动 → 标题 → 存档/角色选择 → Flower Kingdom 开场可玩场景，显存占用极低（img_alloc 128 MB、0 驱逐、copied pools 0.58 MB/submission），音频 0 underrun。"
+   },
+   "profile": {
+    "id": "010015100B514000",
+    "name": "Super Mario Bros. Wonder",
+    "switch2": false,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "",
+    "mem_reserve": 5368709120,
+    "mem_alias": 3087007744,
+    "app_pool": 3444572160,
+    "has_patches": true,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "Base game v0 (1.0.0, SDK 16.2.0), update 1.0.1 (v65536, SDK 16.2.0; short Mac crash regression only) and update 1.2.1 (v327680, a new `main` build on SDK 16.2.12); the profile records these builds and packs 1.2.1 by default. Nintendo EPD's engine (sead, agl), on NVN 55 (it requires 55.x with minor ≥ 15). Modules `main` and `sdk`. The first game of this repository, after Diablo II: Resurrected in d2r-mobile: much of the host was brought up on it. Plays on the iPhone. The README lists its IPA at about 4 GB."
+   }
+  },
+  {
    "id": "0100000000010000",
    "name": "Super Mario Odyssey",
    "switch2": false,
@@ -245,7 +358,7 @@
     "mem_reserve": 4294967296,
     "mem_alias": 268435456,
     "app_pool": 3444572160,
-    "has_patches": false,
+    "has_patches": true,
     "has_readme": true,
     "platforms": [
      "Mac",
@@ -529,6 +642,33 @@
    }
   },
   {
+   "id": "040097F018538001",
+   "name": "DAVE THE DIVER – Nintendo Switch 2 Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "040097F018538001",
+    "name": "DAVE THE DIVER – Nintendo Switch 2 Edition",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch 2 version `v1.0.5.1111` (`v0` base package from the `3.49 GB` NUP, bundled with `7` add-on contents: licence-only `010097F018539001` and `010097F018539006`, plus content DLCs `010097F018539002`–`010097F018539005` and `010097F018539007`). The game runs on Unity `6000.0.52f1` IL2CPP with FMOD and statically linked `NintendoSDK_movie` on Nintendo SDK `20.5.14` (Ounce / Switch 2) and NVN2 (`device API 231.30`). The [original Switch edition](../010097F018538000/README.md) has its own profile."
+   }
+  },
+  {
    "id": "0400303021AAC000",
    "name": "DELTARUNE",
    "switch2": true,
@@ -604,6 +744,33 @@
      "iPad"
     ],
     "summary": "A Switch 2 game: update v458752 over the base game, SDK 20.5.19 built for the Switch 2 (`sdk` names its spec `Ounce`), NVN2. Nintendo EPD's engine (sead / agl / gsys, Phive), modules `main` + `sdk`. **Plays on the Mac** (M4 Pro): three play sessions of about 5 minutes each and scripted runs of up to 15,900 frames, through the opening, the mining tunnel and the areas after it, with the guide movies in their panel, at 60 fps; in busy scenes the game drops itself to 30 fps for a few seconds ([Open](#open)). The first start with no pipeline archive builds the pipelines for about 4 minutes, once. The Mac tests cover only the first level's opening areas. See the [community iOS reports](#ios-community-report) for iPhone 18 Pro and M4 iPad Pro testing."
+   }
+  },
+  {
+   "id": "0400617024E42000",
+   "name": "DYNASTY WARRIORS: ORIGINS",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400617024E42000",
+    "name": "DYNASTY WARRIORS: ORIGINS",
+    "switch2": true,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 10468982784,
+    "mem_alias": 268435456,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "A Switch 2 game: base `1.0.6` (`v0`), SDK `20.5.14` built for the Switch 2 (`Ounce`), NVN2. Koei Tecmo's Katana Engine / KTGL with DLSS and WebM movies (`NintendoSDK_movie`). Modules `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`; `subsdk1` (CUDA) and `subsdk2` (DLSS) are not loaded. It boots and plays on the Mac development host through initial setup, the title screen, opening VP9 movies, opening real-time 3D village cutscene, and opening playable 3D village gameplay (movement, right-stick camera, and sword attacks) with no game-specific patches. Final Mac `.app` / iOS `.ipa` builds and iPhone/iPad runs have not been validated."
    }
   },
   {
@@ -859,6 +1026,31 @@
      "Mac"
     ],
     "summary": "The [profile](game.tsv) registers display version 1.1.0. The supplied NUP is labelled `v65536` but contains a base record (`v0`) and add-on index 1. It has no separate update. The game uses Unity 6000.3.7f1 IL2CPP, FMOD and Nintendo SDK 20.5.24 (Ounce)."
+   }
+  },
+  {
+   "id": "0400410024C4E000",
+   "name": "High On Life 2",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400410024C4E000",
+    "name": "High On Life 2",
+    "switch2": true,
+    "modules": "main subsdk2 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch 2 base `v0` (display version `1.0.9`). Unreal Engine 5 (`++UE5+Washington_TMU`, 5.5 / 5.6 `FMallocBinned3`), Wwise, Bink 2, Oodle, DLSS, `NintendoSDK_movie`, Nintendo SDK 20.5.17 (Ounce), and NVN2. The host loads `main`, `subsdk2` (`NintendoSDK_movie`), and `sdk` (supplying DLSS from `subsdk0` via MetalFX and CUDA from `subsdk1` on the host), and mounts the 10 supplied license-only add-ons (`0400410024C4F001`–`0400410024C4F00A`, indices 1–10)."
    }
   },
   {
@@ -1554,6 +1746,33 @@
    }
   },
   {
+   "id": "04003FB022F4E000",
+   "name": "RAIDOU Remastered: The Mystery of the Soulless Army",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "04003FB022F4E000",
+    "name": "RAIDOU Remastered: The Mystery of the Soulless Army",
+    "switch2": true,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch 2 version `1.11` (`v0` base package from the `v262144` NUP). The game uses Unity 6000.0.28f1 IL2CPP, Nintendo SDK 19.3.7 (Ounce), NVN2 (`device API 231.16`), CRIWARE, and FMOD. `subsdk0` supplies `NintendoSDK_movie`, and both `subsdk0` and `sdk` share the exact build IDs of [Bravely Default Flying Fairy HD Remaster](../0400DC401FCE6000/README.md). The shared rewriter and host handle `main`, `subsdk0`, and `sdk` with no game-specific patches."
+   }
+  },
+  {
    "id": "040000B0196AA000",
    "name": "Red Dead Redemption: Nintendo Switch 2 Edition",
    "switch2": true,
@@ -1715,6 +1934,31 @@
    }
   },
   {
+   "id": "04006E001823C001",
+   "name": "Sonic Racing: CrossWorlds Nintendo Switch 2 Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "04006E001823C001",
+    "name": "Sonic Racing: CrossWorlds Nintendo Switch 2 Edition",
+    "switch2": true,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch 2 base package (`v0`, display version `2.01`) of *Sonic Racing: CrossWorlds* (the [original Switch edition](../01006E001823C000/README.md) has its own profile). Unreal Engine 5, CRIWARE, `NintendoSDK_movie`, Nintendo SDK 19.3.14 (Ounce), and NVN2 (`API 231.16`). The host loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`, rewrites the registered `EOSSDK-Switch2-Shipping.nro`, and reports and mounts all 15 supplied license-only add-on contents (`{1,2,3,4,5,6,7,8,10,12,20,21,22,27,99}`)."
+   }
+  },
+  {
    "id": "0400380020056000",
    "name": "Splatoon Raiders",
    "switch2": true,
@@ -1789,6 +2033,31 @@
      "iPad"
     ],
     "summary": "A Switch 2 game: base `v0` (`1.0.6`), SDK `20.5.15` built for the Switch 2 (`Ounce`), NVN2. Ubisoft Massive's Snowdrop engine with Wwise, Havok, Oodle, DLSS, and ray-tracing acceleration structures. Modules `main` and `sdk`; `subsdk0`–`subsdk3` (C / libc) are not loaded. It boots and runs on the Mac through initial setup, offline mode, the real-time 3D title screen, Main Menu, and the New Game / opening 3D sequence (Canto Bight / Sliro's banquet) with no game-specific patches. Final Mac `.app` / iOS `.ipa` bundles and iPhone/iPad runs have not been validated."
+   }
+  },
+  {
+   "id": "0400C3F0272EE000",
+   "name": "Starsand Island",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400C3F0272EE000",
+    "name": "Starsand Island",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v524288",
+    "depth_mode": "zero",
+    "mem_reserve": 13555990528,
+    "mem_alias": 12884901888,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers update `v524288` (title-screen version `1.0.0.15234.219951`, `22.43 GiB` NUP holding the `10.88 GB` base, `12.36 GB` update `v524288`, and `3` license-only DLCs `0400C3F0272EF002`–`004`). The game runs on Unity `6000.0.46f1` IL2CPP with Wwise on Nintendo SDK `20.5.15` (Ounce / Switch 2), NVN2 (device API `231.30`), and Switch 2 DLSS (backed by MetalFX temporal scaling on the host)."
    }
   },
   {
@@ -1883,7 +2152,7 @@
     "mem_reserve": 10468982784,
     "mem_alias": 268435456,
     "app_pool": 9663676416,
-    "has_patches": false,
+    "has_patches": true,
     "has_readme": true,
     "platforms": [
      "Mac",
@@ -2200,6 +2469,33 @@
      "Mac"
     ],
     "summary": "The [profile](game.tsv) registers Switch 2 version 1.15. The supplied NUP contains a single base package (`v0`) with no separate update. The game uses Nintendo SDK 20.5.14, NVN2 and CRIWARE. Its movie module is `subsdk0`. The RomFS registers one minigame NRO."
+   }
+  },
+  {
+   "id": "0400F65024266000",
+   "name": "Yakuza Kiwami",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400F65024266000",
+    "name": "Yakuza Kiwami",
+    "switch2": true,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 39325794304,
+    "mem_alias": 38654705664,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch 2 version `2.12` (`v0` base package from the `v196608` NUP). The game uses Ryu Ga Gotoku Studio's engine, Nintendo SDK `20.5.14` (Ounce), NVN2, and CRIWARE. `subsdk0` supplies `NintendoSDK_movie`, and both `subsdk0` and `sdk` share the exact build IDs of [Yakuza 0 Director's Cut](../0400BBB020FF0000/README.md). The RomFS registers one minigame NRO (`1` NRO, `2.8 MB`), which the build collects and rewrites automatically. The shared rewriter and host run `main`, `subsdk0`, and `sdk` with no game-specific patches."
    }
   },
   {
@@ -3137,6 +3433,31 @@
    }
   },
   {
+   "id": "0100A9B0187CA000",
+   "name": "ANONYMOUS;CODE",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100A9B0187CA000",
+    "name": "ANONYMOUS;CODE",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v131072",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch update 1.2.0 (`v131072`) over the base NSP (`v0`). It uses M2's ADV engine (`advengine`, `m2lib`, E-mote player), Nintendo SDK 13.3.2, `NintendoSDK_movie` (`subsdk0`), hardware Opus audio decoding (`nn::codec::HardwareOpusDecoder`), and NVN. `sdk` (`357efc19…`) and `subsdk0` (`a8cb9780…`) match the SDK 13.3.2 builds shared with [Bayonetta 3](../01004A4010FEA000/README.md) and [Another Code: Recollection](../0100CB9018F5A000/README.md)."
+   }
+  },
+  {
    "id": "0100CB9018F5A000",
    "name": "Another Code: Recollection",
    "switch2": false,
@@ -3544,6 +3865,31 @@
    }
   },
   {
+   "id": "0100512005AD2000",
+   "name": "Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100512005AD2000",
+    "name": "Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings",
+    "switch2": false,
+    "modules": "main subsdk0 subsdk1 subsdk2 subsdk4 subsdk5 sdk",
+    "build": "v0",
+    "depth_mode": "",
+    "mem_reserve": 4294967296,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Gust's engine on Koei Tecmo's KTGL, NVN. The [profile](game.tsv) defaults to 1.0.7 (`v458752`, SDK 10.6.0), tested in Korean. The Japanese launch cartridge is 1.0.0 (`v0`, SDK 1.6.0). Use the full pad for the right-stick camera and D-pad menus."
+   }
+  },
+  {
    "id": "01001A5014220000",
    "name": "Atelier Lydie & Suelle: The Alchemists and the Mysterious Paintings DX",
    "switch2": false,
@@ -3560,7 +3906,7 @@
     "mem_reserve": 4294967296,
     "mem_alias": 268435456,
     "app_pool": 3444572160,
-    "has_patches": true,
+    "has_patches": false,
     "has_readme": true,
     "platforms": [
      "Mac"
@@ -3825,6 +4171,31 @@
      "iPad"
     ],
     "summary": "Update 1.0.12 (v786432), SDK 19.3.3, on NVN (131 shaders, GLSLC programs). Modules `main` and `sdk`. A Multimedia Fusion 2 game (its splash: \"made using Multimedia Fusion 2 by Clickteam\") on MP2 Games' Switch runtime, with its level and editor logic in Lua files in RomFS. The standard host and rewriter run this build with no game-specific fix: no shader overrides, rewriter cuts or host changes. The profile is the NSP script's provisional one with only the shader group corrected ([What it needs](#what-it-needs)). Only this update is registered in the profile."
+   }
+  },
+  {
+   "id": "0100E98006F22000",
+   "name": "Bad North",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100E98006F22000",
+    "name": "Bad North",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v524288",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch update 2.00 (`v524288`) over the base game. Unity 2018.4.0f1 IL2CPP with FMOD, Nintendo SDK 7.4.0 and NVN 53.311. The Mac host reached playable opening island gameplay. Later islands, full battles and iOS remain untested."
    }
   },
   {
@@ -8605,6 +8976,56 @@
    }
   },
   {
+   "id": "01001CC00FA1A000",
+   "name": "Hatsune Miku: Project DIVA Mega Mix",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01001CC00FA1A000",
+    "name": "Hatsune Miku: Project DIVA Mega Mix",
+    "switch2": false,
+    "modules": "main subsdk0 subsdk1 sdk",
+    "build": "v393216",
+    "depth_mode": "",
+    "mem_reserve": 1073741824,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "The registered build is update 1.0.6 (`v393216`, Western release). It uses Sega's Project DIVA engine, Nintendo SDK 8.3.2, `NintendoSDK_movie`, and NVN. The host loads `main`, `subsdk0` (GLSLC), `subsdk1` (`NintendoSDK_movie`), and `sdk`. `subsdk2` is a byte-identical copy of `sdk` (`0444aea83c4abc8f12a7ac7ba5c0dd3a`) and is not loaded."
+   }
+  },
+  {
+   "id": "0100C1101EE5A000",
+   "name": "High On Life",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100C1101EE5A000",
+    "name": "High On Life",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v327680",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Update `v327680` (display version `1.0.5`). Unreal Engine 4 (`4.26 / 4.27` `FMallocBinned3`, project `Oregon`), Wwise, Bink 2, `NintendoSDK_movie`, Nintendo SDK 18.3.2, and NVN 55.15. The [profile](game.tsv) loads `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`."
+   }
+  },
+  {
    "id": "010037C022390000",
    "name": "Hitman: Absolution",
    "switch2": false,
@@ -10376,32 +10797,6 @@
      "iPhone"
     ],
     "summary": "Update v262144 (4.0.0) over the base game. SDK 11.4.0, NVN. Camelot's engine on NintendoWare (G3d, Vfx), with NEX and Pia for online play. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`, plus one NRO that `main` loads with `nn::ro`. **Plays on the Mac** (M6, 2026-11-13): the opening movie, the title, the main menu, Play Golf's menus, character and course select, and Standard Golf on the Rookie Course's first hole (drives, an approach, a bunker shot, the CPU's turns) at 60 fps. Golf Adventure starts with a Mii the host makes in the editor's place, and plays its opening. Reported playable on an M1 Pro in issue #814, with one hole of one course played. No IPA has been built."
-   }
-  },
-  {
-   "id": "0100152000022000",
-   "name": "Mario Kart 8 Deluxe",
-   "switch2": false,
-   "tier": "Profile only",
-   "verified_on": "",
-   "run": null,
-   "profile": {
-    "id": "0100152000022000",
-    "name": "Mario Kart 8 Deluxe",
-    "switch2": false,
-    "modules": "main subsdk0 sdk",
-    "build": "v1441792",
-    "depth_mode": "",
-    "mem_reserve": 4294967296,
-    "mem_alias": 268435456,
-    "app_pool": 3444572160,
-    "has_patches": false,
-    "has_readme": true,
-    "platforms": [
-     "Mac",
-     "iPhone"
-    ],
-    "summary": "Updates 4.0.0 (v1441792) and 4.0.1 (v1507328) over the base game, SDK 4.4.0, the oldest SDK until [Bayonetta 2](../01007960049A0000/README.md)'s 3.6.0. A NUP with Switch 2 program `0400152000022000` uses the [Switch 2 profile](../0400152000022000/README.md). Nintendo's sead / agl / gsys engine with NintendoWare (G3d, Ui2d, Vfx, Atk) and Pia networking, on NVN. Modules `main`, `subsdk0` (the SDK's movie library: the menus' H.264 previews) and `sdk`. RomFS is mostly Yaz0-compressed SARC (`.szs`), BFRES models and BNTX textures, which the game reads itself. Plays on the iPhone (A20 Pro): 60 fps docked with about 6 ms of GPU time a frame, a 2.4 GB footprint with 3.7 GB of headroom, no audio underruns. Mii heads draw nothing (no firmware); see [Miis](#miis)."
    }
   },
   {
@@ -13884,6 +14279,33 @@
    }
   },
   {
+   "id": "01002D601ADBA000",
+   "name": "RAIDOU Remastered: The Mystery of the Soulless Army",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "01002D601ADBA000",
+    "name": "RAIDOU Remastered: The Mystery of the Soulless Army",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v262144",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "The [profile](game.tsv) registers Switch version `1.10` (base `v0` + update `v262144`; 9 DLC packages `01002D601ADBB001`–`009`). The game uses Unity 2022.3.47f1 IL2CPP, Nintendo SDK 18.3.2, NVN (`device API 55.15`), CRIWARE, and FMOD. `subsdk0` supplies `NintendoSDK_movie`, and both `subsdk0` and `sdk` share the exact build IDs of [Atelier Ryza: Ever Darkness & the Secret Hideout DX](../0100199023B2E000/README.md) and [DRAGON QUEST I & II HD-2D Remake](../0100D7C01F254000/README.md). The shared rewriter's SDK-wide function patches match the `sdk` AddressRegionManager node-area cut (`1 GB → 62 MB`) and 2 MiB large-region alignment automatically, and `main` needs no game-specific patches."
+   }
+  },
+  {
    "id": "01005FF002E2A000",
    "name": "Rayman Legends: Definitive Edition",
    "switch2": false,
@@ -16504,33 +16926,6 @@
    }
   },
   {
-   "id": "010015100B514000",
-   "name": "Super Mario Bros. Wonder",
-   "switch2": false,
-   "tier": "Profile only",
-   "verified_on": "",
-   "run": null,
-   "profile": {
-    "id": "010015100B514000",
-    "name": "Super Mario Bros. Wonder",
-    "switch2": false,
-    "modules": "main sdk",
-    "build": "v0",
-    "depth_mode": "",
-    "mem_reserve": 5368709120,
-    "mem_alias": 3087007744,
-    "app_pool": 3444572160,
-    "has_patches": true,
-    "has_readme": true,
-    "platforms": [
-     "Mac",
-     "iPhone",
-     "iPad"
-    ],
-    "summary": "Base game v0 (1.0.0, SDK 16.2.0), update 1.0.1 (v65536, SDK 16.2.0; short Mac crash regression only) and update 1.2.1 (v327680, a new `main` build on SDK 16.2.12); the profile records these builds and packs 1.2.1 by default. Nintendo EPD's engine (sead, agl), on NVN 55 (it requires 55.x with minor ≥ 15). Modules `main` and `sdk`. The first game of this repository, after Diablo II: Resurrected in d2r-mobile: much of the host was brought up on it. Plays on the iPhone. The README lists its IPA at about 4 GB."
-   }
-  },
-  {
    "id": "010099C022B96000",
    "name": "Super Mario Galaxy",
    "switch2": false,
@@ -18432,6 +18827,32 @@
      "iPhone"
     ],
     "summary": "Update 1.0.4 (v393216), SDK 21.4.4, NVN. It shares Nihon Falcom's engine with [Trails in the Sky 1st Chapter](../01002C9022770000/README.md). Modules `main`, `subsdk0` (the SDK's movie player) and `sdk`. The base game is a cartridge image (v0, 29.75 GB); the RomFS of 1.0.4 is 134,636 files, 24.6 GB. The 30 DLC NSPs on hand hold a licence and no content."
+   }
+  },
+  {
+   "id": "0100BE500BEA2000",
+   "name": "Transistor",
+   "switch2": false,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0100BE500BEA2000",
+    "name": "Transistor",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v131072",
+    "depth_mode": "",
+    "mem_reserve": 4026531840,
+    "mem_alias": 268435456,
+    "app_pool": 3444572160,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone"
+    ],
+    "summary": "Update 1.0.2 (`v131072`), SDK 4.5.0, NVN API 53.313. Supergiant Games' C# engine on MonoGame compiled into `main`, FMOD (`Audio/AudenFMOD`, direct `nn::audio::OpenAudioOut`), Bink 2 movies (`.bk2`), and `subsdk0` (GLSLC) on NVN. Modules: `main`, `subsdk0`, `sdk`."
    }
   },
   {
