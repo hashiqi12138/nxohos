@@ -191,7 +191,7 @@ jobs:
       - name: Install Studio runtime & PyInstaller
         run: |
           python -m pip install --upgrade pip
-          pip install PyQt5 PyQt-Fluent-Widgets "capstone>=5,<6" lz4 backports.zstd pillow pyinstaller
+          pip install PyQt5 PyQt5-Qt5==5.15.2 PyQt-Fluent-Widgets "capstone>=5,<6" lz4 backports.zstd pillow fonttools pyinstaller
 
       - name: Build nx2ohos-Studio.exe
         env:
