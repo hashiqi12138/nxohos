@@ -300,6 +300,7 @@ nxohos/
 | [nx2ohos/docs/ohos/BUILDING.md](nx2ohos/docs/ohos/BUILDING.md) | Windows / DevEco / OpenHarmony SDK 从零编译指南 |
 | [nx2ohos/docs/ohos/DEVICE.md](nx2ohos/docs/ohos/DEVICE.md) | 真机 hdc 连接、签名、日志与常见设备特性说明 |
 | [nx2ohos/docs/ohos/GAMEDATA.md](nx2ohos/docs/ohos/GAMEDATA.md) | `.nxpk` 格式、沙箱路径与增量更新机制详解 |
+| [nx2ohos/docs/ohos/CHEATS.md](nx2ohos/docs/ohos/CHEATS.md) | **金手指使用与技术指南**：Atmosphère `.txt` 热导入、数据段/代码段 ASM 修改（`mprotect(RWX)`）与安全模式排查 |
 | [nx2ohos/docs/ohos/DESIGN-P4.1-SingleHostRuntimeProfile.md](nx2ohos/docs/ohos/DESIGN-P4.1-SingleHostRuntimeProfile.md) | 单宿主 + 运行时 `profile.tsv` 解耦架构设计 |
 | [nx2ohos/docs/ohos/KNOWN-ISSUES.md](nx2ohos/docs/ohos/KNOWN-ISSUES.md) | 真机已知问题与崩溃签名归档 |
 | [nx2ohos/docs/ohos/HANDOFF-2026-12-20-OoT-Switch2-Maleoon.md](nx2ohos/docs/ohos/HANDOFF-2026-12-20-OoT-Switch2-Maleoon.md) | Switch 2《时之笛》Maleoon 910 3D 排查、内存治理、描述符拆分与后续提速交接手册 |
@@ -321,6 +322,7 @@ nxohos/
 | **Switch 2 (Ounce)** | 双架构内存与 TSD 槽位适配，*Fast Fusion* 真机跑通 62 fps 峰值、赛道 120s 稳态 | ✅ 已验证 |
 | **Top-5 真机验证与 3D 图形攻关** | 完成 **5 款真机认证**（*时之笛 S2*、*王国之泪*、*旷野之息*、*Celeste*、*Fast Fusion*）；补齐 `DM_GAME_RENDER_COND`、Vulkan `bank 25/27`、`tex_dirty_upload`、`read_texels_storage`、`tex_init_fill` 与实体手柄接入 | ✅ 已完成（5/5） |
 | **v0.8.0 桌面工作台 & 自动发现联动** | 独立免安装 `nx2ohos-Studio.exe`（Fluent Design 游戏库 + 实时打包进度 + `--nxpk-only`）、UDP `28898` 同 Wi-Fi 自动发现无线分发、双端首启 3 步新手引导与 `STUDIO_GUIDE.md` | ✅ 已发布 |
+| **v0.8.3 手柄管理 & 原生金手指** | 专属「手柄管理」页（P1–P4 多手柄槽位、Nintendo/Xbox 互换、自定义改键、死区/扳机/轴反转、双摇杆实时测试台）与原生 Atmosphère Cheat VM（数据段+代码段 `mprotect(RWX)` 写入、游戏内外 `.txt` 热导入与安全模式） | ✅ 已发布 |
 | **P2.3–P2.7** | 存档导入/导出体验完善、蓝牙/USB 实体手柄与自动化回归路由覆盖（已含 BotW / TotK / Celeste / Fast Fusion） | ⏳ 进行中 |
 | **P3** | 60 fps 推进、Vulkan 管线缓存持久化、超分（NDSR / FSR）、过场视频解码 | ⬜ 规划中 |
 

@@ -77,7 +77,7 @@ env:
   UPSTREAM_REPO: https://github.com/seedds/nxnative.git
   # Full 40-char SHA required (see header); committed default = last merged upstream point.
   # The `UPSTREAM_REF` repo variable overrides it without a file edit.
-  UPSTREAM_REF: ${{ vars.UPSTREAM_REF || '31ea80c6207815b4fdbff10bc79a8029ce73a188' }}
+  UPSTREAM_REF: ${{ vars.UPSTREAM_REF || '45c10a737b1718ece5212baf673c82bde78e5325' }}
 
 jobs:
   gate:
