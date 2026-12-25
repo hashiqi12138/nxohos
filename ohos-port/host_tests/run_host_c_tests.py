@@ -70,7 +70,9 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copy2(NESTED / "dm" / "host" / "arm32.h", inc / "arm32.h")
         shutil.copy2(NESTED / "dm" / "compat" / "include" / "TargetConditionals.h", inc / "TargetConditionals.h")
         shutil.copy2(NESTED / "dm" / "host" / "game_profile_rt.c", work / "game_profile_rt.c")
+        shutil.copy2(NESTED / "dm" / "gfx" / "nvn" / "dmsh_abi.h", inc / "dmsh_abi.h")
         shutil.copy2(HERE / "t_ohos_host_units.c", work / "t_ohos_host_units.c")
+        shutil.copy2(HERE / "t_ohos_vk_units.c", work / "t_ohos_vk_units.c")
         (inc / "host_test_shim.h").write_text(
             "#pragma once\n"
             "#ifdef _WIN32\n"
@@ -99,6 +101,9 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
         run_env = dict(os.environ)
+        if os.name == "nt":
+            cc_dir = str(Path(cc).resolve().parent)
+            run_env["PATH"] = cc_dir + os.pathsep + run_env.get("PATH", "")
         if args.asan and os.name != "nt":
             # game_profile_rt.c allocates process-lifetime strings via strdup(); keep ASan/UBSan memory checks active without LSan false positives across reset_profile_table().
             run_env["ASAN_OPTIONS"] = "detect_leaks=0"
@@ -108,7 +113,25 @@ def main(argv: list[str] | None = None) -> int:
             print(run.stdout.strip())
         if run.stderr:
             print(run.stderr.strip(), file=sys.stderr)
-        return run.returncode
+        if run.returncode != 0:
+            return run.returncode
+
+        vk_exe = "t_ohos_vk_units.exe" if os.name == "nt" else "t_ohos_vk_units"
+        vk_cmd = [
+            cc, "-O1", "-g", "-Wall", "-Wextra", "-Wno-unused-function", "-std=gnu11",
+            "-DDM_OHOS=1", *san, "-Iinc", "t_ohos_vk_units.c", "-o", vk_exe, "-lpthread",
+        ]
+        vr = subprocess.run(vk_cmd, cwd=str(work), capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if vr.returncode != 0:
+            print("vk_c_tests: compile failed:\n" + (vr.stderr or vr.stdout), file=sys.stderr)
+            return 1
+        vrun = subprocess.run([str(work / vk_exe)], cwd=str(work), env=run_env,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if vrun.stdout:
+            print(vrun.stdout.strip())
+        if vrun.stderr:
+            print(vrun.stderr.strip(), file=sys.stderr)
+        return vrun.returncode
 
 
 if __name__ == "__main__":
