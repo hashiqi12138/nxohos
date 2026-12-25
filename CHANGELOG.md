@@ -1,5 +1,11 @@
 # 更新日志 (Changelog)
 
+## v0.8.4 (2026-12-26)
+
+### 问题修复
+- [hap] bump nxnative with GameDetailSheet layout fix
+- [hap] restore GameDetailSheet 2x2 left pane and move cheats card to right scroll pane
+
 ## v0.8.3 (2026-12-26)
 
 ### 新特性
@@ -15,12 +21,14 @@
 - [verify] add Super Mario Bros. Wonder (010015100B514000) hardware verification & gallery (8 verified)
 
 ### 工程与维护
+- [release] prepare v0.8.3
 - docs,sync: sync upstream 45c10a737 and add Atmosphere cheats guide
 - bump nxnative submodule (controller management + Atmosphere cheats)
 - ohos: disable input recording by default (lazy start from menu)
 - vk: profile-driven replay CPU/GPU optimizations + concurrent cov_note unit test
 - [ci] wire upstream pure-C gfx tests (t_hmap, t_tex_layout, t_yaz0) into host_c_tests
 - test,perf(ohos/vk): add offline Vulkan C unit tests & port self-sample/ubo_word/QUAD_STRIP opts
+- [hap] update embedded changelog.json for v0.8.3
 - gfx/translator: fold constant-condition branches and prune unreachable blocks
 - host/movie: cap CPU video output port to 2 and keep last EOS PTS
 - gfx/tests: update t_global_memory for unified gmem_map and align fmul_fmz_d2 GPU test
