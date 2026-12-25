@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金手指使用指南 — nx2ohos (Atmosphère Cheat VM)</title>
+<meta name="description" content="nx2ohos 原生 Atmosphère 金手指（Cheat VM）使用指南：支持数据段/堆指针链写入与代码段 ASM 修改，游戏内 .txt 热加载、按键条件触发与崩溃安全模式。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070a12;
+  --surface: rgba(17, 24, 39, 0.72);
+  --surface-hover: rgba(24, 34, 54, 0.85);
+  --border: rgba(148, 163, 184, 0.14);
+  --border-hi: rgba(96, 165, 250, 0.42);
+  --fg: #f1f5f9;
+  --muted: #94a3b8;
+  --dim: #64748b;
+  --blue: #3b82f6;
+  --blue-l: #60a5fa;
+  --violet-l: #c084fc;
+  --emerald: #10b981;
+  --emerald-l: #34d399;
+  --amber: #f59e0b;
+  --cyan: #22d3ee;
+  --radius: 16px;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.68 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--blue-l); text-decoration: none; }
+a:hover { color: #93c5fd; }
+.bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 18% 0%, rgba(59, 130, 246, 0.16), transparent 65%),
+    radial-gradient(50% 45% at 88% 12%, rgba(168, 85, 247, 0.13), transparent 65%);
+}
+.nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(7, 10, 18, 0.78);
+  border-bottom: 1px solid var(--border);
+}
+nav.nav {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--fg);
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2563eb, #9333ea);
+}
+.brand-tag {
+  font: 600 10px/1 var(--mono);
+  padding: 3px 6px;
+  border-radius: 999px;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+}
+.nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav-links a {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: 9px;
+  transition: color 0.15s, background 0.15s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--fg); background: rgba(148, 163, 184, 0.1); }
+.nav-actions { display: flex; gap: 8px; }
+.nav-btn {
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+}
+.nav-btn.primary {
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  border-color: rgba(129, 140, 248, 0.5);
+}
+.container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+section { padding: 40px 0; }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 11.5px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--blue-l);
+  margin-bottom: 10px;
+}
+h1 {
+  margin: 0 0 14px;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.grad {
+  background: linear-gradient(120deg, #ffffff 15%, #60a5fa 55%, #c084fc 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lead { margin: 0; color: var(--muted); font-size: 15.5px; max-width: 70ch; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.pill {
+  font: 500 12px/1 var(--mono);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #7dd3fc;
+}
+.pill.ok {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: var(--emerald-l);
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+}
+.card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.card p, .card li { color: var(--muted); font-size: 13.8px; margin: 0; }
+.card ul, .card ol { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+code {
+  font: 12.5px var(--mono);
+  background: rgba(255, 255, 255, 0.07);
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #e2e8f0;
+}
+pre {
+  margin: 14px 0 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(6, 9, 16, 0.9);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  font: 13px/1.6 var(--mono);
+  color: #cbd5e1;
+}
+.step-num {
+  font: 700 11.5px/1 var(--mono);
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  font-size: 13.8px;
+}
+th, td {
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  font: 600 12px/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--blue-l);
+  background: rgba(15, 23, 42, 0.7);
+}
+td { color: var(--muted); }
+td strong { color: var(--fg); }
+tr:last-child td { border-bottom: 0; }
+footer {
+  margin-top: 40px;
+  border-top: 1px solid var(--border);
+  padding: 28px 0 40px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.foot-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.foot-links a { color: var(--muted); }
+@media (max-width: 860px) {
+  .grid-3, .grid-2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<div class="nav-wrap">
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="../">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/>
+        </svg>
+      </span>
+      <span>nx2ohos</span>
+      <span class="brand-tag">OHOS ARM64</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="../">首页</a>
+      <a href="../#guide">使用指南</a>
+      <a href="../list/">兼容列表</a>
+      <a href="../gallery/">验证画廊</a>
+      <a class="active" href="./">金手指</a>
+      <a href="../team/">协作团队</a>
+    </div>
+
+    <div class="nav-actions">
+      <a class="nav-btn" href="https://github.com/hashiqi12138/nxohos" target="_blank" rel="noopener">GitHub</a>
+      <a class="nav-btn primary" href="https://github.com/hashiqi12138/nxohos/releases" target="_blank" rel="noopener">下载 HAP</a>
+    </div>
+  </nav>
+</div>
+
+<main class="container">
+  <section style="padding-top:52px">
+    <div class="eyebrow">Atmosphère Cheat VM · 原生金手指指南</div>
+    <h1><span class="grad">Atmosphère 金手指</span><br>数据段 + 代码段原生热加载</h1>
+    <p class="lead">
+      自 <b>v0.8.3</b> 起，nx2ohos 在鸿蒙宿主中原生启用了与上游一致的 Atmosphère dmnt Cheat VM（<code>hle_cheats.c</code>），
+      支持标准 Switch 社区 <code>.txt</code> 金手指文件，<b>无需重新打包 <code>.nxpk</code>、无需重启游戏即可热导入并实时开关</b>。
+    </p>
+    <div class="pill-row">
+      <span class="pill ok">✓ 数据段 / 堆指针链写入</span>
+      <span class="pill ok">✓ 代码段 ASM 修改 (mprotect RWX)</span>
+      <span class="pill">游戏内 .txt 自动按 Build ID 命名</span>
+      <span class="pill">main.changed.tsv 重写指令保护</span>
+      <span class="pill">崩溃安全模式一键恢复</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Capabilities · 支持能力</div>
+    <h2 style="margin:0 0 8px;font-size:26px">原生兼容标准 Switch 社区金手指格式</h2>
+    <div class="grid-3">
+      <article class="card">
+        <h3>数据段 &amp; 堆内存写入</h3>
+        <p>基于 <code>process_vm_readv</code> / <code>process_vm_writev</code> 实现无信号安全读写，完整支持指针链（<code>580F...</code>）、血量/金币/体力/坐标锁定，未映射页自动跳过零崩溃。</p>
+      </article>
+      <article class="card">
+        <h3>代码段 ASM 指令修改</h3>
+        <p>在 OHOS 上通过 <code>/proc/self/mem</code> 或 <code>mprotect(RWX)</code> 保留执行位写入指令并刷新 <code>sys_icache_invalidate</code>，支持 60fps、无限跳、无限耐久、商店免费购等代码修改类金手指。</p>
+      </article>
+      <article class="card">
+        <h3>重写指令安全保护</h3>
+        <p>自动加载数据包中的 <code>main.changed.tsv</code>，拦截任何试图覆写静态重写器（<code>patch_nso.py</code>）已修改/搬移指令的金手指，防止破坏 HLE 系统调用与 TLS 站点。</p>
+      </article>
+      <article class="card">
+        <h3>按键条件 &amp; 多端输入联动</h3>
+        <p>支持 opcode <code>8</code> / <code>C4</code> 按键触发条件（如按住 B 起飞、按住 R 无敌），同时响应触控虚拟按键、外接蓝牙/USB 手柄与键盘输入。</p>
+      </article>
+      <article class="card">
+        <h3>分组 / Master / 配对 / 调数值</h3>
+        <p>完整解析 <code>[--SectionStart:--]</code> 分组、<code>{Master}</code> 常驻主码、<code>X - on</code> / <code>X - off</code> 还原配对及可编辑数值项，并按 Build ID 持久化开关状态。</p>
+      </article>
+      <article class="card">
+        <h3>崩溃安全模式 (Safe Mode)</h3>
+        <p>开启金手指期间若游戏非正常退出，下次启动自动进入安全模式并暂停全部金手指；打开面板点击「恢复启用」即可恢复上次开关状态。</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">How To Use · 三步上手</div>
+    <h2 style="margin:0 0 8px;font-size:26px">如何导入与启用金手指</h2>
+    <div class="grid-3">
+      <article class="card">
+        <div class="step-num">STEP 01 · 获取 .txt 文件</div>
+        <h3>确认游戏 Build ID</h3>
+        <p>进入游戏后点击顶部「菜单」→「金手指管理」，标题下方会直接显示当前运行的 16 位 <b>Build ID</b>（如 <code>B424BE150A8E7D78</code>），下载对应版本的 Atmosphère <code>.txt</code> 文件传到手机即可。</p>
+      </article>
+      <article class="card">
+        <div class="step-num">STEP 02 · 一键热导入</div>
+        <h3>游戏内或详情页导入</h3>
+        <ul>
+          <li><b>游戏内（推荐）</b>：点击金手指面板顶部「+ 导入 .txt」，任意文件名都会自动按当前 Build ID 保存并立刻热重载生效。</li>
+          <li><b>启动前</b>：在游戏库点击卡片打开「游戏详情」，右侧「金手指」卡片直接预导入 <code>&lt;BUILD_ID&gt;.txt</code>。</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="step-num">STEP 03 · 实时开关</div>
+        <h3>随时开关与搜索过滤</h3>
+        <p>支持顶部「总开关」、逐条开关、关键词搜索与「重新加载」。状态会自动保存到 <code>&lt;BUILD_ID&gt;.enabled</code>，下次启动自动恢复。</p>
+      </article>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>标准 Atmosphère .txt 示例（已真机实测）</h3>
+        <p>以 <i>Super Mario Odyssey</i>（<code>0100000000010000</code> · Build <code>B424BE150A8E7D78</code>）为例，三条代码段 ASM 修改金手指均在 HUAWEI Pura 70 Pro+ 上实测通过：</p>
+<pre>[无限跳 / 登月跳 (按住 B 起飞)]
+040B0000 00665B64 1E202840
+80000002
+040B0000 00665B64 1E269000
+20000000
+
+[无限帽跳 (Infinite Cap Dives)]
+04000000 003AD66C D503201F
+
+[商店免费购 (Free Shopping)]
+040B0000 001E4ED4 52800020</pre>
+      </div>
+      <div class="card">
+        <h3>外接手柄管理联动</h3>
+        <p>按住类金手指（如按住 B 登月跳）搭配实体手柄体验更佳。在 <b>设置 → 控制与显示 → 手柄管理</b> 中可进行完整配置：</p>
+        <ul>
+          <li><b>多手柄槽位</b>：热插拔识别并分配 P1–P4 或禁用；</li>
+          <li><b>键位预设</b>：一键切换任天堂标准（A 右 / B 下）与 Xbox 互换（A↔B、X↔Y）；</li>
+          <li><b>自定义改键</b>：支持 16 个 Switch 键 + 快捷菜单键自由录制重映射；</li>
+          <li><b>灵敏度调校</b>：物理摇杆死区、ZL/ZR 扳机阈值、四轴反转及双摇杆实时测试台；</li>
+          <li><b>游戏内快捷切换</b>：快捷菜单新增「外接手柄」卡片，支持即时切换布局与触控淡出/隐藏。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Troubleshooting · 常见问题</div>
+    <h2 style="margin:0 0 8px;font-size:26px">诊断提示与排查</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:34%">界面提示 / 现象</th>
+          <th>原因与解决方法</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>当前版本尚无可用金手指</strong><br>（或提示存在其他版本文件）</td>
+          <td>Atmosphère 金手指严格绑定主程序 NSO 的 16 位 Build ID。请在游戏内金手指面板查看真实 Build ID，再导入对应版本的文件；使用游戏内「+ 导入 .txt」会自动重命名为当前 Build ID。</td>
+        </tr>
+        <tr>
+          <td><code>(no effect: N accesses out of mapped memory)</code></td>
+          <td>指针链当前指向未映射内存。在标题/读档界面属于正常现象（进关卡后会自动消失）；若进关卡后仍持续增长，说明该金手指偏移与当前游戏版本不匹配。</td>
+        </tr>
+        <tr>
+          <td><strong>不可用</strong> · <code>(off: writes main+0x..., which the rewriter changed)</code></td>
+          <td>该金手指试图修改静态重写器改写过的指令，宿主已自动禁用以防崩溃，请换用数据段指针链版本或其他条目。</td>
+        </tr>
+        <tr>
+          <td><strong>黄色安全模式横幅</strong></td>
+          <td>上次开启金手指期间进程非正常退出，本次默认全部暂停。点击横幅右侧「恢复启用」即可恢复上次开关状态。</td>
+        </tr>
+        <tr>
+          <td>触控长按虚拟按键进入编辑模式</td>
+          <td>虚拟按键静止长按 800 ms 会触发位置编辑。使用「按住触发」类金手指时建议连点、微微滑动手指，或连接蓝牙/USB 实体手柄。</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot-row">
+      <div>
+        <strong style="color:var(--fg)">nx2ohos</strong> — Atmosphère Cheat VM &amp; Controller Management on HarmonyOS NEXT
+      </div>
+      <div class="foot-links">
+        <a href="../">首页</a>
+        <a href="../list/">兼容列表</a>
+        <a href="../gallery/">验证画廊</a>
+        <a href="./">金手指</a>
+        <a href="../team/">协作团队</a>
+        <a href="https://github.com/hashiqi12138/nxohos/blob/main/nx2ohos/docs/ohos/CHEATS.md" target="_blank" rel="noopener">Markdown 完整文档 ↗</a>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
