@@ -195,21 +195,21 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <p class="lede">
     这个项目把 Switch 游戏以原生方式移植到 HarmonyOS。列表区分两件事：
     <b>引擎有它的配置</b>，和<b>它真的在这台设备上跑起来过</b>——只有后者算 Verified，有画面、有帧率、有日志。
-    其余 781 个 profile 是「有配置但还没跑过」，不当作能运行。
+    其余 780 个 profile 是「有配置但还没跑过」，不当作能运行。
   </p>
 
   <div class="stats">
-    <div class="stat hi"><div class="k">已验证</div><div class="v">7</div></div>
+    <div class="stat hi"><div class="k">已验证</div><div class="v">8</div></div>
     <div class="stat"><div class="k">总条目</div><div class="v">788</div></div>
     <div class="stat s2stat"><div class="k">Switch 2</div><div class="v">81 <small>/ 2 已验证</small></div></div>
     <div class="stat"><div class="k">Switch 1</div><div class="v">707</div></div>
     <div class="stat hi"><div class="k">最高帧率</div><div class="v">62 <small>fps</small></div></div>
-    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-25 19:37</div></div>
+    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-25 21:28</div></div>
   </div>
 
   <div class="filters">
     <div class="field"><input id="q" type="search" placeholder="搜索游戏名或 Title ID" autocomplete="off"></div>
-    <button type="button" class="chip" data-fv="Verified">Verified<b>7</b></button><button type="button" class="chip" data-fv="Profile only">Profile only<b>781</b></button>
+    <button type="button" class="chip" data-fv="Verified">Verified<b>8</b></button><button type="button" class="chip" data-fv="Profile only">Profile only<b>780</b></button>
     <button type="button" class="chip cons-chip" data-fc="Switch 2">Switch 2<b>81</b></button>
     <button type="button" class="chip cons-chip" data-fc="Switch 1">Switch 1<b>707</b></button>
     <button class="reset" id="reset" type="button">清除筛选</button>
@@ -300,6 +300,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK nnSdk-4_4_0-Release (major 4, ARM32)</span><span class="kv"><b>链</b>20085/20085 SPIR-V</span><span class="kv"><b>AS</b>Switch 1 ARM32 (4 GiB guest window)</span><span class="kv"><b>深度</b>near=-w (GL default)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game (1920x1080 Docked; 720p Handheld via Settings opMode)</span><span class="kv"><b>笔记提及</b>Mac / iPhone</span></div>
     <p class="note">首款在 HarmonyOS NEXT 真机跑通的 32 位（ARM32 / SDK 4.4.0）Switch 商业大作（v1.7.1 / v589824）。核心突破：① PC 打包器修复 Windows 中文路径编译 arm32_xlate、内嵌 fontTools/nintendo_ext.ttf 按键字体与游戏封面 icon.jpg；② ArkTS 游戏库兼容识别 32 位 mods/main.tr.bin 并修复下载损坏包自动清理重试；③ C 宿主补齐 darwin_compat swsf HIPC 服务段、ARM32 SDK 4.4.0 ThreadType+0xf4 句柄与 dm_tsd 槽位、movie_avc_ohos 占位视频帧队列解除单人菜单预览卡死；④ 修复 gfx_vk_core 热点块 64 帧冷却导致的 700 ms 周期卡顿（恢复 1023 帧）与 nvnMemoryPoolFinalize/df_add 多线程竞态闪退。; 菜单与加载峰值 60 fps，3D 大奖赛 1920×1080 主机模式实机 16–22 fps（p50 63.1 ms，无 NaN/颜色空间异常，音频 0 underrun；切换掌机 720p 可进一步提帧）</p>
+  </td>
+</tr>
+<tr data-tier="Verified" data-cons="Switch 1" data-name="super mario bros. wonder" data-id="010015100B514000" data-plat="Mac iPhone iPad">
+  <td class="c-game">
+    <div class="gname">Super Mario Bros. Wonder</div>
+    <code class="gid">010015100B514000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Verified">Verified</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">60 fps · 17.3 ms<br><span class="sub">均 19.0 fps</span></td>
+  <td class="c-when">2026-12-25 21:28</td>
+  <td class="c-shot"><a class="thumb" href="../gallery/smbw/shot_ingame.jpeg" target="_blank" rel="noopener" title="Flower Kingdom 开场实机关卡（1920×1080 · 蓝奇诺比奥、闲聊花花、瀑布、前景虚化花丛与对话框完整渲染）"><img src="../gallery/smbw/shot_ingame.jpeg" alt="" loading="lazy"><span class="shot-n">2</span></a></td>
+  <td class="c-gal"><a class="gal" href="../gallery/#010015100B514000" target="_blank" rel="noopener">查看 <span class="gal-n">2</span> 张</a></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK nnSdk-16 (64-bit)</span><span class="kv"><b>链</b>12811/12811 SPIR-V</span><span class="kv"><b>AS</b>Switch 1 (heap + alias 64.00 GiB, g_reserve 66.125 GiB)</span><span class="kv"><b>深度</b>near=-w (GL default)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game (1920x1080 Docked; 720p Handheld via Settings opMode)</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span><span class="kv"><b>补丁</b>rewriter</span></div>
+    <p class="note">Switch 1 实机一次跑通（v0 / 1.0.0，从注册配置 v327680 派生打包，4m24s 输出 4.04 GB SMBWMobile.nxpk，12,811/12,811 着色器全量翻译）。零宿主代码改动直接通过通用 Runtime HAP (v0.8.2) 跑通启动 → 标题 → 存档/角色选择 → Flower Kingdom 开场可玩场景，显存占用极低（img_alloc 128 MB、0 驱逐、copied pools 0.58 MB/submission），音频 0 underrun。; 加载/过渡峰值 58–60 fps（17.3 ms），标题与角色选择界面 19–22 fps（p50 53.09 ms，GPU p50 25.68 ms），Flower Kingdom 开场实机关卡 1080p 主机模式 8–9 fps（零崩溃、零 [RED] 报错、音频 0 underrun）</p>
   </td>
 </tr>
 <tr data-tier="Verified" data-cons="Switch 1" data-name="super mario odyssey" data-id="0100000000010000" data-plat="Mac iPhone">
@@ -10604,22 +10620,6 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 subsdk1 sdk</span><span class="kv"><b>构建</b>v131072</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>4.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span><span class="kv"><b>补丁</b>rewriter</span></div>
     <p class="note"><span class="quote">The [profile](game.tsv) registers Switch update 1.0.2 (`v131072`) over the base NSP. The game uses NintendoWare Bezel Engine 1.48.0, Nintendo SDK 9.6.0 and NVN. It loads `main`, `subsdk0` (GLSLC), `subsdk1` (NintendoSDK_movie) and `sdk`.</span></p>
-  </td>
-</tr>
-<tr data-tier="Profile only" data-cons="Switch 1" data-name="super mario bros. wonder" data-id="010015100B514000" data-plat="Mac iPhone iPad">
-  <td class="c-game">
-    <div class="gname">Super Mario Bros. Wonder</div>
-    <code class="gid">010015100B514000</code>
-  </td>
-  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
-  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
-  <td class="c-fps">—</td>
-  <td class="c-when">—</td>
-  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">SM</span></td>
-  <td class="c-gal"><span class="gal-none">—</span></td>
-  <td class="c-notes">
-    <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span><span class="kv"><b>补丁</b>rewriter</span></div>
-    <p class="note"><span class="quote">Base game v0 (1.0.0, SDK 16.2.0), update 1.0.1 (v65536, SDK 16.2.0; short Mac crash regression only) and update 1.2.1 (v327680, a new `main` build on SDK 16.2.12); the profile records these builds and packs 1.2.1 by default. Nintendo EPD&#x27;s engine (sead, agl), </span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="super mario galaxy" data-id="010099C022B96000" data-plat="Mac iPhone">

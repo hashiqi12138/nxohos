@@ -10,6 +10,33 @@
   "generated": "2026-12-25",
   "entries": [
     {
+      "id": "smbw",
+      "title": "Super Mario Bros. Wonder",
+      "title_id": "010015100B514000",
+      "console": "Switch 1",
+      "status": "verified",
+      "verified_on": "2026-12-25 21:28",
+      "sdk": "NintendoSDK nnSdk-16 (64-bit)",
+      "modules": "main, sdk (1 program, 2 modules)",
+      "shader_chain": "12811/12811 SPIR-V",
+      "guest_as": "Switch 1 (heap + alias 64.00 GiB, g_reserve 66.125 GiB)",
+      "depth_mode": "near=-w (GL default)",
+      "present": "60 Hz, interval mode game (1920x1080 Docked; 720p Handheld via Settings opMode)",
+      "fps": {
+        "peak": 60,
+        "mean": 19.0,
+        "best_frame_ms": 17.3,
+        "samples": 300,
+        "note": "加载/过渡峰值 58–60 fps（17.3 ms），标题与角色选择界面 19–22 fps（p50 53.09 ms，GPU p50 25.68 ms），Flower Kingdom 开场实机关卡 1080p 主机模式 8–9 fps（零崩溃、零 [RED] 报错、音频 0 underrun）"
+      },
+      "shots": [
+        { "file": "shot_ingame.jpeg", "caption": "Flower Kingdom 开场实机关卡（1920×1080 · 蓝奇诺比奥、闲聊花花、瀑布、前景虚化花丛与对话框完整渲染）" },
+        { "file": "shot_title.jpeg", "caption": "标题界面（1920×1080 · 20 fps / 53.3 ms · 3D 角色动画与 L+R 按键图标字体清晰正常）" }
+      ],
+      "log": "",
+      "notes": "Switch 1 实机一次跑通（v0 / 1.0.0，从注册配置 v327680 派生打包，4m24s 输出 4.04 GB SMBWMobile.nxpk，12,811/12,811 着色器全量翻译）。零宿主代码改动直接通过通用 Runtime HAP (v0.8.2) 跑通启动 → 标题 → 存档/角色选择 → Flower Kingdom 开场可玩场景，显存占用极低（img_alloc 128 MB、0 驱逐、copied pools 0.58 MB/submission），音频 0 underrun。"
+    },
+    {
       "id": "mk8d",
       "title": "Mario Kart 8 Deluxe",
       "title_id": "0100152000022000",
