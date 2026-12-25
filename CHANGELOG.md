@@ -1,5 +1,35 @@
 # 更新日志 (Changelog)
 
+## v0.8.3 (2026-12-26)
+
+### 新特性
+- [ohos] add controller management and native Atmosphere Cheat VM (data + code writes)
+
+### 问题修复
+- [ci] install fonttools and pin PyQt5-Qt5==5.15.2 in studio-windows release job
+
+### 性能优化
+- [ohos/vk] subresource-accurate self-feedback check, ubo_word cache & QUAD_STRIP expansion
+
+### 文档与验证
+- [verify] add Super Mario Bros. Wonder (010015100B514000) hardware verification & gallery (8 verified)
+
+### 工程与维护
+- docs,sync: sync upstream 45c10a737 and add Atmosphere cheats guide
+- bump nxnative submodule (controller management + Atmosphere cheats)
+- ohos: disable input recording by default (lazy start from menu)
+- vk: profile-driven replay CPU/GPU optimizations + concurrent cov_note unit test
+- [ci] wire upstream pure-C gfx tests (t_hmap, t_tex_layout, t_yaz0) into host_c_tests
+- test,perf(ohos/vk): add offline Vulkan C unit tests & port self-sample/ubo_word/QUAD_STRIP opts
+- gfx/translator: fold constant-condition branches and prune unreachable blocks
+- host/movie: cap CPU video output port to 2 and keep last EOS PTS
+- gfx/tests: update t_global_memory for unified gmem_map and align fmul_fmz_d2 GPU test
+- ohos: disable input recording by default, lazily start on menu toggle
+- vk: eliminate texdump getenv hotpath, O(1) shader cov hash, Adreno-only lrz_touch
+- gfx/tex, nvn, vk, gl: multi-layer GPU deswizzle, VK dirty tracking/arena, and GL resource batching
+- host/hid: log SixAxis sensor handles, setup and states under DM_IMU_LOG
+- gfx/xlate: native half2 ops, FTZ/NaN elision, and raw STG vector coalescing
+
 ## v0.8.2 (2026-12-25)
 
 ### 问题修复
@@ -15,8 +45,10 @@
 - require clear switch defaults and raise AGENTS.md limit
 
 ### 工程与维护
+- [release] prepare v0.8.2
 - [sync] sync upstream 31ea80c62 (788 profiles), ARM32 MK8D verification & porter/host fixes
 - [sync] sync upstream 78b114e6d (774 profiles) and add SMO verification docs & gallery
+- [hap] update embedded changelog.json for v0.8.2
 - [ohos] refresh patches and DMSH_GMEM_RADIX_WORD after upstream sync (31ea80c62)
 - gfx/nvn, dmsh: specialize dm_sb_fits per binding and recognize backed virtual buffers
 - games/04006E001823C001: add Sonic Racing: CrossWorlds (Switch 2) profile
