@@ -88,11 +88,11 @@ def main(argv: list[str] | None = None) -> int:
         (inc / "host_test_shim.h").write_text(
             "#pragma once\n"
             "#include <stdint.h>\n"
+            "static inline int _NSGetExecutablePath(char *b, uint32_t *s) { (void)b; (void)s; return -1; }\n"
             "#ifdef _WIN32\n"
             "#include <string.h>\n"
             "#define strtok_r strtok_s\n"
             "static inline int getpagesize(void) { return 4096; }\n"
-            "static inline int _NSGetExecutablePath(char *b, uint32_t *s) { (void)b; (void)s; return -1; }\n"
             "#endif\n",
             encoding="utf-8",
         )
