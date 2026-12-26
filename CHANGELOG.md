@@ -1,11 +1,16 @@
 # 更新日志 (Changelog)
 
-## Unreleased (2026-12-26)
+## v0.8.5 (2026-12-26)
+
+### 新特性
+- [ohos] add OH_VideoDecoder H.264, Smash fixes, and sync upstream
 
 ### 文档与验证
 - [pages] add Atmosphère cheats & controller guide page (/cheats/)
 
 ### 工程与维护
+- [scripts] update test_load_game_module_real for upstream game.py
+- docs,feat: add SSBU verification, update gallery/README, and bump nxnative
 - host/mem: recount stale disk counts before stopping guest-file runs
 - host/hid: drop unused Joy-Con latches and hold Joy-Cons behind web pages (PR #4499)
 - host/save_sync: retire used cloud-save choice across execve and gate on conflicts
