@@ -9,8 +9,10 @@
 - [pages] add Atmosphère cheats & controller guide page (/cheats/)
 
 ### 工程与维护
+- [release] prepare v0.8.5
 - [scripts] update test_load_game_module_real for upstream game.py
 - docs,feat: add SSBU verification, update gallery/README, and bump nxnative
+- [hap] update embedded changelog.json for v0.8.5
 - host/mem: recount stale disk counts before stopping guest-file runs
 - host/hid: drop unused Joy-Con latches and hold Joy-Cons behind web pages (PR #4499)
 - host/save_sync: retire used cloud-save choice across execve and gate on conflicts
