@@ -7,8 +7,34 @@
     "resolution": "2844 x 1260",
     "hdc": "192.168.2.158:42213"
   },
-  "generated": "2026-12-25",
+  "generated": "2026-12-26",
   "entries": [
+    {
+      "id": "ssbu",
+      "title": "Super Smash Bros. Ultimate",
+      "title_id": "01006A800016E000",
+      "console": "Switch 1",
+      "status": "verified",
+      "verified_on": "2026-12-26 22:36",
+      "sdk": "NintendoSDK (64-bit, v9.0.2 / v1310720)",
+      "modules": "main, subsdk0, subsdk1, subsdk2, sdk (95 modules rewritten)",
+      "shader_chain": "32107/32107 SPIR-V",
+      "guest_as": "Switch 1 (heap + alias 64.00 GiB)",
+      "depth_mode": "near=-w (GL default)",
+      "present": "60 Hz, interval mode game (1920x1080 Docked)",
+      "fps": {
+        "peak": 60,
+        "mean": 34.0,
+        "best_frame_ms": 17.3,
+        "samples": 300,
+        "note": "开场动画 44 fps（峰值 60 fps / 17.3 ms，92,807 色彩、平均亮度 130.7、零 [RED] 报错），主菜单与选人 33–40 fps（峰值 59 fps），DONKEY KONG Vs. PIKACHU 实机对战 27–34 fps"
+      },
+      "shots": [
+        { "file": "shot_movie.jpeg", "caption": "开场动画实拍（44 fps · 23.3 ms · 角色模型与夜景城市完整渲染）" }
+      ],
+      "log": "",
+      "notes": "Switch 1 实机对战跑通（Update 9.0.2 / v1310720 + 76 DLC，16.69 GB SuperSmashBrosUltimate.nxpk，32,107 个着色器阶段全量翻译）。核心突破：① PackImport.ets 支持 >8 GiB GNU base-256 tar 解析，RemoteDownloads.ets 在导入失败时保留已校验缓存包支持重试；② 生成无 hint standard.ttf 修复 HarmonyOS_Sans.ttf 缺 U+25A1 导致的启动空指针崩溃；③ gfx_vk_shader.c 新增 spv_strip_viewport_layer 剥离 Maleoon 910 不支持的 shaderOutputViewportIndex 修复黑屏，gfx_vk_exec.c 实现 OP_SET_TEX_POOL/OP_SET_SAMP_POOL 多池基址重映射修复 UI 与角色贴图缺失；④ movie_avc_ohos.c 落地基于 HarmonyOS OH_VideoDecoder 的 H.264 视频解码后端。"
+    },
     {
       "id": "smbw",
       "title": "Super Mario Bros. Wonder",
@@ -167,6 +193,7 @@
         "note": "加载与标题转场峰值 53 fps（19.3 ms），初始台地大世界 1080p 稳态 6–7 fps（p50 154–164 ms，连续运行 2700+ 帧无崩溃）；修复前仅 1–2 fps"
       },
       "shots": [
+        { "file": "shot_plateau_v085.jpeg", "caption": "初始台地大世界最新实机复测（2026-12-26 · v0.8.5 · 8 fps · 时之神殿与草地远景渲染完整）" },
         { "file": "shot_plateau.jpeg", "caption": "初始台地大世界实机画面（1080p · 6–7 fps · 天空散射与悬崖黑块已全部修复）" }
       ],
       "log": "session.log",

@@ -15,7 +15,7 @@
 [![Platform](https://img.shields.io/badge/HarmonyOS_NEXT_%7C_OpenHarmony-ARM64-0A59F7?style=flat-square)](https://hashiqi12138.github.io/nxohos/)
 [![Dual Arch](https://img.shields.io/badge/Architecture-Switch_1_%2B_Switch_2_(Ounce)-7C3AED?style=flat-square)](https://hashiqi12138.github.io/nxohos/list/)
 [![Profiles](https://img.shields.io/badge/Game_Profiles-788_(707_S1_%2F_81_S2)-0D9488?style=flat-square)](https://hashiqi12138.github.io/nxohos/list/)
-[![Verified](https://img.shields.io/badge/Hardware_Verified-8_Games_(SMBW_%C2%B7_MK8D_%C2%B7_SMO_%C2%B7_OoT_S2_%C2%B7_TotK_%C2%B7_BotW_%C2%B7_Celeste_%C2%B7_Fast_Fusion)-16A34A?style=flat-square)](https://hashiqi12138.github.io/nxohos/gallery/)
+[![Verified](https://img.shields.io/badge/Hardware_Verified-9_Games_(SSBU_%C2%B7_SMBW_%C2%B7_MK8D_%C2%B7_SMO_%C2%B7_OoT_S2_%C2%B7_TotK_%C2%B7_BotW_%C2%B7_Celeste_%C2%B7_Fast_Fusion)-16A34A?style=flat-square)](https://hashiqi12138.github.io/nxohos/gallery/)
 [![Studio](https://img.shields.io/badge/PC_Studio-Windows_Portable_EXE-38BDF8?style=flat-square)](https://github.com/hashiqi12138/nxohos/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)](LICENSE)
 
@@ -54,9 +54,9 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 
 | 指标 | 当前实况 |
 |---|---|
-| **已收录游戏 Profile** | **788 款**（Switch 1：**707** 款 · Switch 2：**81** 款 · 真机认证：**8** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
+| **已收录游戏 Profile** | **790 款**（Switch 1：**709** 款 · Switch 2：**81** 款 · 真机认证：**9** 款）— [在线检索 ↗](https://hashiqi12138.github.io/nxohos/list/) |
 | **最新真机认证（Switch 2）** | **塞尔达传说：时之笛（Switch 2 独占重制）**（`0400486024DEC000`）— 标题与开场 AV1 过场 **17–23 fps**（峰值 **36 fps / 28.8 ms**）、3D 科奇里森林与大德库树完整出图（体积光雾、水面反射、萤火虫与字幕全部正常），连续运行 **19 分钟 / 6,377+ 帧**零崩溃、零 RSS 强杀（`VmRSS 4.13 GB`，拆分持久化 Bindless 描述符集将 CPU 描述符写入由 `708 ms` 压至 `77 ms`，`DM_RENDER_SCALE=0.5` 下 3D 实机 `1.5–2.5 fps`），见 [排查与交接经验文档](nx2ohos/docs/ohos/HANDOFF-2026-12-20-OoT-Switch2-Maleoon.md)；**Fast Fusion**（`040041E0212AE000`）— 峰值 **62 fps** · 最佳帧时 **16.6 ms** · 均帧 **34.8 fps**（赛道 120s 稳态 **9–12 fps** 无崩溃/无强杀） |
-| **最新真机认证（Switch 1）** | **超级马力欧兄弟 惊奇**（`010015100B514000`）— v0 一次打包零改代码直通 Flower Kingdom 实机关卡，加载峰值 **58–60 fps**、标题/角色界面 **19–22 fps（p50 53.1 ms）**、1080p 关卡实机 **8–9 fps**，音频 0 underrun，见 [惊奇真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-25-SMBW-Maleoon.md)；**马力欧赛车8 豪华版（首款 32 位 ARM32）**（`0100152000022000`）— v1.7.1（ARM32 / SDK 4.4.0）实机跑通单人大奖赛 3D 竞速，`1920×1080` 主机模式 **16–22 fps（p50 63.1 ms）**，见 [马车 8 真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-25-MK8D-Maleoon.md)；**超级马力欧 奥德赛**（`0100000000010000`）— 标题 **20–21 fps**、帽之国 `1600×900` **10–12 fps**，见 [奥德赛真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-24-SMO-Maleoon.md)；**塞尔达传说：王国之泪**（峰值 **61 fps** · 洞穴 **5–6 fps**）；**塞尔达传说：旷野之息**（峰值 **53 fps** · 台地 **6–7 fps**）；**Celeste（蔚蓝）**（峰值 **61 fps** · 第一章 **36 fps** 零闪烁） |
+| **最新真机认证（Switch 1）** | **任天堂明星大乱斗 特别版**（`01006A800016E000`）— v9.0.2 + 76 DLC（`16.69 GB` 大包 / `32,107` 着色器），开场动画 **44 fps**（峰值 **60 fps**）、主菜单 **33–40 fps**、DK vs 皮卡丘实机对战 **27–34 fps**，修复 >8 GiB tar 导入、`spv_strip_viewport_layer` 黑屏、多池贴图重映射并接入 `OH_VideoDecoder` H.264 后端，见 [大乱斗真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-26-SSBU-Maleoon.md)；**超级马力欧兄弟 惊奇**（`010015100B514000`）— v0 一次打包零改代码直通 Flower Kingdom 实机关卡，加载峰值 **58–60 fps**、标题/角色界面 **19–22 fps（p50 53.1 ms）**、1080p 关卡实机 **8–9 fps**，音频 0 underrun，见 [惊奇真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-25-SMBW-Maleoon.md)；**马力欧赛车8 豪华版（首款 32 位 ARM32）**（`0100152000022000`）— v1.7.1（ARM32 / SDK 4.4.0）实机跑通单人大奖赛 3D 竞速，`1920×1080` 主机模式 **16–22 fps（p50 63.1 ms）**，见 [马车 8 真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-25-MK8D-Maleoon.md)；**超级马力欧 奥德赛**（`0100000000010000`）— 标题 **20–21 fps**、帽之国 `1600×900` **10–12 fps**，见 [奥德赛真机验证报告](nx2ohos/docs/ohos/VERIFY-2026-12-24-SMO-Maleoon.md)；**塞尔达传说：王国之泪**（峰值 **61 fps** · 洞穴 **5–6 fps**）；**塞尔达传说：旷野之息**（峰值 **53 fps** · 台地 **8 fps**）；**Celeste（蔚蓝）**（峰值 **61 fps** · 第一章 **36 fps** 零闪烁） |
 | **早期真机基线（Switch 1）** | **塞尔达传说：旷野之息**（`01007EF00011E000`）— 早期 Shrine 室内实机出图 **11 fps / 104.7 ms**，见 [G1.6 验证记录](ohos-port/docs/verify/G1.6-BOTW.md) |
 | **测试硬件平台** | **HUAWEI Pura 70 Pro+**（Kirin 9010 / Maleoon 910 GPU / HarmonyOS 7.0.0.111 / API 26） |
 | **通用宿主 HAP 体积** | 约 **3–5 MB**（一个 HAP 跑所有游戏，游戏参数由 `.nxpk` 中的 `profile.tsv` 运行时加载） |
@@ -65,6 +65,28 @@ Nintendo Switch 与 Switch 2 的可执行程序本身就是 **ARM64 原生指令
 ### 真机实拍画面
 
 <table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://hashiqi12138.github.io/nxohos/gallery/#01006A800016E000">
+        <img src="docs/gallery/ssbu/shot_movie.jpeg" alt="任天堂明星大乱斗 特别版 · 鸿蒙真机实拍" />
+      </a>
+      <p align="center">
+        <strong>任天堂明星大乱斗 特别版（Switch 1 实机认证）</strong><br />
+        <code>16.69 GB</code> 大包 · 开场动画 <code>44 fps</code> · 对战实机 <code>27–34 fps</code> · <code>OH_VideoDecoder</code> H.264<br />
+        <a href="https://hashiqi12138.github.io/nxohos/gallery/#01006A800016E000">查看高清实拍 ↗</a> · <a href="nx2ohos/docs/ohos/VERIFY-2026-12-26-SSBU-Maleoon.md">验证报告 ↗</a>
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://hashiqi12138.github.io/nxohos/gallery/#01007EF00011E000">
+        <img src="docs/gallery/botw/shot_plateau_v085.jpeg" alt="塞尔达传说：旷野之息 · 初始台地最新鸿蒙真机实拍" />
+      </a>
+      <p align="center">
+        <strong>塞尔达传说：旷野之息（Switch 1 最新复测）</strong><br />
+        初始台地实机 <code>8 fps</code> · 时之神殿与草地远景渲染完整 · <code>v0.8.5</code><br />
+        <a href="https://hashiqi12138.github.io/nxohos/gallery/#01007EF00011E000">查看高清实拍与原始日志 ↗</a> · <a href="nx2ohos/BOTW鸿蒙性能优化经验.md">性能优化复盘 ↗</a>
+      </p>
+    </td>
+  </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://hashiqi12138.github.io/nxohos/gallery/#010015100B514000">
@@ -323,6 +345,7 @@ nxohos/
 | **Top-5 真机验证与 3D 图形攻关** | 完成 **5 款真机认证**（*时之笛 S2*、*王国之泪*、*旷野之息*、*Celeste*、*Fast Fusion*）；补齐 `DM_GAME_RENDER_COND`、Vulkan `bank 25/27`、`tex_dirty_upload`、`read_texels_storage`、`tex_init_fill` 与实体手柄接入 | ✅ 已完成（5/5） |
 | **v0.8.0 桌面工作台 & 自动发现联动** | 独立免安装 `nx2ohos-Studio.exe`（Fluent Design 游戏库 + 实时打包进度 + `--nxpk-only`）、UDP `28898` 同 Wi-Fi 自动发现无线分发、双端首启 3 步新手引导与 `STUDIO_GUIDE.md` | ✅ 已发布 |
 | **v0.8.3 手柄管理 & 原生金手指** | 专属「手柄管理」页（P1–P4 多手柄槽位、Nintendo/Xbox 互换、自定义改键、死区/扳机/轴反转、双摇杆实时测试台）与原生 Atmosphère Cheat VM（数据段+代码段 `mprotect(RWX)` 写入、游戏内外 `.txt` 热导入与安全模式） | ✅ 已发布 |
+| **v0.8.5 大乱斗实机、OH_VideoDecoder 与上游同步** | 跑通《任天堂明星大乱斗 特别版》（16.69 GB 大包导入、`spv_strip_viewport_layer`、多池描述符重映射）、接入 HarmonyOS `OH_VideoDecoder` H.264 后端、合并上游 46 个提交（通用 `game_profile` 运行时、锁竞争短自旋）并移植 4 项 Vulkan 图形改进 | ✅ 已发布 |
 | **P2.3–P2.7** | 存档导入/导出体验完善、蓝牙/USB 实体手柄与自动化回归路由覆盖（已含 BotW / TotK / Celeste / Fast Fusion） | ⏳ 进行中 |
 | **P3** | 60 fps 推进、Vulkan 管线缓存持久化、超分（NDSR / FSR）、过场视频解码 | ⬜ 规划中 |
 

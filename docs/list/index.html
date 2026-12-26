@@ -195,22 +195,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <p class="lede">
     这个项目把 Switch 游戏以原生方式移植到 HarmonyOS。列表区分两件事：
     <b>引擎有它的配置</b>，和<b>它真的在这台设备上跑起来过</b>——只有后者算 Verified，有画面、有帧率、有日志。
-    其余 780 个 profile 是「有配置但还没跑过」，不当作能运行。
+    其余 781 个 profile 是「有配置但还没跑过」，不当作能运行。
   </p>
 
   <div class="stats">
-    <div class="stat hi"><div class="k">已验证</div><div class="v">8</div></div>
-    <div class="stat"><div class="k">总条目</div><div class="v">788</div></div>
-    <div class="stat s2stat"><div class="k">Switch 2</div><div class="v">81 <small>/ 2 已验证</small></div></div>
+    <div class="stat hi"><div class="k">已验证</div><div class="v">9</div></div>
+    <div class="stat"><div class="k">总条目</div><div class="v">790</div></div>
+    <div class="stat s2stat"><div class="k">Switch 2</div><div class="v">83 <small>/ 2 已验证</small></div></div>
     <div class="stat"><div class="k">Switch 1</div><div class="v">707</div></div>
     <div class="stat hi"><div class="k">最高帧率</div><div class="v">62 <small>fps</small></div></div>
-    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-25 21:28</div></div>
+    <div class="stat"><div class="k">最近验证</div><div class="v" style="font-size:14px;font-weight:600;padding-top:4px">2026-12-26 22:36</div></div>
   </div>
 
   <div class="filters">
     <div class="field"><input id="q" type="search" placeholder="搜索游戏名或 Title ID" autocomplete="off"></div>
-    <button type="button" class="chip" data-fv="Verified">Verified<b>8</b></button><button type="button" class="chip" data-fv="Profile only">Profile only<b>780</b></button>
-    <button type="button" class="chip cons-chip" data-fc="Switch 2">Switch 2<b>81</b></button>
+    <button type="button" class="chip" data-fv="Verified">Verified<b>9</b></button><button type="button" class="chip" data-fv="Profile only">Profile only<b>781</b></button>
+    <button type="button" class="chip cons-chip" data-fc="Switch 2">Switch 2<b>83</b></button>
     <button type="button" class="chip cons-chip" data-fc="Switch 1">Switch 1<b>707</b></button>
     <button class="reset" id="reset" type="button">清除筛选</button>
     <span class="count" id="count"></span>
@@ -334,6 +334,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note">Switch 1 实机 3D 场景验证（v1.3.0 / v262144，从 1.4.1 注册配置派生打包）。核心突破：① 兼容移除上游 nsp.refine_after_rewrite 后的派生/临时 profile 打包流程；② 新增鸿蒙默认共享字体回退（/system/fonts/HarmonyOS_Sans.ttf）修复启动报 cannot open the standard shared font 阻塞；③ 定位并修复 Maleoon 910 在 RGBA16F loadOp=CLEAR 时忽略非零 alpha 导致帽之国半分辨率体积雾透射率归零、合成后全黑/发蓝与白斑的问题（改为 vkCmdClearColorImage）；④ 落地跨帧持久 Descriptor Set 缓存、256 槽位 O(1) g_smemo、持久去重 drv_shared 缓冲与 24 MB 按 slot 分区的 vk_ubd_shadow 全局持久环形缓冲，帽之国单帧耗时由 134–145 ms 压至 108.6–118.4 ms（+25%~30%），同时在设置页提供掌机 720p / 主机 900p+ / 默认配置切换开关。; 加载切换峰值 60 fps（16.7 ms），标题界面 20–21 fps（50.8–52.8 ms），帽之国 1600×900 主机模式实机 10–12 fps（94.7–118.4 ms，经持久 Descriptor Set 缓存与 vk_ubd_shadow 环形缓冲优化后单帧净降 ~25–35 ms，零崩溃）</p>
   </td>
 </tr>
+<tr data-tier="Verified" data-cons="Switch 1" data-name="super smash bros. ultimate" data-id="01006A800016E000" data-plat="Mac iPhone iPad">
+  <td class="c-game">
+    <div class="gname">Super Smash Bros. Ultimate</div>
+    <code class="gid">01006A800016E000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Verified">Verified</span></td>
+  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
+  <td class="c-fps">60 fps · 17.3 ms<br><span class="sub">均 34.0 fps</span></td>
+  <td class="c-when">2026-12-26 22:36</td>
+  <td class="c-shot"><a class="thumb" href="../gallery/ssbu/shot_movie.jpeg" target="_blank" rel="noopener" title="开场动画实拍（44 fps · 23.3 ms · 角色模型与夜景城市完整渲染）"><img src="../gallery/ssbu/shot_movie.jpeg" alt="" loading="lazy"></a></td>
+  <td class="c-gal"><a class="gal" href="../gallery/#01006A800016E000" target="_blank" rel="noopener">查看 <span class="gal-n">1</span> 张</a></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK (64-bit, v9.0.2 / v1310720)</span><span class="kv"><b>链</b>32107/32107 SPIR-V</span><span class="kv"><b>AS</b>Switch 1 (heap + alias 64.00 GiB)</span><span class="kv"><b>深度</b>near=-w (GL default)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game (1920x1080 Docked)</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span><span class="kv"><b>补丁</b>rewriter</span></div>
+    <p class="note">Switch 1 实机对战跑通（Update 9.0.2 / v1310720 + 76 DLC，16.69 GB SuperSmashBrosUltimate.nxpk，32,107 个着色器阶段全量翻译）。核心突破：① PackImport.ets 支持 &gt;8 GiB GNU base-256 tar 解析，RemoteDownloads.ets 在导入失败时保留已校验缓存包支持重试；② 生成无 hint standard.ttf 修复 HarmonyOS_Sans.ttf 缺 U+25A1 导致的启动空指针崩溃；③ gfx_vk_shader.c 新增 spv_strip_viewport_layer 剥离 Maleoon 910 不支持的 shaderOutputViewportIndex 修复黑屏，gfx_vk_exec.c 实现 OP_SET_TEX_POOL/OP_SET_SAMP_POOL 多池基址重映射修复 UI 与角色贴图缺失；④ movie_avc_ohos.c 落地基于 HarmonyOS OH_VideoDecoder 的 H.264 视频解码后端。; 开场动画 44 fps（峰值 60 fps / 17.3 ms，92,807 色彩、平均亮度 130.7、零 [RED] 报错），主菜单与选人 33–40 fps（峰值 59 fps），DONKEY KONG Vs. PIKACHU 实机对战 27–34 fps</p>
+  </td>
+</tr>
 <tr data-tier="Verified" data-cons="Switch 1" data-name="the legend of zelda: breath of the wild" data-id="01007EF00011E000" data-plat="Mac iPhone iPad">
   <td class="c-game">
     <div class="gname">The Legend of Zelda: Breath of the Wild</div>
@@ -343,8 +359,8 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-cons"><span class="cons s1">Switch 1</span></td>
   <td class="c-fps">53 fps · 19.3 ms<br><span class="sub">均 11.4 fps</span></td>
   <td class="c-when">2026-12-10 23:23</td>
-  <td class="c-shot"><a class="thumb" href="../gallery/botw/shot_plateau.jpeg" target="_blank" rel="noopener" title="初始台地大世界实机画面（1080p · 6–7 fps · 天空散射与悬崖黑块已全部修复）"><img src="../gallery/botw/shot_plateau.jpeg" alt="" loading="lazy"></a></td>
-  <td class="c-gal"><a class="gal" href="../gallery/#01007EF00011E000" target="_blank" rel="noopener">查看 <span class="gal-n">1</span> 张</a></td>
+  <td class="c-shot"><a class="thumb" href="../gallery/botw/shot_plateau_v085.jpeg" target="_blank" rel="noopener" title="初始台地大世界最新实机复测（2026-12-26 · v0.8.5 · 8 fps · 时之神殿与草地远景渲染完整）"><img src="../gallery/botw/shot_plateau_v085.jpeg" alt="" loading="lazy"><span class="shot-n">2</span></a></td>
+  <td class="c-gal"><a class="gal" href="../gallery/#01007EF00011E000" target="_blank" rel="noopener">查看 <span class="gal-n">2</span> 张</a></td>
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>SDK</b>NintendoSDK nnSdk-20_5_22-Release (major 20)</span><span class="kv"><b>链</b>d593a9e54a01</span><span class="kv"><b>AS</b>0x5df9801000 +0x1160000000 (heap 3.25 GiB + alias 64.00 GiB)</span><span class="kv"><b>深度</b>near=-w (GL default)</span><span class="kv"><b>呈现</b>60 Hz, interval mode game (1920x1080)</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span><span class="kv"><b>补丁</b>rewriter</span></div>
     <p class="note">Switch 1 实机大世界验证（标题→加载存档→初始台地室外场景，含存档原子提交与完整 1080p 渲染）。2026-12-10 连续修复三项核心问题：① 纹理预算提升至 2048 MB + 按区间 copy-back 与 64 KB 热块池同步，初始台地由 1–2 fps 提升至 6–7+ fps（加载界面由 2 fps 提升至 21–53 fps）；② Vulkan 后端补齐 3D 纹理初始化上传（tex_init_fill），修复 sky.skybin 256×32×16 大气散射查表缺失导致天空发灰偏绿的问题；③ 在 Maleoon GPU 默认启用 DM_VK_SKIP_COARSE_ZPRE，跳过粗糙地形大偏移深度预通（slopeFactor &gt;= 16），彻底消除悬崖底部纯黑三角块、林克脚下黑条与草地黑斑。; 加载与标题转场峰值 53 fps（19.3 ms），初始台地大世界 1080p 稳态 6–7 fps（p50 154–164 ms，连续运行 2700+ 帧无崩溃）；修复前仅 1–2 fps</p>
@@ -556,6 +572,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>13.38 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
     <p class="note"><span class="quote">The supplied base package (`v0`, display version 1.8b.4f9d) contains both Data and Patch bundles. It uses Frostbite 2024.1.2 and Nintendo SDK 20.5.8. The host loads `main` and `sdk` and collects `Engine.Render.Core2.PlatformNvn2.nro` from the RomFS. The [origi</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 2" data-name="ea sports fc 27" data-id="0400CE0025D42000" data-plat="Mac">
+  <td class="c-game">
+    <div class="gname">EA SPORTS FC 27</div>
+    <code class="gid">0400CE0025D42000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s2">Switch 2</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">ES</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>13.38 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">Switch 2 base package (`v0`, display version `1.8f.d0b6`) of *EA SPORTS FC 27* (the [original Switch release](../0100C49025D3E000/README.md) has its own title ID and NVN renderer). **Frostbite 2025.1.2** (`Info_Sprout_retail.BuildSettings`, `Data/Sprout` and `</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 2" data-name="efootball kick-off!" data-id="0400984020BE8000" data-plat="Mac">
@@ -1516,6 +1548,22 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-notes">
     <div class="kvs"><span class="kv"><b>模块</b>main sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>40.62 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
     <p class="note"><span class="quote">The supplied NUP contains one base package (content version 196608). The game shows 5.01 in its main menu and uses SDK 22.2.0, NVN2, REDengine 3 and Wwise. The profile records the `main` and `sdk` build IDs. At runtime the game also loads `REDGalaxy64.nro`.</span></p>
+  </td>
+</tr>
+<tr data-tier="Profile only" data-cons="Switch 2" data-name="wo long fallen dynasty complete edition" data-id="04009360204A8000" data-plat="Mac iPhone iPad">
+  <td class="c-game">
+    <div class="gname">Wo Long Fallen Dynasty Complete Edition</div>
+    <code class="gid">04009360204A8000</code>
+  </td>
+  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
+  <td class="c-cons"><span class="cons s2">Switch 2</span></td>
+  <td class="c-fps">—</td>
+  <td class="c-when">—</td>
+  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">WL</span></td>
+  <td class="c-gal"><span class="gal-none">—</span></td>
+  <td class="c-notes">
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v0</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>9.75 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span></div>
+    <p class="note"><span class="quote">A Switch 2 game: base `1.0.1` (`v0`; title screen displays `Version 1.305`), SDK `21.4.2` built for the Switch 2 (`Ounce`), NVN2. Koei Tecmo / Team Ninja&#x27;s Katana Engine / KTGL with `NintendoSDK_movie` MP4 cutscenes and `NPLN`. Modules `main`, `subsdk0` (`Nint</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 2" data-name="xenoblade chronicles 2 – nintendo switch 2 edition" data-id="0400E95004038001" data-plat="Mac iPhone iPad">
@@ -10798,22 +10846,6 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note"><span class="quote">Update 1.4.1 (v720896) over the base game, SDK 18.3.5. Unity 2022.3.44f1 IL2CPP with CRIWARE on NVN. Modules `main`, `subsdk0` (the SDK&#x27;s movie library) and `sdk`. Plays on the Mac: the first-run screens, the title and its attract battles, a new game, the firs</span></p>
   </td>
 </tr>
-<tr data-tier="Profile only" data-cons="Switch 1" data-name="super smash bros. ultimate" data-id="01006A800016E000" data-plat="Mac iPhone iPad">
-  <td class="c-game">
-    <div class="gname">Super Smash Bros. Ultimate</div>
-    <code class="gid">01006A800016E000</code>
-  </td>
-  <td class="c-tier"><span class="pill t-Profile-only">Profile only</span></td>
-  <td class="c-cons"><span class="cons s1">Switch 1</span></td>
-  <td class="c-fps">—</td>
-  <td class="c-when">—</td>
-  <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">SS</span></td>
-  <td class="c-gal"><span class="gal-none">—</span></td>
-  <td class="c-notes">
-    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v2031616</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac / iPhone / iPad</span><span class="kv"><b>补丁</b>rewriter</span></div>
-    <p class="note"><span class="quote">Update 13.0.5 (`v2031616`) over the base game, with its 99 DLC licences; SDK 8.2.1. Bandai Namco / Sora&#x27;s engine (namespaces `app`, `lib`, `phx`, `nu`) on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`, the same `sdk` and movie builds as Catherin</span></p>
-  </td>
-</tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="tactics ogre: reborn" data-id="0100E12013C1A000" data-plat="Mac">
   <td class="c-game">
     <div class="gname">Tactics Ogre: Reborn</div>
@@ -12094,7 +12126,7 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
     <p class="note"><span class="quote">Update 1.2.0 (v262144), SDK 14.3.0 (`nnSdk-14_3_0`). Unepic Fran&#x27;s own engine (its source paths name `arcadix`): a top-down stealth action game, its pictures 2D sprites and tiles, its sound Ogg Vorbis (most of the RomFS&#x27;s 12,260 files).</span></p>
   </td>
 </tr>
-<tr data-tier="Profile only" data-cons="Switch 1" data-name="unpacking" data-id="0100701015846000" data-plat="">
+<tr data-tier="Profile only" data-cons="Switch 1" data-name="unpacking" data-id="0100701015846000" data-plat="Mac">
   <td class="c-game">
     <div class="gname">Unpacking</div>
     <code class="gid">0100701015846000</code>
@@ -12106,8 +12138,8 @@ footer code { font-family:var(--mono); color:#cbd5e1; }
   <td class="c-shot"><span class="tile" title="还没有人在这台机器上跑过">U</span></td>
   <td class="c-gal"><span class="gal-none">—</span></td>
   <td class="c-notes">
-    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v327680</span><span class="kv"><b>内存</b>5.00 GiB</span></div>
-    <p class="note"><span class="quote">Unpacking runs with Unity 2019.4.34f1 IL2CPP and Wwise on SDK 13.3.2, update 2.01 (`v327680`). The porter survey and provisional profile were checked by hand on 2026-10-26.</span></p>
+    <div class="kvs"><span class="kv"><b>模块</b>main subsdk0 sdk</span><span class="kv"><b>构建</b>v327680</span><span class="kv"><b>深度</b>zero</span><span class="kv"><b>内存</b>5.00 GiB</span><span class="kv"><b>笔记提及</b>Mac</span></div>
+    <p class="note"><span class="quote">Update 2.01 (`v327680`, patch title `0100701015846800`) over the base game. SDK 13.3.2, NVN API 55.15, Unity 2019.4.34f1 IL2CPP with Wwise audio on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`. Plays on the Mac at 60 fps through the intro mov</span></p>
   </td>
 </tr>
 <tr data-tier="Profile only" data-cons="Switch 1" data-name="unrailed 2: back on track" data-id="01006D00241E6000" data-plat="Mac">

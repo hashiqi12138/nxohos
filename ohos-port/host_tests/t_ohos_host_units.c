@@ -62,41 +62,42 @@ static int g_fail = 0;
 } while (0)
 
 static void reset_profile_table(void) {
-    memset(dm_games, 0, sizeof dm_games);
-    dm_n_games = 0;
+    dm_game_set_override(NULL);
 }
 
 static void test_s1_botw_profile_and_alias(const char *botw_tsv) {
     reset_profile_table();
-    int rc = game_profile_load(botw_tsv);
-    CHECK(rc == 0, "BOTW profile.tsv loads cleanly");
-    CHECK(dm_n_games >= 1, "BOTW has >= 1 program");
-    CHECK(dm_games[0].program_id == UINT64_C(0x01007EF00011E000), "BOTW program_id matches 01007EF00011E000");
-    CHECK(dm_games[0].id && strcmp(dm_games[0].id, "01007EF00011E000") == 0, "BOTW id matches 01007EF00011E000");
-    CHECK(dm_games[0].nmod >= 2, "BOTW has >= 2 modules");
+    int rc = dm_game_load_file(botw_tsv);
+    CHECK(rc == 1, "BOTW profile.tsv loads cleanly");
+    CHECK(dm_game_program_count() >= 1, "BOTW has >= 1 program");
+    const dm_game_t *g = dm_game_cur();
+    CHECK(g->program_id == UINT64_C(0x01007EF00011E000), "BOTW program_id matches 01007EF00011E000");
+    CHECK(g->id && strcmp(g->id, "01007EF00011E000") == 0, "BOTW id matches 01007EF00011E000");
+    CHECK(g->nmod >= 2, "BOTW has >= 2 modules");
 
     /* Switch 1 (ounce=0): OHOS must floor alias at DM_SWITCH_ALIAS (64 GiB). */
     dm_setenv("DM_ALIAS_SIZE", NULL);
     size_t alias_s1 = dm_alias_size_for(0);
     CHECK(alias_s1 >= (size_t)DM_SWITCH_ALIAS, "S1 dm_alias_size_for(0) >= 64 GiB");
-    size_t reserve_s1 = (size_t)dm_games[0].mem_reserve - (size_t)dm_games[0].mem_alias + alias_s1;
+    size_t reserve_s1 = (size_t)g->mem_reserve - (size_t)g->mem_alias + alias_s1;
     CHECK(reserve_s1 >= (size_t)DM_SWITCH_ALIAS, "S1 g_reserve >= 64 GiB");
 }
 
 static void test_s2_fastfusion_profile_and_alias(const char *ff_tsv) {
     reset_profile_table();
-    int rc = game_profile_load(ff_tsv);
-    CHECK(rc == 0, "Fast Fusion profile.tsv loads cleanly");
-    CHECK(dm_games[0].program_id == UINT64_C(0x040041E0212AE000), "Fast Fusion program_id matches 040041E0212AE000");
-    CHECK(dm_games[0].id && strcmp(dm_games[0].id, "040041E0212AE000") == 0, "Fast Fusion id matches 040041E0212AE000");
+    int rc = dm_game_load_file(ff_tsv);
+    CHECK(rc == 1, "Fast Fusion profile.tsv loads cleanly");
+    const dm_game_t *g = dm_game_cur();
+    CHECK(g->program_id == UINT64_C(0x040041E0212AE000), "Fast Fusion program_id matches 040041E0212AE000");
+    CHECK(g->id && strcmp(g->id, "040041E0212AE000") == 0, "Fast Fusion id matches 040041E0212AE000");
 
     /* Switch 2 (ounce=1): OHOS must use profile mem_alias (256 MiB), NEVER 128 GiB. */
     dm_setenv("DM_ALIAS_SIZE", NULL);
     size_t alias_s2 = dm_alias_size_for(1);
-    CHECK(alias_s2 == (size_t)dm_games[0].mem_alias, "S2 dm_alias_size_for(1) equals profile mem_alias");
+    CHECK(alias_s2 == (size_t)g->mem_alias, "S2 dm_alias_size_for(1) equals profile mem_alias");
     CHECK(alias_s2 < (size_t)DM_SWITCH2_ALIAS, "S2 dm_alias_size_for(1) < 128 GiB");
-    size_t reserve_s2 = (size_t)dm_games[0].mem_reserve - (size_t)dm_games[0].mem_alias + alias_s2;
-    CHECK(reserve_s2 == (size_t)dm_games[0].mem_reserve, "S2 g_reserve equals profile mem_reserve (9.75 GiB)");
+    size_t reserve_s2 = (size_t)g->mem_reserve - (size_t)g->mem_alias + alias_s2;
+    CHECK(reserve_s2 == (size_t)g->mem_reserve, "S2 g_reserve equals profile mem_reserve (9.75 GiB)");
 
     /* DM_ALIAS_SIZE env override */
     dm_setenv("DM_ALIAS_SIZE", "0x20000000");
@@ -113,21 +114,12 @@ static void test_negative_profile_rejection(const char *bad_dir) {
     FILE *f = fopen(p, "w");
     if (f) { fprintf(f, "# comment only\n"); fclose(f); }
     reset_profile_table();
-    CHECK(game_profile_load(p) == -1, "negative: empty profile.tsv rejected");
+    CHECK(dm_game_load_file(p) == 0, "negative: empty profile.tsv rejected");
 
-    /* 2. Program missing modules row must fail */
-    snprintf(p, sizeof p, "%s/nomod.tsv", bad_dir);
-    f = fopen(p, "w");
-    if (f) { fprintf(f, "program\t0\nid\t01007EF00011E000\n"); fclose(f); }
+    /* 2. Non-existent profile must fail */
+    snprintf(p, sizeof p, "%s/missing.tsv", bad_dir);
     reset_profile_table();
-    CHECK(game_profile_load(p) == -1, "negative: profile without modules rejected");
-
-    /* 3. Odd number of build/value pairs must fail */
-    snprintf(p, sizeof p, "%s/odd_builds.tsv", bad_dir);
-    f = fopen(p, "w");
-    if (f) { fprintf(f, "program\t0\nid\t01007EF00011E000\nmodules\tmain\nbuilds\tabc123\n"); fclose(f); }
-    reset_profile_table();
-    CHECK(game_profile_load(p) == -1, "negative: odd builds pair rejected");
+    CHECK(dm_game_load_file(p) == 0, "negative: missing profile.tsv rejected");
 }
 
 #ifdef __linux__

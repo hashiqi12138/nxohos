@@ -54,12 +54,8 @@ def main(argv: list[str] | None = None) -> int:
         inc = work / "inc"
         inc.mkdir()
 
-        # Generate runtime game_profile.h and two real game profile.tsv files (S1 BOTW + S2 Fast Fusion).
+        # Generate two real game profile.tsv files (S1 BOTW + S2 Fast Fusion).
         env = dict(os.environ, PYTHONUTF8="1")
-        subprocess.run(
-            [sys.executable, str(GAME_PY), "header", "-", str(inc / "game_profile.h"), "--runtime"],
-            check=True, env=env,
-        )
         botw_tsv = work / "botw_profile.tsv"
         ff_tsv = work / "ff_profile.tsv"
         subprocess.run([sys.executable, str(GAME_PY), "profile", "01007EF00011E000", str(botw_tsv)], check=True, env=env)
@@ -67,9 +63,12 @@ def main(argv: list[str] | None = None) -> int:
 
         # Copy the exact C sources and minimal headers into ASCII staging so -I / source paths stay ASCII.
         shutil.copy2(NESTED / "dm" / "host" / "dm.h", inc / "dm.h")
+        shutil.copy2(NESTED / "dm" / "host" / "game_profile.h", inc / "game_profile.h")
         shutil.copy2(NESTED / "dm" / "host" / "arm32.h", inc / "arm32.h")
         shutil.copy2(NESTED / "dm" / "compat" / "include" / "TargetConditionals.h", inc / "TargetConditionals.h")
-        shutil.copy2(NESTED / "dm" / "host" / "game_profile_rt.c", work / "game_profile_rt.c")
+        (inc / "mach-o").mkdir(exist_ok=True)
+        shutil.copy2(NESTED / "dm" / "compat" / "include" / "mach-o" / "dyld.h", inc / "mach-o" / "dyld.h")
+        shutil.copy2(NESTED / "dm" / "host" / "game_profile.c", work / "game_profile.c")
         shutil.copy2(NESTED / "dm" / "gfx" / "nvn" / "dmsh_abi.h", inc / "dmsh_abi.h")
         shutil.copy2(HERE / "t_ohos_host_units.c", work / "t_ohos_host_units.c")
         shutil.copy2(HERE / "t_ohos_vk_units.c", work / "t_ohos_vk_units.c")
@@ -88,8 +87,12 @@ def main(argv: list[str] | None = None) -> int:
             shutil.copy2(NESTED / "dm" / "gfx" / "tests" / name, gfx_tests / name)
         (inc / "host_test_shim.h").write_text(
             "#pragma once\n"
+            "#include <stdint.h>\n"
             "#ifdef _WIN32\n"
+            "#include <string.h>\n"
+            "#define strtok_r strtok_s\n"
             "static inline int getpagesize(void) { return 4096; }\n"
+            "static inline int _NSGetExecutablePath(char *b, uint32_t *s) { (void)b; (void)s; return -1; }\n"
             "#endif\n",
             encoding="utf-8",
         )
@@ -103,11 +106,10 @@ def main(argv: list[str] | None = None) -> int:
             *san,
             "-Iinc",
             "t_ohos_host_units.c",
-            "game_profile_rt.c",
+            "game_profile.c",
             "-o", exe_name,
+            "-lpthread",
         ]
-        if os.name != "nt":
-            cmd.append("-lpthread")
         r = subprocess.run(cmd, cwd=str(work), capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             print("host_c_tests: compile failed:\n" + (r.stderr or r.stdout), file=sys.stderr)

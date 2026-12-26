@@ -17,10 +17,12 @@ import tarfile
 import threading
 import time
 import json
+import webbrowser
 from pathlib import Path
 from typing import Any
 
-from porter import config, platform_ohos, toolchain
+from porter import __version__ as PORTER_VERSION
+from porter import config, platform_ohos, toolchain, updater
 from porter.paths import NXNATIVE, user_dir
 
 DEFAULT_SERVER_PORT = 28899
@@ -648,6 +650,8 @@ def _launch_fluent_gui() -> int:
             self.status_q: queue.Queue[tuple[str, bool]] = queue.Queue()
             self.connected_client: str = ""
             self.all_games: list[dict[str, Any]] = []
+            self.update_release: dict[str, Any] | None = None
+            self.update_checking: bool = False
 
             self._build_library_page()
             self._build_import_page()
@@ -668,6 +672,7 @@ def _launch_fluent_gui() -> int:
             QTimer.singleShot(200, self._refresh_library)
             QTimer.singleShot(360, lambda: self._start_server(silent=True))
             QTimer.singleShot(540, self._maybe_show_onboarding)
+            QTimer.singleShot(1200, lambda: self._check_updates_async(force=False))
 
         # ── Page 1: 我的游戏库 (Player-first Game Cover Grid) ──
         def _build_library_page(self) -> None:
@@ -695,6 +700,26 @@ def _launch_fluent_gui() -> int:
             )
             hdr.addWidget(self.phone_pill)
             v.addLayout(hdr)
+
+            # Non-blocking In-App Update Banner (hidden until a newer GitHub release is found)
+            self.update_banner = CardWidget()
+            self.update_banner.setStyleSheet(
+                "CardWidget { background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.38); border-radius: 10px; }"
+            )
+            ubl = QHBoxLayout(self.update_banner)
+            ubl.setContentsMargins(16, 10, 14, 10)
+            ubl.setSpacing(10)
+            self.update_banner_lbl = BodyLabel("发现新版本")
+            self.update_banner_lbl.setStyleSheet("color: #E0F2FE; font-weight: 600;")
+            ubl.addWidget(self.update_banner_lbl, 1)
+            b_upd_open = PrimaryPushButton(FIF.DOWNLOAD, "查看并下载")
+            b_upd_open.clicked.connect(self._show_update_dialog)
+            b_upd_hide = PushButton("忽略")
+            b_upd_hide.clicked.connect(self._dismiss_update_banner)
+            ubl.addWidget(b_upd_open)
+            ubl.addWidget(b_upd_hide)
+            self.update_banner.hide()
+            v.addWidget(self.update_banner)
 
             # Action & search toolbar
             bar = QHBoxLayout()
@@ -982,6 +1007,23 @@ def _launch_fluent_gui() -> int:
             hl.addWidget(b_doc)
             hl.addWidget(self.b_toggle_log)
             v.addWidget(c_help)
+
+            # About & In-App Update row
+            c_upd = CardWidget()
+            ul = QHBoxLayout(c_upd)
+            ul.setContentsMargins(18, 14, 18, 14)
+            ul.setSpacing(10)
+            uv = QVBoxLayout()
+            uv.setSpacing(2)
+            uv.addWidget(StrongBodyLabel(f"关于与更新 · nx2ohos Studio v{PORTER_VERSION}"))
+            self.update_status_lbl = CaptionLabel("支持自动检查 GitHub Releases 最新版本")
+            self.update_status_lbl.setTextColor(QColor("#94A3B8"), QColor("#94A3B8"))
+            uv.addWidget(self.update_status_lbl)
+            ul.addLayout(uv, 1)
+            self.b_check_update = PushButton(FIF.SYNC, "检查更新")
+            self.b_check_update.clicked.connect(lambda: self._check_updates_async(force=True))
+            ul.addWidget(self.b_check_update)
+            v.addWidget(c_upd)
 
             self.log_box = PlainTextEdit()
             self.log_box.setReadOnly(True)
@@ -1451,13 +1493,13 @@ def _launch_fluent_gui() -> int:
                             cip = m.group(2)
                             is_new = cip != self.connected_client
                             self.connected_client = cip
-                            self.phone_pill.setText(f"●  已连接鸿蒙设备 · {cip}")
+                            self.phone_pill.setText("●  已连接鸿蒙设备")
                             self.phone_pill.setStyleSheet(
                                 "background:rgba(52,211,153,0.16);color:#34D399;border:1px solid rgba(52,211,153,0.45);"
                                 "border-radius:14px;padding:6px 14px;font-size:12px;font-weight:600;"
                             )
                             if is_new:
-                                self._toast("鸿蒙设备已自动连接", f"来自 {cip}", "ok")
+                                self._toast("鸿蒙设备已自动连接", "现在可在手机「下载库」直接下载游戏", "ok")
             while not self.status_q.empty():
                 msg, busy = self.status_q.get_nowait()
                 self.pack_stage_lbl.setText(msg)
@@ -1600,6 +1642,90 @@ def _launch_fluent_gui() -> int:
             next_btn.clicked.connect(lambda: finish() if st["i"] >= 2 else (st.__setitem__("i", st["i"] + 1), render()))
             skip.clicked.connect(finish)
             render()
+            dlg.exec_()
+
+        def _check_updates_async(self, force: bool = False) -> None:
+            if self.update_checking:
+                return
+            self.update_checking = True
+            if force:
+                self.b_check_update.setEnabled(False)
+                self.update_status_lbl.setText("正在检查最新版本…")
+
+            def _worker() -> None:
+                res = updater.fetch_latest_release(PORTER_VERSION, force=force)
+                QTimer.singleShot(0, lambda r=res, f=force: self._on_update_result(r, f))
+
+            threading.Thread(target=_worker, daemon=True).start()
+
+        def _on_update_result(self, res: dict[str, Any], force: bool) -> None:
+            self.update_checking = False
+            self.b_check_update.setEnabled(True)
+            if not res.get("ok"):
+                err = str(res.get("error") or "检查更新失败")
+                if force:
+                    self.update_status_lbl.setText(err)
+                    self._toast("检查更新失败", err, "warning")
+                return
+            rel = res.get("release")
+            if res.get("has_update") and isinstance(rel, dict):
+                self.update_release = rel
+                ver = str(rel.get("version") or "")
+                title = str(rel.get("title") or f"v{ver}")
+                self.update_banner_lbl.setText(f"发现新版本 v{ver} · {title}")
+                self.update_banner.show()
+                self.update_status_lbl.setText(f"发现新版本 v{ver}（当前 v{PORTER_VERSION}）")
+                if force:
+                    self._show_update_dialog()
+            elif force:
+                self.update_status_lbl.setText(f"当前已是最新版本 (v{PORTER_VERSION})")
+                self._toast("已是最新版本", f"nx2ohos Studio v{PORTER_VERSION} 已是最新。", "success")
+
+        def _dismiss_update_banner(self) -> None:
+            self.update_banner.hide()
+            if isinstance(self.update_release, dict):
+                ver = str(self.update_release.get("version") or "")
+                if ver:
+                    updater.dismiss_version(ver)
+
+        def _show_update_dialog(self) -> None:
+            rel = self.update_release
+            if not isinstance(rel, dict):
+                return
+            dlg = QDialog(self)
+            dlg.setWindowTitle(f"发现新版本 v{rel.get('version', '')}")
+            dlg.setFixedSize(500, 360)
+            dlg.setStyleSheet("QDialog { background: #181C24; color: #F1F5F9; }")
+            lay = QVBoxLayout(dlg)
+            lay.setContentsMargins(24, 20, 24, 20)
+            lay.setSpacing(12)
+            lay.addWidget(SubtitleLabel(str(rel.get("title") or f"nx2ohos Studio v{rel.get('version', '')}")))
+            meta = CaptionLabel(
+                f"当前版本 v{PORTER_VERSION}  →  最新版本 v{rel.get('version', '')}"
+                + (f"  ·  {rel.get('published_at')}" if rel.get("published_at") else "")
+            )
+            meta.setTextColor(QColor("#94A3B8"), QColor("#94A3B8"))
+            lay.addWidget(meta)
+
+            notes_box = PlainTextEdit()
+            notes_box.setReadOnly(True)
+            notes_box.setPlainText(str(rel.get("notes") or "包含性能改进与稳定性修复。"))
+            lay.addWidget(notes_box, 1)
+
+            foot = QHBoxLayout()
+            b_ign = PushButton("忽略此版本")
+            b_ign.clicked.connect(lambda: (self._dismiss_update_banner(), dlg.reject()))
+            b_dl = PrimaryPushButton(FIF.DOWNLOAD, "前往下载更新")
+            b_dl.clicked.connect(
+                lambda: (
+                    webbrowser.open(str(rel.get("download_url") or updater.RELEASES_PAGE_URL)),
+                    dlg.accept(),
+                )
+            )
+            foot.addWidget(b_ign)
+            foot.addStretch()
+            foot.addWidget(b_dl)
+            lay.addLayout(foot)
             dlg.exec_()
 
         def closeEvent(self, event: Any) -> None:

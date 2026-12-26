@@ -161,29 +161,31 @@ $hdc = "$env:OHOS_SDK\toolchains\hdc.exe"
 
 ### 4.3 流程二：制作与分发游戏数据包（`.nxpk`）
 
-1. **生成数据包目录**（通过 `porter`）：
+> **统一存放约定**：所有产出的 `.nxpk` 文件统一放到 **`H:\packed\`** 目录下（执行 `porter port` 时加上 `-o H:\packed`，`pack_server.py` 默认使用 `--games-dir H:\packed`）。
+
+1. **生成数据包目录与 `.nxpk`**（通过 `porter`）：
    ```powershell
    cd 'F:\新建文件夹\nx2ohos'
-   python -m porter port <游戏目录> -k <prod.keys路径> --platform hap
+   python -m porter port <游戏目录> -k <prod.keys路径> --platform hap --nxpk-only -o H:\packed
    ```
-   产出包含 `RomFS/`、`mods/main.patched.bin`、`shaders.dmsv`、`env.txt`、`nx2a-data.json`、`profile.tsv` 等。
+   产出包含 `RomFS/`、`mods/main.patched.bin`、`shaders.dmsv`、`env.txt`、`nx2a-data.json`、`profile.tsv` 及 `H:\packed\<GameName>.nxpk`。
 
-2. **打成 `.nxpk` 单文件容器**：
+2. **打成 `.nxpk` 单文件容器**（手动打包时）：
    ```powershell
-   python nxnative\dm\tools\pack_game.py --pack <数据包目录> --title <TITLE_ID> --out <TITLE_ID>.nxpk
+   python nxnative\dm\tools\pack_game.py --pack <数据包目录> --title <TITLE_ID> --out H:\packed\<TITLE_ID>.nxpk
    # 可选校验：
-   python nxnative\dm\tools\pack_game.py --pack <数据包目录> --title <TITLE_ID> --check <TITLE_ID>.nxpk
+   python nxnative\dm\tools\pack_game.py --pack <数据包目录> --title <TITLE_ID> --check H:\packed\<TITLE_ID>.nxpk
    ```
 
 3. **通过 HTTP 下载服务分发给真机**：
    - **局域网模式**（推荐，在 App「库页 -> 可下载」配置服务器地址，如 `192.168.2.2:28899`）：
      ```powershell
-     python dm\tools\pack_server.py --games-dir <存放nxpk的目录> --port 28899 --bind 0.0.0.0
+     python dm\tools\pack_server.py --games-dir H:\packed --port 28899 --bind 0.0.0.0
      ```
    - **hdc 反向代理模式**（注意使用 **`rport`**，而非 `fport`）：
      ```powershell
      & $hdc rport tcp:28899 tcp:28899
-     python dm\tools\pack_server.py --pack <数据包目录> --nxpk <TITLE_ID>.nxpk --port 28899 --bind 127.0.0.1
+     python dm\tools\pack_server.py --games-dir H:\packed --nxpk H:\packed\<GameName>.nxpk --port 28899 --bind 127.0.0.1
      ```
 
 ---
