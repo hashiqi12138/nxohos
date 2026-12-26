@@ -368,6 +368,61 @@
    }
   },
   {
+   "id": "01006A800016E000",
+   "name": "Super Smash Bros. Ultimate",
+   "switch2": false,
+   "tier": "Verified",
+   "verified_on": "2026-12-26 22:36",
+   "run": {
+    "id": "ssbu",
+    "title": "Super Smash Bros. Ultimate",
+    "title_id": "01006A800016E000",
+    "console": "Switch 1",
+    "status": "verified",
+    "verified_on": "2026-12-26 22:36",
+    "sdk": "NintendoSDK (64-bit, v9.0.2 / v1310720)",
+    "modules": "main, subsdk0, subsdk1, subsdk2, sdk (95 modules rewritten)",
+    "shader_chain": "32107/32107 SPIR-V",
+    "guest_as": "Switch 1 (heap + alias 64.00 GiB)",
+    "depth_mode": "near=-w (GL default)",
+    "present": "60 Hz, interval mode game (1920x1080 Docked)",
+    "fps": {
+     "peak": 60,
+     "mean": 34.0,
+     "best_frame_ms": 17.3,
+     "samples": 300,
+     "note": "开场动画 44 fps（峰值 60 fps / 17.3 ms，92,807 色彩、平均亮度 130.7、零 [RED] 报错），主菜单与选人 33–40 fps（峰值 59 fps），DONKEY KONG Vs. PIKACHU 实机对战 27–34 fps"
+    },
+    "shots": [
+     {
+      "file": "shot_movie.jpeg",
+      "caption": "开场动画实拍（44 fps · 23.3 ms · 角色模型与夜景城市完整渲染）"
+     }
+    ],
+    "log": "",
+    "notes": "Switch 1 实机对战跑通（Update 9.0.2 / v1310720 + 76 DLC，16.69 GB SuperSmashBrosUltimate.nxpk，32,107 个着色器阶段全量翻译）。核心突破：① PackImport.ets 支持 >8 GiB GNU base-256 tar 解析，RemoteDownloads.ets 在导入失败时保留已校验缓存包支持重试；② 生成无 hint standard.ttf 修复 HarmonyOS_Sans.ttf 缺 U+25A1 导致的启动空指针崩溃；③ gfx_vk_shader.c 新增 spv_strip_viewport_layer 剥离 Maleoon 910 不支持的 shaderOutputViewportIndex 修复黑屏，gfx_vk_exec.c 实现 OP_SET_TEX_POOL/OP_SET_SAMP_POOL 多池基址重映射修复 UI 与角色贴图缺失；④ movie_avc_ohos.c 落地基于 HarmonyOS OH_VideoDecoder 的 H.264 视频解码后端。"
+   },
+   "profile": {
+    "id": "01006A800016E000",
+    "name": "Super Smash Bros. Ultimate",
+    "switch2": false,
+    "modules": "main subsdk0 sdk",
+    "build": "v2031616",
+    "depth_mode": "zero",
+    "mem_reserve": 5368709120,
+    "mem_alias": 4697620480,
+    "app_pool": 3444572160,
+    "has_patches": true,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "Update 13.0.5 (`v2031616`) over the base game, with its 99 DLC licences; SDK 8.2.1. Bandai Namco / Sora's engine (namespaces `app`, `lib`, `phx`, `nu`) on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`, the same `sdk` and movie builds as Catherine: Full Body ([0100BF00112C0000](../0100BF00112C0000/README.md)); the fighters' code is 98 NRO modules loaded at run time. Plays on the iPhone (IPA 17.5 GB; offline). On the Mac: the opening movie, the title, the first launch's DLC unlocks and Challenges board, the main menu, the Smash rulesets, stage select, fighter select, 2-player battles (Frigate Orpheon, Big Blue, Great Bay, Find Mii) at 60 fps with about 2.7 ms of GPU per frame and 2 GB resident (1.2 GB of Metal allocations), quitting a battle to its results and a second battle whose fighters' NROs the game loaded again."
+   }
+  },
+  {
    "id": "01007EF00011E000",
    "name": "The Legend of Zelda: Breath of the Wild",
    "switch2": false,
@@ -394,6 +449,10 @@
      "note": "加载与标题转场峰值 53 fps（19.3 ms），初始台地大世界 1080p 稳态 6–7 fps（p50 154–164 ms，连续运行 2700+ 帧无崩溃）；修复前仅 1–2 fps"
     },
     "shots": [
+     {
+      "file": "shot_plateau_v085.jpeg",
+      "caption": "初始台地大世界最新实机复测（2026-12-26 · v0.8.5 · 8 fps · 时之神殿与草地远景渲染完整）"
+     },
      {
       "file": "shot_plateau.jpeg",
       "caption": "初始台地大世界实机画面（1080p · 6–7 fps · 天空散射与悬崖黑块已全部修复）"
@@ -796,6 +855,31 @@
      "Mac"
     ],
     "summary": "The supplied base package (`v0`, display version 1.8b.4f9d) contains both Data and Patch bundles. It uses Frostbite 2024.1.2 and Nintendo SDK 20.5.8. The host loads `main` and `sdk` and collects `Engine.Render.Core2.PlatformNvn2.nro` from the RomFS. The [original Switch release](../01004FF021942000/README.md) has a different title ID and renderer."
+   }
+  },
+  {
+   "id": "0400CE0025D42000",
+   "name": "EA SPORTS FC 27",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "0400CE0025D42000",
+    "name": "EA SPORTS FC 27",
+    "switch2": true,
+    "modules": "main sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 14361296896,
+    "mem_alias": 11811160064,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Switch 2 base package (`v0`, display version `1.8f.d0b6`) of *EA SPORTS FC 27* (the [original Switch release](../0100C49025D3E000/README.md) has its own title ID and NVN renderer). **Frostbite 2025.1.2** (`Info_Sprout_retail.BuildSettings`, `Data/Sprout` and `Patch/Sprout` superbundles with Oodle Leviathan compression), Nintendo SDK `22.2.0` (`Ounce`), and NVN2 (`API 231.40`). The host loads `main` (`171.5 MB` text) and `sdk`, and collects and rewrites `Engine.Render.Core2.PlatformNvn2.nro` from the RomFS; `subsdk0` (`NintendoSDK_DLSS`) and `subsdk1` (C / libc) are not loaded."
    }
   },
   {
@@ -2339,6 +2423,33 @@
      "Mac"
     ],
     "summary": "The supplied NUP contains one base package (content version 196608). The game shows 5.01 in its main menu and uses SDK 22.2.0, NVN2, REDengine 3 and Wwise. The profile records the `main` and `sdk` build IDs. At runtime the game also loads `REDGalaxy64.nro`."
+   }
+  },
+  {
+   "id": "04009360204A8000",
+   "name": "Wo Long Fallen Dynasty Complete Edition",
+   "switch2": true,
+   "tier": "Profile only",
+   "verified_on": "",
+   "run": null,
+   "profile": {
+    "id": "04009360204A8000",
+    "name": "Wo Long Fallen Dynasty Complete Edition",
+    "switch2": true,
+    "modules": "main subsdk0 sdk",
+    "build": "v0",
+    "depth_mode": "zero",
+    "mem_reserve": 10468982784,
+    "mem_alias": 268435456,
+    "app_pool": 9663676416,
+    "has_patches": false,
+    "has_readme": true,
+    "platforms": [
+     "Mac",
+     "iPhone",
+     "iPad"
+    ],
+    "summary": "A Switch 2 game: base `1.0.1` (`v0`; title screen displays `Version 1.305`), SDK `21.4.2` built for the Switch 2 (`Ounce`), NVN2. Koei Tecmo / Team Ninja's Katana Engine / KTGL with `NintendoSDK_movie` MP4 cutscenes and `NPLN`. Modules `main`, `subsdk0` (`NintendoSDK_movie`), and `sdk`; `subsdk1` (an unused second `NintendoSDK_movie` module imported by nothing) is not loaded. It boots and plays on the Mac development host at **59.5 fps** (`Prioritize FPS`, the game's default) through initial setup, the 3D title screen, opening MP4 movies and in-engine cinematics, character creation, save/reload (`Continue`), and playable 3D Village of Calamity gameplay (movement, right-stick camera, pause/equipment menu, and sword attacks) with no game-specific patches. Final Mac `.app` / iOS `.ipa` builds and iPhone/iPad runs have not been validated."
    }
   },
   {
@@ -17210,33 +17321,6 @@
    }
   },
   {
-   "id": "01006A800016E000",
-   "name": "Super Smash Bros. Ultimate",
-   "switch2": false,
-   "tier": "Profile only",
-   "verified_on": "",
-   "run": null,
-   "profile": {
-    "id": "01006A800016E000",
-    "name": "Super Smash Bros. Ultimate",
-    "switch2": false,
-    "modules": "main subsdk0 sdk",
-    "build": "v2031616",
-    "depth_mode": "zero",
-    "mem_reserve": 5368709120,
-    "mem_alias": 4697620480,
-    "app_pool": 3444572160,
-    "has_patches": true,
-    "has_readme": true,
-    "platforms": [
-     "Mac",
-     "iPhone",
-     "iPad"
-    ],
-    "summary": "Update 13.0.5 (`v2031616`) over the base game, with its 99 DLC licences; SDK 8.2.1. Bandai Namco / Sora's engine (namespaces `app`, `lib`, `phx`, `nu`) on NVN. Modules `main`, `subsdk0` (NintendoSDK_movie) and `sdk`, the same `sdk` and movie builds as Catherine: Full Body ([0100BF00112C0000](../0100BF00112C0000/README.md)); the fighters' code is 98 NRO modules loaded at run time. Plays on the iPhone (IPA 17.5 GB; offline). On the Mac: the opening movie, the title, the first launch's DLC unlocks and Challenges board, the main menu, the Smash rulesets, stage select, fighter select, 2-player battles (Frigate Orpheon, Big Blue, Great Bay, Find Mii) at 60 fps with about 2.7 ms of GPU per frame and 2 GB resident (1.2 GB of Metal allocations), quitting a battle to its results and a second battle whose fighters' NROs the game loaded again."
-   }
-  },
-  {
    "id": "0100E12013C1A000",
    "name": "Tactics Ogre: Reborn",
    "switch2": false,
@@ -19299,14 +19383,16 @@
     "switch2": false,
     "modules": "main subsdk0 sdk",
     "build": "v327680",
-    "depth_mode": "",
+    "depth_mode": "zero",
     "mem_reserve": 5368709120,
     "mem_alias": 4697620480,
     "app_pool": 3444572160,
     "has_patches": false,
     "has_readme": true,
-    "platforms": [],
-    "summary": "Unpacking runs with Unity 2019.4.34f1 IL2CPP and Wwise on SDK 13.3.2, update 2.01 (`v327680`). The porter survey and provisional profile were checked by hand on 2026-10-26."
+    "platforms": [
+     "Mac"
+    ],
+    "summary": "Update 2.01 (`v327680`, patch title `0100701015846800`) over the base game. SDK 13.3.2, NVN API 55.15, Unity 2019.4.34f1 IL2CPP with Wwise audio on NVN. Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`. Plays on the Mac at 60 fps through the intro movie, title screen, album creation (`nn::swkbd`) and the opening 1997 room. No code of the game is cut."
    }
   },
   {
