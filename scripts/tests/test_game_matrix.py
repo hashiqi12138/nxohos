@@ -155,7 +155,7 @@ def test_check_profile_parity_all_branches(tmp_path: Path, monkeypatch):
 
 def test_load_game_module_real():
     mod = game_matrix._load_game_module(game_matrix.NESTED)
-    assert hasattr(mod, "RT_FIELDS")
+    assert hasattr(mod, "profile_tsv")
 
 
 def test_predict_game_all_tiers_and_exefs(tmp_path: Path, monkeypatch):
